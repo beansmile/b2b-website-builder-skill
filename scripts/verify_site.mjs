@@ -1,0 +1,619 @@
+#!/usr/bin/env node
+// Browser verification for a built B2B site (Playwright + axe-core).
+// Usage:
+//   node verify_site.mjs --url http://localhost:4321 [--pages /,/about] [--facts .site-brief/facts.json]
+//                        [--out .site-brief/verification] [--max-pages 40] [--skip-external]
+// Writes <out>/site.json and <out>/screenshots/*.png. Exit code is always 0 unless the run itself
+// crashes; severity aggregation happens in make_report.mjs.
+import fs from 'node:fs';
+import path from 'node:path';
+import { chromium } from 'playwright';
+import { AxeBuilder } from '@axe-core/playwright';
+
+// ---------- args ----------
+const argv = process.argv.slice(2);
+const opt = (name, def) => { const i = argv.indexOf(`--${name}`); return i >= 0 ? argv[i + 1] : def; };
+const flag = (name) => argv.includes(`--${name}`);
+const BASE = opt('url');
+if (!BASE) { console.error('--url is required'); process.exit(2); }
+const OUT = path.resolve(opt('out', '.site-brief/verification'));
+const FACTS = opt('facts');
+const MAX_PAGES = +opt('max-pages', 40);
+const SKIP_EXTERNAL = flag('skip-external');
+const PAGES_ARG = opt('pages');
+const SHOTS = path.join(OUT, 'screenshots');
+fs.mkdirSync(SHOTS, { recursive: true });
+
+const VIEWPORTS = [
+  { name: 'desktop', viewport: { width: 1440, height: 900 } },
+  { name: 'tablet', viewport: { width: 768, height: 1024 }, hasTouch: true },
+  { name: 'mobile', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
+];
+const base = new URL(BASE);
+const issues = [];
+const add = (severity, area, page, message, detail) => issues.push({ severity, area, page, message, ...(detail !== undefined && { detail }) });
+
+// ---------- facts ----------
+const PUBLISHABLE = new Set(['verified', 'client_confirmed']);
+let facts = [];
+const siteOrigins = new Set([base.origin]);
+if (FACTS) {
+  try {
+    const raw = JSON.parse(fs.readFileSync(FACTS, 'utf8'));
+    facts = raw.facts || [];
+    if (raw.meta?.primaryDomain) siteOrigins.add(`https://${String(raw.meta.primaryDomain).replace(/^https?:\/\//, '').replace(/\/.*$/, '')}`);
+  }
+  catch (e) { add('warning', 'content', '*', `Could not read facts file ${FACTS}: ${e.message}`); }
+}
+/** Map a production-domain URL of this site onto base.origin so local preview checks actually verify it. */
+const toCheckUrl = (u) => siteOrigins.has(u.origin) ? new URL(u.pathname + u.search, base) : null;
+const displayStrings = (f) => {
+  if (typeof f?.display === 'string') return [f.display.trim()].filter(Boolean);
+  if (f?.display && typeof f.display === 'object') return Object.values(f.display).filter((v) => typeof v === 'string').map((v) => v.trim()).filter(Boolean);
+  return [];
+};
+const numbersIn = (v) => (String(v ?? '').match(/\d+(?:[.,]\d+)*/g) || []).map((n) => n.replace(/,/g, ''));
+const allowedNumbers = new Set(facts.filter((f) => PUBLISHABLE.has(f.status)).flatMap((f) => [...displayStrings(f).flatMap(numbersIn), ...numbersIn(f.value)]));
+const forbiddenStrings = facts.filter((f) => !PUBLISHABLE.has(f.status)).flatMap((f) => {
+  const out = [];
+  const displays = displayStrings(f);
+  for (const d of displays) if (d.length >= 2) out.push({ id: f.id, status: f.status, text: d });
+  if (typeof f.value === 'string' && f.value.trim().length >= 4 && !displays.includes(f.value.trim())) out.push({ id: f.id, status: f.status, text: f.value.trim() });
+  return out;
+});
+// Allowed if it equals a published display as well (e.g. same text published under another id).
+const publishedDisplays = new Set(facts.filter((f) => PUBLISHABLE.has(f.status)).flatMap(displayStrings));
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const containsForbidden = (text, needle) => needle.length < 4 ? new RegExp(`(?<![\\dA-Za-z])${escapeRe(needle)}(?![\\dA-Za-z])`).test(text) : text.includes(needle);
+
+const PLACEHOLDER_RE = /\bTODO\b|lorem ipsum|\bPENDING\b|待确认|待补充|\{\{|\[\[fact:|\bundefined\b|\bNaN\b|\[object Object\]/gi;
+const CLAIM_RE = /(\d+(?:[.,，]\d+)*)\s*([+＋])?\s*(%|％|年|家|个|位|项|余|多|万|亿|千|座|台|套|吨|平方米|㎡|名|countries|clients|customers|years|projects|patents|employees|engineers|partners|factories|sqm|m²|tons)/gi;
+
+// ---------- SEO length limits (pixel-width weighted) ----------
+// SERPs truncate by rendered width, not code points. A CJK glyph is roughly twice as wide as a
+// Latin one, so counting raw characters both under-penalizes Chinese titles and over-penalizes
+// mixed CN/EN ones. Weight CJK = 2, everything else = 1, then compare against a single budget:
+// 60 units ≈ 30 CJK chars ≈ 60 Latin chars; 155 units ≈ 80 CJK ≈ 155 Latin.
+const CJK_RE = /[\u1100-\u11FF\u2E80-\u303F\u3040-\u30FF\u3130-\u318F\u3400-\u4DBF\u4E00-\u9FFF\uA000-\uA4CF\uAC00-\uD7AF\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFFEF]/;
+const TITLE_MAX = 60;
+const DESC_MAX = 155;
+const weightedLength = (s) => [...String(s ?? '')].reduce((n, ch) => n + (CJK_RE.test(ch) ? 2 : 1), 0);
+const lengthIssue = (kind, value) => {
+  const max = kind === 'title' ? TITLE_MAX : DESC_MAX;
+  const n = weightedLength(value);
+  return n > max ? { n, max, chars: [...value].length } : null;
+};
+
+// ---------- JSON-LD semantics ----------
+// A schema block that parses is not necessarily correct. These checks catch the failures that
+// actually cost rankings or AI citations: schema that contradicts the visible page, missing
+// required entity fields, and fabricated review/price data.
+const flattenJsonLd = (node) => {
+  if (Array.isArray(node)) return node.flatMap(flattenJsonLd);
+  if (!node || typeof node !== 'object') return [];
+  const out = [node];
+  if (Array.isArray(node['@graph'])) out.push(...node['@graph'].flatMap(flattenJsonLd));
+  return out;
+};
+
+const norm = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
+const visibleHas = (visibleText, needle) => {
+  const n = norm(needle);
+  if (!n) return true;
+  // Schema text may differ from DOM only by punctuation/whitespace; compare on a loose basis.
+  const strip = (x) => x.replace(/[\s.,;:!?、，。；：！？()（）【】\[\]"“”'‘’]/g, '').toLowerCase();
+  return strip(visibleText).includes(strip(n));
+};
+
+function checkSchemaNode(node, page, visibleText) {
+  const type = node['@type'];
+  const types = Array.isArray(type) ? type : type ? [type] : [];
+  if (!types.length) { add('blocker', 'geo', page, 'JSON-LD node has no @type'); return; }
+  if (!node['@context'] && !node['@graph']) {
+    // Nested nodes legitimately omit @context; only flag top-level-looking nodes.
+  }
+
+  if (types.includes('Organization') || types.includes('LocalBusiness')) {
+    if (!node.name) add('blocker', 'geo', page, `${type} schema is missing "name"`);
+    if (!node.url) add('warning', 'geo', page, `${type} schema is missing "url"`);
+    if (!node.description) add('warning', 'geo', page, `${type} schema is missing "description" (weak GEO entity signal)`);
+    if (!node.knowsAbout) add('warning', 'geo', page, `${type} schema is missing "knowsAbout" (weak GEO entity signal)`);
+    if (!node.areaServed) add('warning', 'geo', page, `${type} schema is missing "areaServed"`);
+    if (!node.address) add('warning', 'geo', page, `${type} schema is missing "address"`);
+  }
+
+  if (types.includes('FAQPage')) {
+    const qs = Array.isArray(node.mainEntity) ? node.mainEntity : [];
+    if (!qs.length) { add('blocker', 'geo', page, 'FAQPage schema has no mainEntity questions'); return; }
+    for (const q of qs) {
+      const question = norm(q?.name);
+      const answer = norm(q?.acceptedAnswer?.text);
+      if (!question) { add('blocker', 'geo', page, 'FAQPage question has an empty name'); continue; }
+      if (!answer) { add('blocker', 'geo', page, `FAQPage question has no acceptedAnswer.text: "${question}"`); continue; }
+      // Google requires FAQ schema to match visible content; a mismatch is a manual-action risk.
+      if (!visibleHas(visibleText, question)) add('blocker', 'geo', page, `FAQPage question is not visible on the page: "${question}"`);
+      if (!visibleHas(visibleText, answer)) add('blocker', 'geo', page, `FAQPage answer is not visible on the page: "${question}"`);
+    }
+  }
+
+  if (types.includes('Product') || types.includes('Service')) {
+    if (node.aggregateRating) add('blocker', 'geo', page, `${type} schema has aggregateRating — only allowed with verified, visible reviews`);
+    if (node.offers?.price !== undefined && node.offers?.price !== '0') {
+      add('warning', 'geo', page, `${type} schema declares offers.price — confirm it is a real published price`);
+    }
+  }
+
+  if (types.includes('Article')) {
+    if (!node.headline) add('blocker', 'geo', page, 'Article schema is missing "headline"');
+    if (!node.dateModified) add('warning', 'geo', page, 'Article schema is missing "dateModified" (E-E-A-T freshness signal)');
+    if (!node.author) add('warning', 'geo', page, 'Article schema is missing "author" (E-E-A-T signal)');
+  }
+
+  if (types.includes('BreadcrumbList')) {
+    const items = Array.isArray(node.itemListElement) ? node.itemListElement : [];
+    items.forEach((it, i) => {
+      if (it?.position !== i + 1) add('warning', 'geo', page, `BreadcrumbList position ${it?.position} should be ${i + 1}`);
+    });
+  }
+}
+
+// ---------- helpers ----------
+const slug = (p) => (p === '/' ? 'home' : p.replace(/^\/|\/$/g, '').replace(/[^a-z0-9]+/gi, '_')) || 'home';
+const normalize = (href) => {
+  try {
+    const u = new URL(href, base);
+    if (u.origin !== base.origin) return null;
+    if (/\.(pdf|zip|txt|xml|json|csv|ico|woff2?|css|js|jpe?g|png|webp|avif|gif|svg|mp4|docx?|xlsx?|pptx?)$/i.test(u.pathname)) return null;
+    return u.pathname;
+  } catch { return null; }
+};
+
+async function scrollThrough(page) {
+  await page.evaluate(async () => {
+    const step = Math.max(200, Math.floor(window.innerHeight * 0.7));
+    for (let y = 0; y < document.documentElement.scrollHeight; y += step) {
+      window.scrollTo(0, y);
+      await new Promise((r) => setTimeout(r, 120));
+    }
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    await new Promise((r) => setTimeout(r, 400));
+    window.scrollTo(0, 0);
+    await new Promise((r) => setTimeout(r, 200));
+  });
+}
+
+const CLS_INIT = () => {
+  window.__cls = 0;
+  try {
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries()) if (!e.hadRecentInput) window.__cls += e.value;
+    }).observe({ type: 'layout-shift', buffered: true });
+  } catch {}
+};
+
+function attachRuntimeListeners(page, pathName, vpName) {
+  page.on('console', (m) => { if (m.type() === 'error') add('blocker', 'runtime', pathName, `Console error (${vpName})`, m.text().slice(0, 300)); });
+  page.on('pageerror', (e) => add('blocker', 'runtime', pathName, `Uncaught exception (${vpName})`, String(e.message).slice(0, 300)));
+  page.on('response', (r) => {
+    const u = new URL(r.url());
+    if (u.origin === base.origin && r.status() >= 400) add('blocker', 'runtime', pathName, `HTTP ${r.status()} for asset (${vpName})`, u.pathname);
+  });
+  page.on('requestfailed', (r) => {
+    const u = new URL(r.url());
+    if (u.origin === base.origin) add('blocker', 'runtime', pathName, `Request failed (${vpName})`, `${u.pathname} ${r.failure()?.errorText ?? ''}`);
+  });
+}
+
+// ---------- main ----------
+const browser = await chromium.launch();
+const pagesVisited = [];
+const allLinks = new Map(); // href -> Set(pages)
+const queue = PAGES_ARG ? PAGES_ARG.split(',').map((p) => p.trim()) : ['/'];
+const seen = new Set(queue);
+const crawl = !PAGES_ARG;
+
+try {
+  while (queue.length && pagesVisited.length < MAX_PAGES) {
+    const p = queue.shift();
+    const url = new URL(p, base).toString();
+    console.log(`→ ${p}`);
+    const record = { path: p, url, screenshots: {}, cls: null, lighthouse: null };
+    pagesVisited.push(record);
+
+    // ===== Desktop pass: deep checks =====
+    const ctx = await browser.newContext({ ...VIEWPORTS[0], ignoreHTTPSErrors: true });
+    await ctx.addInitScript(CLS_INIT);
+    const page = await ctx.newPage();
+    attachRuntimeListeners(page, p, 'desktop');
+    const resp = await page.goto(url, { waitUntil: 'networkidle', timeout: 45000 }).catch((e) => { add('blocker', 'runtime', p, 'Navigation failed', e.message); return null; });
+    if (!resp) { await ctx.close(); continue; }
+    if (resp.status() >= 400) {
+      for (let k = issues.length - 1; k >= 0; k--) if (issues[k].page === p && issues[k].area === 'runtime') issues.splice(k, 1);
+      add('blocker', 'runtime', p, `Page returned HTTP ${resp.status()} (linked from crawled pages) — skipped deep checks`);
+      pagesVisited.pop();
+      await ctx.close();
+      continue;
+    }
+
+    // SEO & GEO basics
+    const seo = await page.evaluate(() => ({
+      title: document.title.trim(),
+      description: document.querySelector('meta[name="description"]')?.getAttribute('content')?.trim() || '',
+      h1: document.querySelectorAll('h1').length,
+      lang: document.documentElement.getAttribute('lang') || '',
+      canonical: document.querySelector('link[rel="canonical"]')?.getAttribute('href') || '',
+      jsonLd: [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => s.textContent || ''),
+      alternates: [...document.querySelectorAll('link[rel="alternate"][hreflang]')].map((l) => ({
+        lang: l.getAttribute('hreflang') || '',
+        href: l.getAttribute('href') || '',
+      })),
+      ogImage: document.querySelector('meta[property="og:image"]')?.getAttribute('content') || '',
+      robots: document.querySelector('meta[name="robots"]')?.getAttribute('content') || '',
+      // Visible text, used to prove FAQPage schema matches what a human can actually read.
+      visibleText: document.body.innerText.replace(/\s+/g, ' '),
+    }));
+    if (!seo.title) add('blocker', 'seo', p, 'Missing <title>');
+    else {
+      const t = lengthIssue('title', seo.title);
+      if (t) add('warning', 'seo', p, `Title is too long: ${t.chars} chars / ${t.n} width units (limit ${t.max}; CJK counts 2)`, seo.title);
+    }
+    if (!seo.description) add('blocker', 'seo', p, 'Missing meta description');
+    else {
+      const d = lengthIssue('description', seo.description);
+      if (d) add('warning', 'seo', p, `Meta description is too long: ${d.chars} chars / ${d.n} width units (limit ${d.max}; CJK counts 2)`, seo.description);
+    }
+    if (seo.h1 !== 1) add('blocker', 'seo', p, `Expected exactly one <h1>, found ${seo.h1}`);
+    if (!seo.lang) add('blocker', 'seo', p, 'Missing <html lang>');
+    if (!seo.canonical) add('blocker', 'seo', p, 'Missing canonical link');
+    else { try { siteOrigins.add(new URL(seo.canonical, base).origin); } catch {} }
+    if (seo.jsonLd.length === 0) add('warning', 'geo', p, 'Missing JSON-LD structured data (Organization / page schema)');
+    else {
+      for (const raw of seo.jsonLd) {
+        let parsed;
+        try { parsed = JSON.parse(raw); } catch (e) { add('blocker', 'geo', p, 'Invalid JSON-LD script block', e.message); continue; }
+        for (const node of flattenJsonLd(parsed)) checkSchemaNode(node, p, seo.visibleText);
+      }
+    }
+    if (seo.ogImage) {
+      try {
+        const ogUrl = new URL(seo.ogImage, base);
+        const fetchUrl = toCheckUrl(ogUrl) ?? ogUrl;
+        const r = await page.request.get(fetchUrl.toString(), { timeout: 10000, failOnStatusCode: false });
+        if (r.status() !== 200) add('blocker', 'seo', p, `og:image returned HTTP ${r.status()}`, ogUrl.pathname);
+        else if (!(r.headers()['content-type'] || '').startsWith('image/')) {
+          add('warning', 'seo', p, `og:image is not an image (${r.headers()['content-type']})`, ogUrl.pathname);
+        }
+      } catch (e) { add('warning', 'seo', p, 'Could not fetch og:image', e.message); }
+    } else {
+      add('warning', 'seo', p, 'Missing og:image');
+    }
+    if (seo.alternates.length) {
+      // Every hreflang set must be self-referencing and mutually pointing back.
+      const selfPath = new URL(seo.canonical || p, base).pathname;
+      const self = seo.alternates.some((a) => { try { return new URL(a.href, base).pathname === selfPath; } catch { return false; } });
+      if (!self) add('warning', 'seo', p, 'hreflang set has no self-referencing alternate', seo.alternates.map((a) => `${a.lang}=${a.href}`));
+      for (const a of seo.alternates) {
+        let target;
+        try { target = new URL(a.href, base); } catch { add('blocker', 'seo', p, `Invalid hreflang href ${a.href}`); continue; }
+        const checkTarget = toCheckUrl(target);
+        if (!checkTarget || checkTarget.pathname === selfPath) continue;
+        try {
+          const r = await page.request.get(checkTarget.toString(), { timeout: 10000, failOnStatusCode: false });
+          if (r.status() !== 200) { add('blocker', 'seo', p, `hreflang ${a.lang} target returned HTTP ${r.status()}`, target.pathname); continue; }
+          const html = await r.text();
+          const hrefs = [...html.matchAll(/rel=["']alternate["'][^>]*href=["']([^"']+)["']/gi)].map((m) => m[1]);
+          const reciprocal = hrefs.some((h) => { try { return new URL(h, base).pathname === selfPath; } catch { return false; } });
+          if (!reciprocal) add('warning', 'seo', p, `hreflang ${a.lang} does not link back to this page`, target.pathname);
+        } catch (e) { add('warning', 'seo', p, `Could not verify hreflang ${a.lang}`, e.message); }
+      }
+    }
+    record.seo = { ...seo, jsonLdCount: seo.jsonLd.length };
+    delete record.seo.jsonLd;
+    delete record.seo.visibleText;
+
+    // Accessibility (axe)
+    try {
+      const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+      for (const v of axe.violations) {
+        const sev = v.impact === 'serious' || v.impact === 'critical' ? 'blocker' : 'warning';
+        add(sev, 'a11y', p, `axe ${v.id} (${v.impact}): ${v.help}`, v.nodes.slice(0, 5).map((n) => n.target.join(' ')));
+      }
+    } catch (e) { add('warning', 'a11y', p, 'axe-core failed to run', e.message); }
+
+    // Keyboard: skip link + visible focus on first 15 stops
+    await page.keyboard.press('Tab');
+    const first = await page.evaluate(() => {
+      const a = document.activeElement;
+      return a && a !== document.body ? { tag: a.tagName, href: a.getAttribute('href') || '', text: (a.textContent || '').trim().slice(0, 40), cls: a.className || '' } : null;
+    });
+    if (!first || first.tag !== 'A' || !first.href.startsWith('#')) add('blocker', 'keyboard', p, 'First focusable element is not a skip link', first);
+    else {
+      const targetOk = await page.evaluate((h) => !!document.getElementById(h.slice(1)), first.href);
+      if (!targetOk) add('blocker', 'keyboard', p, `Skip link target ${first.href} does not exist`);
+    }
+    const noFocus = [];
+    for (let i = 0; i < 15; i++) {
+      if (i > 0) await page.keyboard.press('Tab');
+      const res = await page.evaluate(() => {
+        const el = document.activeElement;
+        if (!el || el === document.body) return { done: true };
+        const pick = (s) => [s.outlineStyle, s.outlineWidth, s.outlineColor, s.boxShadow, s.backgroundColor, s.borderColor, s.color, s.textDecorationLine].join('|');
+        const ring = getComputedStyle(el);
+        const hasRing = (ring.outlineStyle !== 'none' && parseFloat(ring.outlineWidth) > 0) || ring.boxShadow !== 'none';
+        const focused = pick(ring);
+        el.blur();
+        const blurred = pick(getComputedStyle(el));
+        el.focus();
+        const sel = el.tagName.toLowerCase() + (el.id ? `#${el.id}` : '') + (typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : '');
+        return { done: false, visible: hasRing || focused !== blurred, sel, text: (el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 40) };
+      });
+      if (res.done) break;
+      if (!res.visible) noFocus.push(`${res.sel} "${res.text}"`);
+    }
+    if (noFocus.length) add('blocker', 'keyboard', p, `${noFocus.length} focusable element(s) without a visible focus indicator`, noFocus);
+
+    // Links & forms (collected on desktop DOM)
+    const dom = await page.evaluate(() => ({
+      links: [...document.querySelectorAll('a[href]')].map((a) => a.getAttribute('href')),
+      ids: [...document.querySelectorAll('[id]')].map((e) => e.id),
+      forms: [...document.querySelectorAll('form')].map((f, i) => {
+        const fields = [...f.querySelectorAll('input, select, textarea')].filter((el) => !['hidden', 'submit', 'button', 'reset'].includes(el.type) && el.getAttribute('aria-hidden') !== 'true' && !el.closest('[aria-hidden="true"]') && el.tabIndex !== -1);
+        const unlabeled = fields.filter((el) => !(el.labels && el.labels.length) && !el.getAttribute('aria-label') && !el.getAttribute('aria-labelledby')).map((el) => el.name || el.id || el.type);
+        const clone = f.cloneNode(true); // empty-submit check on a detached copy, never submits
+        clone.querySelectorAll('input, textarea').forEach((el) => { if (!['hidden', 'submit', 'button', 'checkbox', 'radio'].includes(el.type)) el.value = ''; });
+        clone.querySelectorAll('input[type=checkbox], input[type=radio]').forEach((el) => { el.checked = false; });
+        document.body.appendChild(clone); clone.style.display = 'none';
+        const emptyValid = clone.checkValidity();
+        clone.remove();
+        return { index: i, name: f.getAttribute('name') || f.id || `form#${i}`, action: f.getAttribute('action'), handler: f.dataset.formHandler || null, fieldCount: fields.length, unlabeled, emptyValid };
+      }),
+    }));
+    for (const h of dom.links) {
+      if (!h) continue;
+      if (!allLinks.has(h)) allLinks.set(h, new Set());
+      allLinks.get(h).add(p);
+      if (h === '#') add('warning', 'links', p, 'Placeholder link href="#"');
+      else if (h.startsWith('#') && !dom.ids.includes(h.slice(1))) add('blocker', 'links', p, `In-page anchor ${h} has no target`);
+      if (crawl) {
+        const n = normalize(h);
+        if (n && !seen.has(n)) { seen.add(n); queue.push(n); }
+      }
+    }
+    for (const f of dom.forms) {
+      if ((!f.action || f.action === '#' || f.action.startsWith('javascript:')) && !f.handler) {
+        add('blocker', 'forms', p, `Form "${f.name}" has no action (set action= or data-form-handler= when JS submits)`);
+      }
+      if (f.unlabeled.length) add('blocker', 'forms', p, `Form "${f.name}" has unlabeled fields`, f.unlabeled);
+      if (f.fieldCount > 0 && f.emptyValid) add('blocker', 'forms', p, `Form "${f.name}" accepts an empty submission (no required fields)`);
+    }
+    record.forms = dom.forms.map(({ name, action, handler, fieldCount }) => ({ name, action, handler, fieldCount }));
+
+    // Content
+    const text = await page.evaluate(() => document.body.innerText);
+    const ph = [...new Set([...text.matchAll(PLACEHOLDER_RE)].map((m) => m[0]))];
+    if (ph.length) add('blocker', 'content', p, 'Placeholder text found', ph);
+    for (const fs_ of forbiddenStrings) {
+      if (containsForbidden(text, fs_.text) && !publishedDisplays.has(fs_.text)) add('blocker', 'content', p, `Unpublishable fact (${fs_.status}) appears on page: ${fs_.id}`, fs_.text);
+    }
+    if (FACTS) {
+      const unsourced = [];
+      for (const m of text.matchAll(CLAIM_RE)) {
+        const n = m[1].replace(/[,，]/g, '');
+        const unit = m[3];
+        // Ignore calendar years like "2026 年" (e.g. copyright/dates) unless explicitly forbidden above.
+        if (unit === '年' && /^(19|20)\d{2}$/.test(n)) continue;
+        if (!allowedNumbers.has(n)) {
+          const i = m.index ?? 0;
+          unsourced.push(text.slice(Math.max(0, i - 20), i + m[0].length + 10).replace(/\s+/g, ' ').trim());
+        }
+      }
+      if (unsourced.length) add('warning', 'content', p, `${unsourced.length} numeric claim(s) not matching any published fact`, [...new Set(unsourced)].slice(0, 15));
+    }
+
+    // Motion: CLS after full scroll + layout-property animations
+    await scrollThrough(page);
+    const motion = await page.evaluate(() => {
+      const layoutProps = ['width', 'height', 'top', 'left', 'right', 'bottom', 'margin', 'marginTop', 'marginLeft', 'padding'];
+      const bad = [];
+      for (const a of document.getAnimations()) {
+        const kf = a.effect?.getKeyframes?.() || [];
+        const props = new Set(kf.flatMap((k) => Object.keys(k)));
+        const hit = layoutProps.filter((p) => props.has(p));
+        if (hit.length) bad.push(`${a.effect?.target?.tagName?.toLowerCase() || '?'}: ${hit.join(',')}`);
+      }
+      return { cls: Math.round((window.__cls || 0) * 1000) / 1000, layoutAnims: bad };
+    });
+    record.cls = motion.cls;
+    if (motion.cls >= 0.1) add('blocker', 'motion', p, `CLS ${motion.cls} after scroll-through (≥ 0.1)`);
+    else if (motion.cls >= 0.05) add('warning', 'motion', p, `CLS ${motion.cls} after scroll-through (≥ 0.05)`);
+    if (motion.layoutAnims.length) add('warning', 'motion', p, 'Animations on layout properties (use transform/opacity)', motion.layoutAnims);
+
+    const shotDesktop = path.join(SHOTS, `${slug(p)}__desktop.png`);
+    await page.screenshot({ path: shotDesktop, fullPage: true });
+    record.screenshots.desktop = path.relative(OUT, shotDesktop);
+    const brokenImgs = await page.evaluate(() =>
+      [...document.querySelectorAll('img')].filter((img) => !img.complete || img.naturalWidth === 0).map((img) => img.getAttribute('src') || '(no src)').slice(0, 10),
+    );
+    if (brokenImgs.length) add('blocker', 'runtime', p, `${brokenImgs.length} broken image(s) (naturalWidth === 0)`, brokenImgs);
+    const overflowD = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    if (overflowD > 1) add('blocker', 'layout', p, `Horizontal overflow ${overflowD}px (desktop)`);
+    const desktopMeta = await page.evaluate(() => {
+      const headerNavLinks = document.querySelectorAll('header nav a[href]').length;
+      const cta = document.querySelector('main [data-primary-cta], main .btn-primary');
+      const ctaRect = cta ? cta.getBoundingClientRect() : null;
+      return {
+        headerNavLinks,
+        ctaAboveFold: ctaRect ? (ctaRect.width > 0 && ctaRect.height > 0 && ctaRect.top < window.innerHeight) : null,
+      };
+    });
+    if (desktopMeta.ctaAboveFold === false) {
+      add('warning', 'layout', p, 'Primary CTA is below the fold on desktop (1440x900)');
+    }
+    await ctx.close();
+
+    // ===== Tablet & mobile: overflow + mobile nav + above-the-fold CTA + screenshots =====
+    for (const vp of VIEWPORTS.slice(1)) {
+      const c = await browser.newContext({ ...vp, ignoreHTTPSErrors: true });
+      const pg = await c.newPage();
+      attachRuntimeListeners(pg, p, vp.name);
+      await pg.goto(url, { waitUntil: 'networkidle', timeout: 45000 }).catch(() => {});
+
+      if (vp.name === 'mobile') {
+        const mob = await pg.evaluate(() => {
+          const isVisible = (el) => {
+            if (!el) return false;
+            const s = getComputedStyle(el);
+            const r = el.getBoundingClientRect();
+            return s.display !== 'none' && s.visibility !== 'hidden' && r.width > 0 && r.height > 0;
+          };
+          const visibleNavLinks = [...document.querySelectorAll('header nav a[href]')].filter(isVisible).length;
+          const toggle = document.querySelector('header button[aria-controls], header [data-mobile-menu-toggle]');
+          const hasToggle = isVisible(toggle);
+          const cta = document.querySelector('main [data-primary-cta], main .btn-primary');
+          const ctaRect = cta ? cta.getBoundingClientRect() : null;
+          return {
+            visibleNavLinks,
+            hasToggle,
+            ctaAboveFold: ctaRect ? (ctaRect.width > 0 && ctaRect.height > 0 && ctaRect.top < window.innerHeight) : null,
+          };
+        });
+        if (desktopMeta.headerNavLinks >= 2 && mob.visibleNavLinks === 0) {
+          if (!mob.hasToggle) {
+            add('blocker', 'layout', p, 'Header navigation is hidden on mobile (390px) with no menu toggle button');
+          } else {
+            const toggleSel = 'header button[aria-controls], header [data-mobile-menu-toggle]';
+            await pg.click(toggleSel).catch(() => {});
+            await pg.waitForTimeout(150);
+            const openedLinks = await pg.evaluate(() =>
+              [...document.querySelectorAll('header nav a[href], #mobile-nav a[href]')].filter((el) => {
+                const s = getComputedStyle(el);
+                const r = el.getBoundingClientRect();
+                return s.display !== 'none' && s.visibility !== 'hidden' && r.width > 0 && r.height > 0;
+              }).length,
+            );
+            if (openedLinks === 0) add('blocker', 'layout', p, 'Mobile menu toggle clicked but no navigation links became visible');
+            await pg.click(toggleSel).catch(() => {});
+            await pg.waitForTimeout(150);
+          }
+        }
+        if (mob.ctaAboveFold === false) {
+          add('warning', 'layout', p, 'Primary CTA is below the fold on mobile (390x844)');
+        }
+      }
+
+      await scrollThrough(pg);
+      const ov = await pg.evaluate(() => {
+        const w = window.innerWidth;
+        const diff = document.documentElement.scrollWidth - w;
+        const culprits = diff > 1 ? [...document.querySelectorAll('body *')].filter((el) => el.getBoundingClientRect().right > w + 1)
+          .slice(0, 5).map((el) => el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/)[0] : '')) : [];
+        return { diff, culprits };
+      });
+      if (ov.diff > 1) add('blocker', 'layout', p, `Horizontal overflow ${ov.diff}px (${vp.name})`, ov.culprits);
+      const shot = path.join(SHOTS, `${slug(p)}__${vp.name}.png`);
+      await pg.screenshot({ path: shot, fullPage: true });
+      record.screenshots[vp.name] = path.relative(OUT, shot);
+      await c.close();
+    }
+
+    // ===== Reduced motion =====
+    const rc = await browser.newContext({ ...VIEWPORTS[0], reducedMotion: 'reduce', ignoreHTTPSErrors: true });
+    const rp = await rc.newPage();
+    await rp.goto(url, { waitUntil: 'networkidle', timeout: 45000 }).catch(() => {});
+    await rp.waitForTimeout(300);
+    const rm = await rp.evaluate(() => {
+      const running = document.getAnimations().filter((a) => {
+        if (a.playState !== 'running') return false;
+        const t = a.effect?.getComputedTiming?.();
+        return t && (t.endTime === Infinity || t.activeDuration > 50);
+      }).map((a) => `${a.effect?.target?.tagName?.toLowerCase() || '?'} ${a.animationName || a.transitionProperty || ''}`.trim());
+      const hidden = [...document.querySelectorAll('[data-reveal]')].filter((el) => parseFloat(getComputedStyle(el).opacity) < 0.99).length;
+      return { running, hidden };
+    });
+    if (rm.running.length) add('blocker', 'motion', p, 'Animations still running with prefers-reduced-motion: reduce', rm.running.slice(0, 10));
+    if (rm.hidden) add('blocker', 'motion', p, `${rm.hidden} [data-reveal] element(s) hidden under reduced motion`);
+    await rc.close();
+  }
+
+  if (crawl && queue.length) add('warning', 'crawl', '*', `Stopped at --max-pages ${MAX_PAGES}; ${queue.length} page(s) not checked`);
+
+  // ===== Site-level SEO/GEO endpoints =====
+  const reqCtx = await browser.newContext({ ignoreHTTPSErrors: true });
+  const req = reqCtx.request;
+  try {
+    for (const ep of ['/robots.txt', '/llms.txt', '/llms-full.txt', '/sitemap-index.xml']) {
+      try {
+        const r = await req.get(new URL(ep, base).toString(), { timeout: 10000, failOnStatusCode: false });
+        if (r.status() !== 200) {
+          add('warning', 'geo', ep, `Missing or non-200 ${ep} (HTTP ${r.status()})`);
+        } else if (ep === '/sitemap-index.xml') {
+          const body = await r.text();
+          if (/https?:\/\/example\.com\b/i.test(body)) add('blocker', 'geo', ep, `Placeholder domain example.com still present in ${ep}`);
+          if (!/<(?:sitemapindex|urlset)\b/i.test(body) || !/<loc>https?:\/\//i.test(body)) {
+            add('warning', 'geo', ep, `${ep} does not look like a valid sitemap XML with <loc> entries`);
+          }
+        } else if (ep === '/robots.txt' || ep.startsWith('/llms')) {
+          const body = await r.text();
+          if (/https?:\/\/example\.com\b/i.test(body)) add('blocker', 'geo', ep, `Placeholder domain example.com still present in ${ep}`);
+          const epPh = [...new Set([...body.matchAll(PLACEHOLDER_RE)].map((m) => m[0]))];
+          if (epPh.length) add('blocker', 'geo', ep, `Placeholder text found in ${ep}`, epPh);
+          if (ep === '/llms.txt' || ep === '/llms-full.txt') {
+            // Every URL advertised to AI engines must actually resolve (mapping production origin → base.origin locally).
+            const mdUrls = [...body.matchAll(/\]\((https?:\/\/[^)\s]+)\)/g)].map((m) => m[1]);
+            const bareUrls = ep === '/llms-full.txt' ? [...body.matchAll(/^-\s+(https?:\/\/[^\s—]+)/gm)].map((m) => m[1]) : [];
+            const urls = [...new Set([...mdUrls, ...bareUrls])];
+            for (const u of urls) {
+              let parsed; try { parsed = new URL(u); } catch { add('blocker', 'geo', ep, `Malformed URL in ${ep}: ${u}`); continue; }
+              const checkUrl = toCheckUrl(parsed);
+              if (!checkUrl) continue;
+              try {
+                const rr = await req.get(checkUrl.toString(), { timeout: 10000, failOnStatusCode: false });
+                if (rr.status() !== 200) add('blocker', 'geo', ep, `${ep} links to a non-200 URL (HTTP ${rr.status()})`, parsed.pathname);
+              } catch { add('warning', 'geo', ep, `Could not verify ${ep} URL ${parsed.pathname}`); }
+            }
+            // Dynamic routes must not be advertised as literal [slug] placeholders (match /[slug], not [MarkdownLabel]).
+            if (/\/\[(?:\.\.\.)?[a-z0-9_-]+\]/i.test(body)) add('blocker', 'geo', ep, `${ep} contains an unresolved dynamic route placeholder`);
+          }
+        }
+      } catch {
+        add('warning', 'geo', ep, `Could not fetch ${ep}`);
+      }
+    }
+
+    // ===== Links =====
+    for (const [href, from] of allLinks) {
+      const pagesFrom = [...from].slice(0, 3).join(', ');
+      if (href.startsWith('#')) continue;
+      if (href.startsWith('mailto:')) { if (!/^mailto:[^@\s]+@[^@\s]+\.[^@\s?]+/.test(href)) add('blocker', 'links', pagesFrom, `Malformed mailto: ${href}`); continue; }
+      if (href.startsWith('tel:')) { if (!/^tel:\+?[\d\-\s().]{5,}$/.test(decodeURIComponent(href))) add('blocker', 'links', pagesFrom, `Malformed tel: ${href}`); continue; }
+      if (href.startsWith('javascript:')) { add('warning', 'links', pagesFrom, `javascript: link ${href}`); continue; }
+      let u; try { u = new URL(href, base); } catch { add('blocker', 'links', pagesFrom, `Invalid URL ${href}`); continue; }
+      const internal = u.origin === base.origin;
+      if (!internal && SKIP_EXTERNAL) continue;
+      let status = 0;
+      try {
+        let r = await req.fetch(u.toString(), { method: internal ? 'GET' : 'HEAD', timeout: 10000, maxRedirects: 5, failOnStatusCode: false });
+        status = r.status();
+        if (!internal && (status === 405 || status === 403)) { r = await req.get(u.toString(), { timeout: 10000, failOnStatusCode: false }); status = r.status(); }
+      } catch (e) { status = -1; }
+      if (status >= 400 || status === -1) {
+        add(internal ? 'blocker' : 'warning', 'links', pagesFrom, `${internal ? 'Internal' : 'External'} link ${status === -1 ? 'unreachable' : 'HTTP ' + status}: ${href}`);
+      }
+    }
+  } finally {
+    await reqCtx.close();
+  }
+} finally {
+  await browser.close();
+}
+
+const result = {
+  base: BASE,
+  generatedAt: new Date().toISOString(),
+  factsFile: FACTS ? path.resolve(FACTS) : null,
+  pages: pagesVisited,
+  issues,
+};
+fs.writeFileSync(path.join(OUT, 'site.json'), JSON.stringify(result, null, 2));
+const b = issues.filter((i) => i.severity === 'blocker').length;
+console.log(`\nChecked ${pagesVisited.length} page(s): ${b} blocker(s), ${issues.length - b} warning(s) → ${path.join(OUT, 'site.json')}`);

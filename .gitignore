@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.astro/
+.site-brief/verification/
+.tests/
+.workbuddy/
+.DS_Store

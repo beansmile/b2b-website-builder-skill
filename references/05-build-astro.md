@@ -1,0 +1,123 @@
+# P4 · Build (Astro + Tailwind)
+
+Goal: implement the approved sitemap, content, tokens, and motion budget — nothing more.
+
+## 1. Scaffold (in the project root, alongside `.site-brief/`)
+```bash
+npm create astro@latest . -- --template minimal --typescript strict --install --no-git --yes
+npx astro add tailwind --yes      # Tailwind v4 via @tailwindcss/vite
+npx astro add sitemap --yes       # needs `site` set in astro.config
+npm install -D wrangler           # for P6 Cloudflare deployment
+```
+Then copy the starter files from [templates/astro/](../templates/astro/) into the project root
+(`src/styles/global.css`, `src/scripts/reveal.ts`, `src/scripts/rfq.ts`,
+`src/layouts/BaseLayout.astro`, `src/components/Header.astro`, `src/components/HeroSplit.astro`,
+`src/components/MetricsBand.astro`, `src/components/BentoCapabilities.astro`,
+`src/components/SpecSelector.astro`, `src/components/FaqSection.astro`,
+`src/components/ProcessSticky.astro`, `src/components/LogoWall.astro`,
+`src/components/RfqForm.astro`, `src/components/Footer.astro`,
+`src/components/Seo.astro`, `src/components/Fact.astro`,
+`src/lib/facts.ts`, `src/lib/llms.ts`, `src/pages/llms.txt.ts`,
+`src/pages/llms.[locale].txt.ts`, `src/pages/llms-full.txt.ts`, `public/robots.txt`,
+`wrangler.jsonc`), and replace the `@theme` + `:root` blocks in `global.css` with the frozen
+`.site-brief/tokens.css` (or `@import "../../.site-brief/tokens.css";`). Both files declare the
+same token names, so no utility class should lose its variable after the swap. Use the copied
+components as the visual baseline (adapting copy, SVG schematics, and props to the approved
+direction) instead of writing bare wireframe HTML.
+
+Optionally copy `src/data/pages.template.json` to `src/data/pages.json` and fill one summary per
+page from `.site-brief/sitemap.md`. This is what gives `/llms.txt` a one-line description per
+page, per-locale URLs, and an explicit `noindex` opt-out.
+
+Set `site: 'https://<primary-domain>'` in `astro.config.mjs`, and replace `https://example.com` in
+`public/robots.txt` with the real domain.
+
+If the client has not supplied a `1200×630` Open Graph image, generate a brand-consistent
+`public/og-image.png` from `.site-brief/facts.json` + `.site-brief/tokens.css`:
+```bash
+node <skill>/scripts/generate_og.mjs --facts .site-brief/facts.json --tokens .site-brief/tokens.css --out public/og-image.png
+```
+
+## 2. Data layer: facts only through `company.json`
+```bash
+node <skill>/scripts/check_facts.mjs .site-brief/facts.json --export src/data/company.json
+```
+- Export includes only `verified` / `client_confirmed` facts; it fails on schema errors.
+- Read facts via `src/lib/facts.ts` → `fact('proof.metric.countries_served')` or
+  `factDisplay('proof.metric.countries_served', lang)`. Missing ID ⇒ `undefined` ⇒ the component
+  **renders nothing** (sections must degrade gracefully).
+- `<Fact id="..." lang={lang} />` renders the localized `display` string; never type company numbers
+  into templates.
+- Re-run the export whenever `facts.json` changes.
+
+## 3. Structure
+```
+src/
+  data/company.json        # generated, do not edit
+  data/pages.json          # optional: per-page summaries / locale URLs / noindex for llms.txt
+  lib/facts.ts
+  lib/llms.ts              # route discovery + llms.txt / llms-full.txt builders
+  layouts/BaseLayout.astro # html lang, skip link, header/footer, Seo, reveal script
+  components/              # Header, Footer, Hero, ProofStrip, CardGrid, CTA, RfqForm, Fact, Seo
+  pages/                   # one file per sitemap entry; slugs exactly as sitemap.md
+public/                    # logo.svg, favicon, og-image (1200x630), robots.txt
+worker/rfq.ts              # only when the client has no backend (see 07-deploy-cloudflare.md §5)
+```
+
+## 4. Requirements checklist
+- **Semantics**: one `<h1>` per page, ordered headings, landmarks (`header/nav/main/footer`),
+  skip link to `#main`, `lang` attribute (`zh-CN` / `en`).
+- **Images**: `astro:assets` `<Image>` with explicit width/height, meaningful `alt` (decorative ⇒
+  `alt=""`), hero image `loading="eager" fetchpriority="high"`, others lazy.
+- **Fonts**: system CJK stack by default; Latin webfont ≤ 2 weights, `font-display: swap`,
+  preloaded. A subsetted CJK display face is allowed only if it meets the budget in
+  `03-visual-direction.md` §7 (≤ 60KB per weight, self-hosted `woff2`).
+- **Icons**: one set only (Lucide by default), 1.5px stroke, `currentColor`, `aria-hidden="true"`
+  when decorative. No emoji, no mixed sets, no raster icons.
+- **Layout rhythm**: follow the composition vocabulary in `03-visual-direction.md` §5 — never two
+  consecutive sections with the same composition, at most one card grid per page, at least one
+  dark-surface section and one hairline/data treatment per page.
+- **Forms** (RFQ/contact): visible `<label>` per field, `required` + native validation, clear
+  error messages, success state, honeypot field for spam, privacy consent checkbox if collecting
+  personal data. Wire to the client's endpoint (own API/CRM, Formspree, or the bundled Cloudflare
+  Worker `worker/rfq.ts` + Turnstile + email/Feishu webhook when the client has no backend —
+  especially recommended for mainland CN reachability); never leave `action="#"`. If the Worker
+  option is chosen, follow `07-deploy-cloudflare.md` §5 — a static-only deploy cannot receive
+  submissions.
+- **SEO**: per-page title/description from `sitemap.md` (CJK ≤ 30/80 chars, Latin ≤ 60/155),
+  canonical, `hreflang` alternates for multilingual sites (self-referencing + reciprocal), OG/Twitter
+  tags with a real `og:image` file, `sitemap-index.xml`, `robots.txt`.
+- **GEO (AI search readiness)**:
+  - **Static HTML first**: all copy, spec tables, and FAQs render in static HTML with zero JS
+    required to read them.
+  - **Structured data (JSON-LD)**: `Organization` (with verified `sameAs` official profiles,
+    `knowsAbout`, `areaServed`, `address`, `hasCredential`) and `WebSite` on all pages, plus
+    page-level `BreadcrumbList`, `FAQPage`, `Article` (with `dateModified` + `author`), and
+    `Product` / `Service` via `<BaseLayout product={...} service={...} />` — populated strictly
+    from `company.json` (never fabricate `aggregateRating` or `offers.price`).
+    Pass the **same** `FaqItem[]` array to `<BaseLayout faq={...} />` and `<FaqSection items={...} />`
+    so `FAQPage` JSON-LD and visible DOM stay 100% identical.
+  - **`/llms.txt`** (+ `/llms.<locale>.txt` per language, + `/llms-full.txt`): generated at build
+    time by `src/lib/llms.ts` from `company.json`, the real route set (including every
+    `getStaticPaths()` path on dynamic routes), and the optional `src/data/pages.json` manifest.
+    `noindex` pages are excluded automatically.
+  - **`public/robots.txt`**: allow standard search bots and AI search/citation crawlers
+    (`OAI-SearchBot`, `GPTBot`, `ClaudeBot`, `PerplexityBot`, `Bytespider`, `Google-Extended`)
+    unless the client explicitly opts out; include `Sitemap:` and `llms.txt` reference.
+- **Cloudflare config**: configure `wrangler.jsonc` (`assets.directory = "./dist"`) and optional
+  `public/_headers`; do **not** deploy yet (deployment waits for P5 + Gate 4 authorization).
+- **CN specifics**: ICP 备案号 in footer linking to beian.miit.gov.cn when hosting in mainland; avoid
+  Google Fonts/Maps (blocked) — self-host fonts, use AMap/Baidu or a static map image.
+- **Motion**: only `data-reveal` + token durations per 04-motion.md.
+- **Performance budget**: JS ≤ 50KB gz per page (excluding analytics), LCP image ≤ 200KB, no
+  render-blocking third-party scripts.
+
+## 5. Before handing to P5
+```bash
+npm run build   # must pass with zero errors
+grep -rnE "TODO|Lorem|PENDING|待确认|\{\{" src/ public/robots.txt || echo "clean"
+# Verify Gate 3 token freeze: no hard-coded hex colors outside global.css
+grep -rnE "#[0-9a-fA-F]{3,8}\b" src/ --exclude="global.css" || echo "tokens clean"
+# Verify no unresolved dynamic route leaked into llms.txt
+grep -nE "\[(\.\.\.)?[a-z0-9_-]+\]" dist/llms.txt dist/llms-full.txt || echo "llms routes clean"
+```

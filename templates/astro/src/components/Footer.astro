@@ -1,0 +1,96 @@
+---
+import { displayOf, factDisplay, facts } from '../lib/facts';
+
+export interface FooterColumn {
+  heading: string;
+  links: { label: string; href: string }[];
+}
+
+export interface Props {
+  lang?: string;
+  columns: FooterColumn[];
+}
+
+const { lang = 'zh-CN', columns } = Astro.props;
+const legalName = factDisplay('identity.legal_name', lang) || factDisplay('identity.brand_name', lang) || '';
+const positioning = factDisplay('company.positioning', lang);
+const email = factDisplay('contact.sales_email', lang);
+const phone = factDisplay('contact.phone', lang);
+const icp = factDisplay('legal.icp', lang);
+const certs = facts('proof.cert.');
+const year = new Date().getFullYear();
+---
+
+<footer class="section-dark border-t border-line-dark">
+  <div class="container py-14">
+    <div class="grid grid-cols-1 gap-10 md:grid-cols-12">
+      <div class="md:col-span-5">
+        {legalName && <div class="font-display text-lg font-bold text-ink-on-dark">{legalName}</div>}
+        {positioning && (
+          <p class="mt-3 max-w-[44ch] text-sm text-ink-on-dark-muted">{positioning}</p>
+        )}
+        {certs.length > 0 && (
+          <div class="mt-5 flex flex-wrap gap-2">
+            {certs.map((c) => (
+              <span class="rounded-md border border-line-dark bg-surface-dark-alt px-2.5 py-1 font-mono text-xs text-ink-on-dark-muted">
+                {displayOf(c, lang)}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {columns.map((col) => (
+        <div class="md:col-span-2">
+          <div class="eyebrow mb-3 text-ink-on-dark-muted">{col.heading}</div>
+          <ul class="space-y-2 text-sm">
+            {col.links.map((link) => (
+              <li>
+                <a href={link.href} class="interactive text-ink-on-dark-muted hover:text-ink-on-dark no-underline">
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+
+      <div class="md:col-span-3">
+        <div class="eyebrow mb-3 text-ink-on-dark-muted">
+          {lang.toLowerCase().startsWith('zh') ? '联系方式' : 'Contact'}
+        </div>
+        <ul class="space-y-2 text-sm text-ink-on-dark-muted">
+          {email && (
+            <li>
+              <a href={`mailto:${email}`} class="text-brand-on-dark hover:underline no-underline">{email}</a>
+            </li>
+          )}
+          {phone && (
+            <li>
+              <a href={`tel:${phone.replace(/\s+/g, '')}`} class="text-ink-on-dark hover:underline no-underline">{phone}</a>
+            </li>
+          )}
+          <li>
+            <a href="/llms.txt" class="font-mono text-xs text-ink-on-dark-muted hover:text-ink-on-dark no-underline">
+              /llms.txt
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-12 flex flex-col justify-between gap-3 border-t border-line-dark pt-6 text-xs text-ink-on-dark-muted md:flex-row">
+      <div>© {year} {legalName}</div>
+      {icp && (
+        <a
+          href="https://beian.miit.gov.cn/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-ink-on-dark-muted hover:text-ink-on-dark no-underline"
+        >
+          {icp}
+        </a>
+      )}
+    </div>
+  </div>
+</footer>

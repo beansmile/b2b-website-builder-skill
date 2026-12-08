@@ -1,0 +1,84 @@
+{
+  "meta": {
+    "project": "ACME Industrial website",
+    "primaryDomain": "acme-industrial.example",
+    "locales": ["zh-CN", "en"],
+    "researchedBy": "agent",
+    "updatedAt": "2026-12-07"
+  },
+  "facts": [
+    {
+      "id": "identity.legal_name",
+      "category": "identity",
+      "label": "Legal name",
+      "value": "示例工业科技有限公司",
+      "display": "示例工业科技有限公司",
+      "status": "verified",
+      "sources": [
+        { "type": "client", "ref": "公司介绍.pdf p.1", "quote": "示例工业科技有限公司" },
+        { "type": "registry", "ref": "https://www.gsxt.gov.cn/ (统一社会信用代码 91xxxxxxxxxxxxxxxx)", "accessedAt": "2026-12-07" }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "identity.founded_year",
+      "category": "identity",
+      "label": "Founded",
+      "value": 2008,
+      "display": "2008 年",
+      "status": "conflict",
+      "sources": [
+        { "type": "client", "ref": "公司介绍.pdf p.2", "quote": "成立于2008年" },
+        { "type": "registry", "ref": "https://www.gsxt.gov.cn/", "accessedAt": "2026-12-07", "quote": "成立日期 2010-03-15" }
+      ],
+      "notes": "Ask client: 2008 may be predecessor entity; which year to publish?"
+    },
+    {
+      "id": "proof.metric.countries_served",
+      "category": "metrics",
+      "label": "Countries served",
+      "value": 46,
+      "display": {
+        "zh-CN": "46 个国家和地区",
+        "en": "46 countries and regions"
+      },
+      "asOf": "2026-06",
+      "status": "pending",
+      "sources": [
+        {
+          "type": "client",
+          "ref": "公司介绍.pdf p.3",
+          "quote": "产品远销46个国家和地区",
+          "evidence": "evidence/export-summary-2026.pdf"
+        }
+      ],
+      "notes": "Need export record summary or client written confirmation with evidence."
+    },
+    {
+      "id": "proof.cert.iso9001",
+      "category": "certifications",
+      "label": "ISO 9001:2015",
+      "value": "ISO 9001:2015",
+      "display": "ISO 9001:2015 质量管理体系认证",
+      "status": "verified",
+      "sources": [
+        { "type": "client", "ref": "ISO9001-cert.pdf", "quote": "Certificate No. XXXX, valid until 2027-05" },
+        { "type": "registry", "ref": "https://cx.cnca.cn/", "accessedAt": "2026-12-07" }
+      ],
+      "validUntil": "2027-05",
+      "notes": ""
+    },
+    {
+      "id": "company.mission",
+      "category": "company",
+      "label": "Mission",
+      "value": "让工业流体控制更可靠",
+      "display": "让工业流体控制更可靠",
+      "status": "client_confirmed",
+      "sources": [
+        { "type": "client", "ref": "Email from 张经理 2026-12-06", "quote": "使命就用这句" }
+      ],
+      "notes": ""
+    }
+  ]
+}

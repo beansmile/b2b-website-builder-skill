@@ -1,0 +1,80 @@
+---
+export interface BentoItem {
+  eyebrow?: string;
+  title: string;
+  description: string;
+  meta?: string;
+  href?: string;
+  linkLabel?: string;
+  /** Optional raw SVG inner markup (24x24 Lucide-style stroke paths). Defaults to crisp index numeral. */
+  iconSvg?: string;
+  /** Set true on the single lead card so it spans 2 columns on desktop. */
+  featured?: boolean;
+}
+
+export interface Props {
+  eyebrow: string;
+  heading: string;
+  lead?: string;
+  lang?: string;
+  items: BentoItem[];
+}
+
+const { eyebrow, heading, lead, lang = 'zh-CN', items } = Astro.props;
+const isZh = lang.toLowerCase().startsWith('zh');
+---
+
+<section class="section bg-surface-alt border-y border-line" data-reveal>
+  <div class="container">
+    <div class="mb-10 max-w-[65ch]">
+      <div class="eyebrow mb-2.5">{eyebrow}</div>
+      <h2 class="text-ink">{heading}</h2>
+      {lead && <p class="mt-3 text-ink-muted">{lead}</p>}
+    </div>
+
+    <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
+      {items.map((item, idx) => {
+        const indexLabel = String(idx + 1).padStart(2, '0');
+        const linkText = item.linkLabel ?? (isZh ? `查看${item.title}` : `Explore ${item.title}`);
+        return (
+          <article
+            class={`card-elevated interactive flex flex-col justify-between p-6 md:p-7 ${
+              item.featured ? 'md:col-span-2 bg-surface' : ''
+            }`}
+            data-reveal
+            style={`--reveal-index:${idx}`}
+          >
+            <div>
+              <div class="mb-4 flex items-center justify-between gap-3">
+                <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-brand-tint text-brand">
+                  {item.iconSvg ? (
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" set:html={item.iconSvg} />
+                  ) : (
+                    <span class="tabular font-mono text-xs font-bold">{indexLabel}</span>
+                  )}
+                </span>
+                {item.eyebrow && (
+                  <span class="font-mono text-xs font-medium text-ink-muted">{item.eyebrow}</span>
+                )}
+              </div>
+
+              <h3 class="text-ink mb-2.5">{item.title}</h3>
+              <p class="text-sm text-ink-muted">{item.description}</p>
+            </div>
+
+            {(item.meta || item.href) && (
+              <div class="mt-6 flex items-center justify-between gap-3 border-t border-line pt-4 text-sm">
+                <span class="tabular font-mono text-xs text-ink-muted">{item.meta ?? ''}</span>
+                {item.href && (
+                  <a href={item.href} class="interactive font-semibold text-brand hover:underline no-underline">
+                    {linkText} →
+                  </a>
+                )}
+              </div>
+            )}
+          </article>
+        );
+      })}
+    </div>
+  </div>
+</section>

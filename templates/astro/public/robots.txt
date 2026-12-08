@@ -1,0 +1,25 @@
+# Allow standard search engines and AI search/citation crawlers.
+# Replace https://example.com with the site's primary domain.
+User-agent: *
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Bytespider
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://example.com/sitemap-index.xml
+# AI-readable company summary: https://example.com/llms.txt

@@ -1,0 +1,62 @@
+---
+import '../styles/global.css';
+import Seo, { type Props as SeoProps } from '../components/Seo.astro';
+
+interface Props extends Omit<SeoProps, 'lang'> {
+  lang?: string;
+  skipLabel?: string;
+}
+
+const {
+  title,
+  description,
+  lang = 'zh-CN',
+  skipLabel,
+  image,
+  logo,
+  noindex,
+  breadcrumbs,
+  faq,
+  alternates,
+  extraSchemas,
+  article,
+  product,
+  service,
+} = Astro.props;
+
+const skipText = skipLabel ?? (lang.toLowerCase().startsWith('zh') ? '跳到主要内容' : 'Skip to main content');
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- Mark JS availability before paint so reveal's hidden state never applies without JS. -->
+    <script is:inline>document.documentElement.classList.add('js')</script>
+    <Seo
+      title={title}
+      description={description}
+      lang={lang}
+      image={image}
+      logo={logo}
+      noindex={noindex}
+      breadcrumbs={breadcrumbs}
+      faq={faq}
+      alternates={alternates}
+      extraSchemas={extraSchemas}
+      article={article}
+      product={product}
+      service={service}
+    />
+  </head>
+  <body class="min-h-dvh flex flex-col">
+    <a class="skip-link" href="#main">{skipText}</a>
+    <slot name="header" />
+    <main id="main" class="flex-1" tabindex="-1">
+      <slot />
+    </main>
+    <slot name="footer" />
+    <script>import '../scripts/reveal.ts';</script>
+  </body>
+</html>

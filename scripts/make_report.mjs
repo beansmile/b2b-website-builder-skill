@@ -1,0 +1,65 @@
+#!/usr/bin/env node
+// Merge site.json (+ lighthouse.json) into report.json and report.md. Exit 1 if blockers exist.
+// Usage: node make_report.mjs --out .site-brief/verification
+import fs from 'node:fs';
+import path from 'node:path';
+
+const argv = process.argv.slice(2);
+const i = argv.indexOf('--out');
+const OUT = path.resolve(i >= 0 ? argv[i + 1] : '.site-brief/verification');
+const site = JSON.parse(fs.readFileSync(path.join(OUT, 'site.json'), 'utf8'));
+const lhFile = path.join(OUT, 'lighthouse.json');
+const lh = fs.existsSync(lhFile) ? JSON.parse(fs.readFileSync(lhFile, 'utf8')) : null;
+
+const THRESH = { performance: 85, accessibility: 95, bestPractices: 95, seo: 95 };
+const HARD = { accessibility: 90, seo: 90 };
+const issues = [...site.issues];
+if (lh) {
+  for (const r of lh.results) {
+    if (r.error) { issues.push({ severity: 'warning', area: 'lighthouse', page: r.path, message: 'Lighthouse failed', detail: r.error }); continue; }
+    for (const [k, min] of Object.entries(THRESH)) {
+      const s = r.scores[k];
+      if (HARD[k] && s < HARD[k]) issues.push({ severity: 'blocker', area: 'lighthouse', page: r.path, message: `${k} ${s} < ${HARD[k]}` });
+      else if (s < min) issues.push({ severity: 'warning', area: 'lighthouse', page: r.path, message: `${k} ${s} < ${min}` });
+    }
+  }
+}
+
+const blockers = issues.filter((x) => x.severity === 'blocker');
+const warnings = issues.filter((x) => x.severity === 'warning');
+fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify({ ...site, lighthouse: lh, issues, summary: { blockers: blockers.length, warnings: warnings.length } }, null, 2));
+
+const fmtDetail = (d) => d === undefined ? '' : Array.isArray(d) ? d.map((x) => `\n    - \`${String(typeof x === 'object' ? JSON.stringify(x) : x).replace(/`/g, "'")}\``).join('') : ` — \`${String(typeof d === 'object' ? JSON.stringify(d) : d).replace(/`/g, "'").slice(0, 300)}\``;
+const section = (title, list) => {
+  if (!list.length) return `## ${title}\n\nNone.\n`;
+  const byArea = {};
+  for (const x of list) (byArea[x.area] ||= []).push(x);
+  return `## ${title} (${list.length})\n\n` + Object.entries(byArea).map(([area, xs]) =>
+    `### ${area}\n\n` + xs.map((x) => `- **${x.page}** · ${x.message}${fmtDetail(x.detail)}`).join('\n')).join('\n\n') + '\n';
+};
+
+let md = `# Browser verification report\n\n`;
+md += `- Base URL: ${site.base}\n- Generated: ${site.generatedAt}\n- Pages checked: ${site.pages.length}\n- Facts file: ${site.factsFile ?? '(none — content checks limited)'}\n`;
+md += `- **Result: ${blockers.length === 0 ? '✅ PASS (0 blockers)' : `❌ FAIL (${blockers.length} blockers)`}**, ${warnings.length} warnings\n\n`;
+
+if (lh) {
+  md += `## Lighthouse (mobile)\n\n| Page | Perf | A11y | Best | SEO | LCP | CLS | TBT |\n|---|---|---|---|---|---|---|---|\n`;
+  for (const r of lh.results) {
+    md += r.error ? `| ${r.path} | error | | | | | | |\n`
+      : `| ${r.path} | ${r.scores.performance} | ${r.scores.accessibility} | ${r.scores.bestPractices} | ${r.scores.seo} | ${r.metrics.lcp ?? ''} | ${r.metrics.cls ?? ''} | ${r.metrics.tbt ?? ''} |\n`;
+  }
+  md += '\n';
+} else md += `## Lighthouse\n\nSkipped.\n\n`;
+
+md += section('Blockers', blockers) + '\n' + section('Warnings', warnings) + '\n';
+md += `## Pages & screenshots\n\n| Page | CLS | Desktop | Tablet | Mobile |\n|---|---|---|---|---|\n`;
+for (const p of site.pages) {
+  const s = p.screenshots || {};
+  const link = (k) => (s[k] ? `[${k}](${s[k]})` : '—');
+  md += `| ${p.path} | ${p.cls ?? '—'} | ${link('desktop')} | ${link('tablet')} | ${link('mobile')} |\n`;
+}
+md += `\n> Manual review still required: inspect desktop + mobile screenshots for alignment, cropping, CTA visibility, and visual consistency with the approved direction.\n`;
+
+fs.writeFileSync(path.join(OUT, 'report.md'), md);
+console.log(`Report: ${path.join(OUT, 'report.md')} — ${blockers.length} blocker(s), ${warnings.length} warning(s)`);
+process.exit(blockers.length ? 1 : 0);

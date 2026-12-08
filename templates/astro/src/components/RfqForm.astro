@@ -1,0 +1,175 @@
+---
+export interface Props {
+  lang?: string;
+  action?: string;
+  turnstileSiteKey?: string;
+  privacyHref?: string;
+  responsePromise?: string;
+}
+
+const {
+  lang = 'zh-CN',
+  action = '/api/rfq',
+  turnstileSiteKey,
+  privacyHref,
+  responsePromise,
+} = Astro.props;
+
+const isZh = lang.toLowerCase().startsWith('zh');
+const resolvedPrivacy = privacyHref ?? (lang.toLowerCase().startsWith('en') ? '/en/legal/privacy/' : '/legal/privacy/');
+---
+
+<form
+  action={action}
+  method="POST"
+  data-form-handler="rfq"
+  data-success-text={isZh ? '已收到您的询价需求，我们会在工作时间尽快联系您。' : 'Thank you. Your inquiry has been received and our team will respond shortly.'}
+  data-error-text={isZh ? '提交失败，请稍后重试或直接通过页面邮箱联系我们。' : 'Submission failed. Please try again or email us directly.'}
+  class="card-elevated space-y-5 p-6 md:p-8"
+>
+  <input type="hidden" name="locale" value={lang} />
+  <!-- Honeypot: hidden from real visitors, catches basic form bots -->
+  <div class="hidden" aria-hidden="true">
+    <label for="rfq-website">Website</label>
+    <input id="rfq-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <div class="grid gap-5 sm:grid-cols-2">
+    <div>
+      <label for="rfq-name" class="mb-1.5 block text-sm font-medium text-ink">
+        {isZh ? '姓名 *' : 'Name *'}
+      </label>
+      <input
+        id="rfq-name"
+        name="name"
+        type="text"
+        required
+        autocomplete="name"
+        class="w-full rounded-md border border-line-strong bg-surface px-3.5 py-2.5 text-sm text-ink"
+      />
+    </div>
+
+    <div>
+      <label for="rfq-company" class="mb-1.5 block text-sm font-medium text-ink">
+        {isZh ? '公司名称' : 'Company'}
+      </label>
+      <input
+        id="rfq-company"
+        name="company"
+        type="text"
+        autocomplete="organization"
+        class="w-full rounded-md border border-line-strong bg-surface px-3.5 py-2.5 text-sm text-ink"
+      />
+    </div>
+  </div>
+
+  <div class="grid gap-5 sm:grid-cols-2">
+    <div>
+      <label for="rfq-email" class="mb-1.5 block text-sm font-medium text-ink">
+        {isZh ? '工作邮箱 *' : 'Work email *'}
+      </label>
+      <input
+        id="rfq-email"
+        name="email"
+        type="email"
+        required
+        autocomplete="email"
+        class="w-full rounded-md border border-line-strong bg-surface px-3.5 py-2.5 text-sm text-ink"
+      />
+    </div>
+
+    <div>
+      <label for="rfq-phone" class="mb-1.5 block text-sm font-medium text-ink">
+        {isZh ? '联系电话' : 'Phone'}
+      </label>
+      <input
+        id="rfq-phone"
+        name="phone"
+        type="tel"
+        autocomplete="tel"
+        class="w-full rounded-md border border-line-strong bg-surface px-3.5 py-2.5 text-sm text-ink"
+      />
+    </div>
+  </div>
+
+  <div class="grid gap-5 sm:grid-cols-2">
+    <div>
+      <label for="rfq-product" class="mb-1.5 block text-sm font-medium text-ink">
+        {isZh ? '关注产品 / 型号' : 'Product / model'}
+      </label>
+      <input
+        id="rfq-product"
+        name="product"
+        type="text"
+        data-rfq-product
+        class="w-full rounded-md border border-line-strong bg-surface px-3.5 py-2.5 text-sm text-ink"
+      />
+    </div>
+
+    <div>
+      <label for="rfq-quantity" class="mb-1.5 block text-sm font-medium text-ink">
+        {isZh ? '预计采购数量 / 周期' : 'Estimated quantity / timeline'}
+      </label>
+      <input
+        id="rfq-quantity"
+        name="quantity"
+        type="text"
+        class="w-full rounded-md border border-line-strong bg-surface px-3.5 py-2.5 text-sm text-ink"
+      />
+    </div>
+  </div>
+
+  <div>
+    <label for="rfq-message" class="mb-1.5 block text-sm font-medium text-ink">
+      {isZh ? '工况与需求说明 *' : 'Requirements & specifications *'}
+    </label>
+    <textarea
+      id="rfq-message"
+      name="message"
+      rows="4"
+      required
+      class="w-full rounded-md border border-line-strong bg-surface px-3.5 py-2.5 text-sm text-ink"
+    ></textarea>
+  </div>
+
+  <div class="flex items-start gap-2.5">
+    <input
+      id="rfq-consent"
+      name="consent"
+      type="checkbox"
+      required
+      class="mt-1 h-4 w-4 rounded border-line-strong"
+    />
+    <label for="rfq-consent" class="text-xs leading-relaxed text-ink-muted">
+      {isZh ? '我同意提交以上信息用于商务沟通，并已阅读' : 'I agree to the processing of this inquiry under the '}
+      <a href={resolvedPrivacy} class="text-brand underline">
+        {isZh ? '隐私政策' : 'Privacy Policy'}
+      </a>
+      {isZh ? '。' : '.'}
+    </label>
+  </div>
+
+  {turnstileSiteKey && (
+    <div class="cf-turnstile" data-sitekey={turnstileSiteKey}></div>
+  )}
+
+  <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
+    <button type="submit" class="btn-primary interactive cursor-pointer border-0">
+      {isZh ? '提交询价' : 'Submit inquiry'}
+    </button>
+    {responsePromise && (
+      <p class="text-xs text-ink-muted">{responsePromise}</p>
+    )}
+  </div>
+
+  <p data-rfq-status role="status" aria-live="polite" class="min-h-5 text-sm font-medium text-ink"></p>
+</form>
+
+<script>
+  import '../scripts/rfq';
+  const productParam = new URLSearchParams(window.location.search).get('product');
+  if (productParam) {
+    const input = document.querySelector<HTMLInputElement>('[data-rfq-product]');
+    if (input && !input.value) input.value = productParam;
+  }
+</script>

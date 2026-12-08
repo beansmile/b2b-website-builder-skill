@@ -1,0 +1,54 @@
+---
+import { displayOf, facts } from '../lib/facts';
+
+export interface WallItem {
+  name: string;
+  detail?: string;
+  logoSrc?: string;
+}
+
+export interface Props {
+  eyebrow: string;
+  heading?: string;
+  lang?: string;
+  /** Optional explicit items (e.g. permitted client logos). Falls back to verified `proof.cert.` facts. */
+  items?: WallItem[];
+}
+
+const { eyebrow, heading, lang = 'zh-CN', items } = Astro.props;
+
+const resolved: WallItem[] =
+  items ??
+  facts('proof.cert.').map((f) => ({
+    name: displayOf(f, lang) || f.label,
+    detail: f.validUntil ? `Valid until ${f.validUntil}` : undefined,
+  }));
+---
+
+{resolved.length > 0 && (
+  <section class="section bg-surface-alt border-y border-line" data-reveal>
+    <div class="container">
+      <div class="mb-8 flex flex-col justify-between gap-2 md:flex-row md:items-end">
+        <div>
+          <div class="eyebrow mb-2">{eyebrow}</div>
+          {heading && <h2 class="text-ink">{heading}</h2>}
+        </div>
+      </div>
+
+      <ul class="grid grid-cols-2 border-t border-l border-line sm:grid-cols-3 lg:grid-cols-4">
+        {resolved.map((item) => (
+          <li class="flex min-h-24 flex-col items-start justify-center border-r border-b border-line bg-surface px-5 py-5">
+            {item.logoSrc ? (
+              <img src={item.logoSrc} alt={item.name} width="140" height="36" loading="lazy" class="h-8 w-auto object-contain" />
+            ) : (
+              <span class="font-display text-sm font-semibold text-ink">{item.name}</span>
+            )}
+            {item.detail && (
+              <span class="tabular mt-1.5 font-mono text-xs text-ink-muted">{item.detail}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}

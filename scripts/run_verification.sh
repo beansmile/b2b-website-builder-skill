@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Full P5 verification: Playwright checks → Lighthouse → merged report. Exit 1 if blockers.
+# Usage: run_verification.sh --url http://localhost:4321 [--project .] [--facts path] [--out path]
+#                            [--pages /,/about] [--start "npm run preview"] [--limit N]
+#                            [--no-lighthouse] [--skip-external] [--max-pages N]
+set -euo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+PROJECT="."; URL=""; FACTS=""; OUT=""; PAGES=""; START_CMD=""; LH=1; LH_ARGS=(); EXTRA=()
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --project) PROJECT="$2"; shift 2;;
+    --url) URL="$2"; shift 2;;
+    --facts) FACTS="$2"; shift 2;;
+    --out) OUT="$2"; shift 2;;
+    --pages) PAGES="$2"; shift 2;;
+    --start) START_CMD="$2"; shift 2;;
+    --limit) LH_ARGS+=(--limit "$2"); shift 2;;
+    --max-pages) EXTRA+=(--max-pages "$2"); shift 2;;
+    --no-lighthouse) LH=0; shift;;
+    --skip-external) EXTRA+=(--skip-external); shift;;
+    *) echo "Unknown arg: $1" >&2; exit 2;;
+  esac
+done
+[[ -z "$URL" ]] && { echo "--url is required" >&2; exit 2; }
+
+SERVER_PID=""
+cleanup() {
+  if [[ -n "$SERVER_PID" ]]; then
+    kill "$SERVER_PID" 2>/dev/null || true
+    wait "$SERVER_PID" 2>/dev/null || true
+  fi
+}
+trap cleanup EXIT
+
+if [[ -n "$START_CMD" ]]; then
+  echo "Starting preview server: $START_CMD"
+  (cd "$PROJECT" && eval "$START_CMD") >/dev/null 2>&1 &
+  SERVER_PID=$!
+  for _ in $(seq 1 50); do
+    if curl -kfsS -o /dev/null --max-time 2 "$URL" 2>/dev/null; then break; fi
+    sleep 0.5
+  done
+fi
+
+# Locate .site-brief: in the project or its parent (legacy site/ subfolder layout).
+BRIEF=""
+for d in "$PROJECT/.site-brief" "$PROJECT/../.site-brief"; do [[ -d "$d" ]] && { BRIEF="$(cd "$d" && pwd)"; break; }; done
+[[ -z "$FACTS" && -n "$BRIEF" && -f "$BRIEF/facts.json" ]] && FACTS="$BRIEF/facts.json"
+[[ -z "$OUT" ]] && OUT="${BRIEF:-$PROJECT/.site-brief}/verification"
+
+if [[ ! -d "$HERE/node_modules/playwright" ]]; then
+  echo "Installing verification dependencies…"
+  (cd "$HERE" && npm install --silent)
+fi
+# Playwright upgrades need matching browser builds.
+if ! (cd "$HERE" && node -e "import('playwright').then(p=>process.exit(require('fs').existsSync(p.chromium.executablePath())?0:1))"); then
+  echo "Installing Playwright Chromium…"
+  (cd "$HERE" && npx playwright install chromium)
+fi
+
+if ! curl -kfsS -o /dev/null --max-time 5 "$URL"; then
+  echo "Site not reachable at $URL — start it first (npm run build && npm run preview) or pass --start." >&2
+  exit 2
+fi
+
+rm -rf "$OUT/screenshots" "$OUT/lighthouse" "$OUT/lighthouse.json"
+ARGS=(--url "$URL" --out "$OUT")
+[[ -n "$FACTS" ]] && ARGS+=(--facts "$FACTS")
+[[ -n "$PAGES" ]] && ARGS+=(--pages "$PAGES")
+node "$HERE/verify_site.mjs" "${ARGS[@]}" ${EXTRA[@]+"${EXTRA[@]}"}
+
+if [[ $LH -eq 1 ]]; then node "$HERE/run_lighthouse.mjs" --out "$OUT" ${LH_ARGS[@]+"${LH_ARGS[@]}"}; fi
+node "$HERE/make_report.mjs" --out "$OUT"

@@ -1,0 +1,262 @@
+---
+import { fact, factDisplay, facts, meta } from '../lib/facts';
+
+export interface Breadcrumb { name: string; path: string }
+export interface FaqItem { question: string; answer: string }
+export interface Alternate { lang: string; path: string }
+export interface ArticleMeta {
+  headline: string;
+  datePublished?: string;
+  dateModified?: string;
+  author?: string;
+  section?: string;
+  /** Absolute or root-relative image URL for the article hero. */
+  image?: string;
+}
+export interface ProductMeta {
+  name: string;
+  description: string;
+  category?: string;
+  sku?: string;
+  mpn?: string;
+  material?: string;
+  image?: string;
+  /** Verified engineering specs rendered as Schema.org PropertyValue entries. */
+  specs?: { name: string; value: string; unitText?: string }[];
+}
+export interface ServiceMeta {
+  name: string;
+  description: string;
+  serviceType?: string;
+  areaServed?: string[];
+  audience?: string;
+}
+export interface Props {
+  title: string;
+  description: string;
+  lang?: string;
+  image?: string;
+  logo?: string;
+  noindex?: boolean;
+  breadcrumbs?: Breadcrumb[];
+  faq?: FaqItem[];
+  alternates?: Alternate[];
+  extraSchemas?: Record<string, unknown>[];
+  /** Set on case study / technical article / whitepaper pages for E-E-A-T signals. */
+  article?: ArticleMeta;
+  /** Set on B2B product detail pages (never fabricates aggregateRating or offers.price). */
+  product?: ProductMeta;
+  /** Set on B2B capability / solution / OEM-ODM service pages. */
+  service?: ServiceMeta;
+}
+
+const {
+  title,
+  description,
+  lang = 'zh-CN',
+  image = '/og-image.png',
+  logo = '/logo.svg',
+  noindex = false,
+  breadcrumbs = [],
+  faq = [],
+  alternates = [],
+  extraSchemas = [],
+  article,
+  product,
+  service,
+} = Astro.props;
+
+const siteBase = Astro.site ?? new URL(meta?.primaryDomain ? `https://${meta.primaryDomain}` : Astro.url.origin);
+const canonical = new URL(Astro.url.pathname, siteBase);
+const ogImage = new URL(image, siteBase);
+const logoUrl = new URL(logo, siteBase).toString();
+
+const toOgLocale = (l: string) => {
+  const norm = l.replace('-', '_');
+  if (norm.includes('_')) {
+    const [a, b] = norm.split('_');
+    return `${a.toLowerCase()}_${b.toUpperCase()}`;
+  }
+  return norm.toLowerCase() === 'en' ? 'en_US' : norm.toLowerCase() === 'zh' ? 'zh_CN' : norm;
+};
+
+// Organization JSON-LD from published facts only.
+const org: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  url: siteBase.toString(),
+  logo: logoUrl,
+};
+const name = factDisplay('identity.legal_name', lang); if (name) org.name = name;
+const brand = factDisplay('identity.brand_name', lang); if (brand && brand !== name) org.alternateName = brand;
+const siteName = brand || name || meta?.project || '';
+const desc = factDisplay('company.positioning', lang); if (desc) org.description = desc;
+const founded = fact('identity.founded_year')?.value; if (founded) org.foundingDate = String(founded);
+const email = factDisplay('contact.sales_email', lang); if (email) org.email = email;
+const phone = factDisplay('contact.phone', lang); if (phone) org.telephone = phone;
+const sameAs = facts('identity.profile.').map((f) => String(f.value)).filter((v) => /^https?:\/\//.test(v));
+if (sameAs.length) org.sameAs = sameAs;
+
+// --- GEO entity signals (all from published facts; each block is skipped when facts are absent) ---
+const expertise = facts('company.expertise.').map((f) => f.label).filter(Boolean);
+const offerLabels = facts('offer.').map((f) => f.label).filter(Boolean);
+const knowsAbout = [...new Set([...expertise, ...offerLabels])];
+if (knowsAbout.length) org.knowsAbout = knowsAbout;
+
+const areaServed = [
+  ...facts('offer.regions_served.').map((f) => factDisplay(f.id, lang)),
+  ...facts('identity.regions_served.').map((f) => factDisplay(f.id, lang)),
+  factDisplay('identity.headquarters', lang),
+].filter((v): v is string => !!v);
+if (areaServed.length) org.areaServed = [...new Set(areaServed)];
+
+const street = factDisplay('contact.address.street', lang);
+const locality = factDisplay('contact.address.city', lang);
+const region = factDisplay('contact.address.region', lang);
+const postalCode = factDisplay('contact.address.postal_code', lang);
+const country = factDisplay('contact.address.country', lang);
+if (street || locality || region || postalCode || country) {
+  const address: Record<string, unknown> = { '@type': 'PostalAddress' };
+  if (street) address.streetAddress = street;
+  if (locality) address.addressLocality = locality;
+  if (region) address.addressRegion = region;
+  if (postalCode) address.postalCode = postalCode;
+  if (country) address.addressCountry = country;
+  org.address = address;
+}
+
+const credentials = facts('proof.cert.').map((f) => {
+  const certName = factDisplay(f.id, lang);
+  if (!certName) return null;
+  const cred: Record<string, unknown> = {
+    '@type': 'EducationalOccupationalCredential',
+    credentialCategory: 'certification',
+    name: certName,
+  };
+  const number = factDisplay(`${f.id}.number`, lang);
+  if (number) cred.identifier = number;
+  if (f.validUntil) cred.validUntil = f.validUntil;
+  const issuer = factDisplay(`${f.id}.issuer`, lang);
+  if (issuer) cred.recognizedBy = { '@type': 'Organization', name: issuer };
+  return cred;
+}).filter(Boolean);
+if (credentials.length) org.hasCredential = credentials;
+
+const schemas: Record<string, unknown>[] = [
+  org,
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: siteName || title,
+    url: siteBase.toString(),
+    inLanguage: lang,
+  },
+];
+
+if (breadcrumbs.length) {
+  schemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbs.map((b, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: b.name,
+      item: new URL(b.path, siteBase).toString(),
+    })),
+  });
+}
+if (faq.length) {
+  schemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: { '@type': 'Answer', text: item.answer },
+    })),
+  });
+}
+if (article) {
+  const art: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: article.headline,
+    mainEntityOfPage: canonical.toString(),
+    publisher: { '@type': 'Organization', name: name || brand || meta?.project || 'Company', logo: { '@type': 'ImageObject', url: logoUrl } },
+  };
+  if (article.datePublished) art.datePublished = article.datePublished;
+  if (article.dateModified) art.dateModified = article.dateModified;
+  if (article.author) art.author = { '@type': 'Person', name: article.author };
+  if (article.section) art.articleSection = article.section;
+  art.image = new URL(article.image ?? image, siteBase).toString();
+  schemas.push(art);
+}
+if (product) {
+  const prod: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.name,
+    description: product.description,
+    url: canonical.toString(),
+    image: new URL(product.image ?? image, siteBase).toString(),
+    brand: { '@type': 'Brand', name: brand || name || meta?.project || 'Company' },
+    manufacturer: { '@type': 'Organization', name: name || brand || meta?.project || 'Company', url: siteBase.toString() },
+  };
+  if (product.category) prod.category = product.category;
+  if (product.sku) prod.sku = product.sku;
+  if (product.mpn) prod.mpn = product.mpn;
+  if (product.material) prod.material = product.material;
+  if (product.specs?.length) {
+    prod.additionalProperty = product.specs.map((s) => ({
+      '@type': 'PropertyValue',
+      name: s.name,
+      value: s.value,
+      ...(s.unitText ? { unitText: s.unitText } : {}),
+    }));
+  }
+  schemas.push(prod);
+}
+if (service) {
+  const svc: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: service.name,
+    description: service.description,
+    url: canonical.toString(),
+    provider: { '@type': 'Organization', name: name || brand || meta?.project || 'Company', url: siteBase.toString() },
+  };
+  if (service.serviceType) svc.serviceType = service.serviceType;
+  if (service.areaServed?.length) svc.areaServed = service.areaServed;
+  else if (areaServed.length) svc.areaServed = [...new Set(areaServed)];
+  if (service.audience) svc.audience = { '@type': 'BusinessAudience', audienceType: service.audience };
+  schemas.push(svc);
+}
+schemas.push(...extraSchemas);
+
+const ogLocale = toOgLocale(lang);
+const altLocales = alternates
+  .map((a) => a.lang)
+  .filter((l) => l && l.toLowerCase() !== 'x-default' && toOgLocale(l) !== ogLocale)
+  .map(toOgLocale);
+---
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={new URL(a.path, siteBase)} />)}
+{noindex && <meta name="robots" content="noindex" />}
+<meta property="og:type" content={article ? 'article' : 'website'} />
+{siteName && <meta property="og:site_name" content={siteName} />}
+<meta property="og:locale" content={ogLocale} />
+{[...new Set(altLocales)].map((l) => <meta property="og:locale:alternate" content={l} />)}
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImage} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+{article?.datePublished && <meta property="article:published_time" content={article.datePublished} />}
+{article?.dateModified && <meta property="article:modified_time" content={article.dateModified} />}
+{schemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+{meta?.project && <meta name="generator-project" content={meta.project} />}
