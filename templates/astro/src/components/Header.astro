@@ -13,6 +13,10 @@ export interface Props {
   ctaHref?: string;
   localeSwitch?: { label: string; href: string };
   logoSrc?: string;
+  /** Float transparently over a full-bleed hero and transition to frosted surface on scroll. */
+  overlay?: boolean;
+  /** Optional light/inverted logo used while overlay header sits over a dark hero. */
+  overlayLogoSrc?: string;
 }
 
 const {
@@ -22,6 +26,8 @@ const {
   ctaHref = '/contact/',
   localeSwitch,
   logoSrc = '/logo.svg',
+  overlay = false,
+  overlayLogoSrc,
 } = Astro.props;
 
 const isZh = lang.toLowerCase().startsWith('zh');
@@ -37,17 +43,24 @@ const menuCloseLabel = isZh ? '关闭菜单' : 'Close menu';
 const items = navItems.slice(0, 7);
 ---
 
-<header class="nav-glass" data-site-header>
+<header class={overlay ? 'nav-overlay' : 'nav-glass'} data-site-header data-overlay={overlay ? 'true' : undefined}>
   <div class="container flex min-h-16 items-center justify-between gap-3 py-3">
-    <a href={homeHref} class="flex shrink-0 items-center gap-2.5 text-ink no-underline">
-      <img src={logoSrc} alt={brandName} width="140" height="32" class="h-8 w-auto" />
+    <a href={homeHref} class="nav-brand flex shrink-0 items-center gap-2.5 text-ink no-underline">
+      {overlay && overlayLogoSrc ? (
+        <>
+          <img src={overlayLogoSrc} alt={brandName} width="140" height="32" class="nav-logo-light h-8 w-auto" />
+          <img src={logoSrc} alt={brandName} width="140" height="32" class="nav-logo-default hidden h-8 w-auto" />
+        </>
+      ) : (
+        <img src={logoSrc} alt={brandName} width="140" height="32" class="h-8 w-auto" />
+      )}
     </a>
 
     <nav aria-label={navLabel} class="hidden items-center gap-7 md:flex">
       {items.map((item) => (
         <a
           href={item.href}
-          class="interactive text-sm font-medium text-ink-muted hover:text-ink no-underline"
+          class="nav-link interactive text-sm font-medium text-ink-muted hover:text-ink no-underline"
         >
           {item.label}
         </a>
@@ -58,7 +71,7 @@ const items = navItems.slice(0, 7);
       {localeSwitch && (
         <a
           href={localeSwitch.href}
-          class="interactive hidden rounded-md border border-line px-2.5 py-1.5 text-xs font-semibold text-ink-muted hover:border-ink-muted hover:text-ink no-underline sm:inline-flex"
+          class="nav-locale interactive hidden rounded-md border border-line px-2.5 py-1.5 text-xs font-semibold text-ink-muted hover:border-ink-muted hover:text-ink no-underline sm:inline-flex"
         >
           {localeSwitch.label}
         </a>
@@ -69,7 +82,7 @@ const items = navItems.slice(0, 7);
       {items.length > 0 && (
         <button
           type="button"
-          class="interactive inline-flex h-10 w-10 items-center justify-center rounded-md border border-line bg-surface text-ink hover:bg-surface-alt md:hidden"
+          class="nav-menu-btn interactive inline-flex h-10 w-10 items-center justify-center rounded-md border border-line bg-surface text-ink hover:bg-surface-alt md:hidden"
           aria-expanded="false"
           aria-controls="mobile-nav"
           aria-label={menuOpenLabel}
@@ -123,6 +136,12 @@ const items = navItems.slice(0, 7);
 
 <script>
   document.querySelectorAll<HTMLElement>('[data-site-header]').forEach((header) => {
+    if (header.dataset.overlay === 'true') {
+      const syncScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 48);
+      syncScroll();
+      window.addEventListener('scroll', syncScroll, { passive: true });
+    }
+
     const toggle = header.querySelector<HTMLButtonElement>('[data-mobile-menu-toggle]');
     const panel = header.querySelector<HTMLElement>('[data-mobile-menu-panel]');
     if (!toggle || !panel) return;
@@ -130,6 +149,7 @@ const items = navItems.slice(0, 7);
     const iconClose = toggle.querySelector('[data-icon-close]');
 
     const setOpen = (open: boolean) => {
+      header.dataset.menuOpen = String(open);
       toggle.setAttribute('aria-expanded', String(open));
       toggle.setAttribute('aria-label', open ? (toggle.dataset.closeLabel || 'Close menu') : (toggle.dataset.openLabel || 'Open menu'));
       panel.hidden = !open;

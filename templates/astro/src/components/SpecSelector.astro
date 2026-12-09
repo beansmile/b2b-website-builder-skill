@@ -7,7 +7,7 @@ export interface SpecRow {
 }
 
 export interface Props {
-  eyebrow: string;
+  eyebrow?: string;
   heading: string;
   columns: string[];
   rows: SpecRow[];
@@ -49,7 +49,7 @@ const categories = [...new Set(rows.map((r) => r.category))];
   <div class="container">
     <div class="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-end">
       <div>
-        <div class="eyebrow mb-2">{eyebrow}</div>
+        {eyebrow && <div class="eyebrow mb-2">{eyebrow}</div>}
         <h2 class="text-ink">{heading}</h2>
       </div>
 

@@ -80,8 +80,12 @@ worker/rfq.ts              # only when the client has no backend (see 07-deploy-
 ## 4. Requirements checklist
 - **Semantics**: one `<h1>` per page, ordered headings, landmarks (`header/nav/main/footer`),
   skip link to `#main`, `lang` attribute (`zh-CN` / `en`).
-- **Images**: `astro:assets` `<Image>` with explicit width/height, meaningful `alt` (decorative ⇒
-  `alt=""`), hero image `loading="eager" fetchpriority="high"`, others lazy.
+- **Images**: Explicit `width`/`height` and meaningful `alt` (decorative ⇒ `alt=""`), hero image
+  `loading="eager" fetchpriority="high"`, below-the-fold images `loading="lazy" decoding="async"`.
+  Prefer `astro:assets` `<Image>` (from `src/assets/`) for automatic WebP/AVIF & responsive resizing;
+  if serving static files from `public/images/` (registered in `.site-brief/assets.json` and used by
+  the starter components), pre-optimize them to WebP/JPEG (hero ≤ 200KB, gallery ≤ 120KB) so mobile
+  Lighthouse and `check_assets.mjs` stay clean.
 - **Fonts**: system CJK stack by default; Latin webfont ≤ 2 weights, `font-display: swap`,
   preloaded. A subsetted CJK display face is allowed only if it meets the budget in
   `03-visual-direction.md` §7 (≤ 60KB per weight, self-hosted `woff2`).

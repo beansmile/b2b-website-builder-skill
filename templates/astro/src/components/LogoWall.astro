@@ -8,7 +8,7 @@ export interface WallItem {
 }
 
 export interface Props {
-  eyebrow: string;
+  eyebrow?: string;
   heading?: string;
   lang?: string;
   /** Optional explicit items (e.g. permitted client logos). Falls back to verified `proof.cert.` facts. */
@@ -16,24 +16,27 @@ export interface Props {
 }
 
 const { eyebrow, heading, lang = 'zh-CN', items } = Astro.props;
+const isZh = lang.toLowerCase().startsWith('zh');
 
 const resolved: WallItem[] =
   items ??
   facts('proof.cert.').map((f) => ({
     name: displayOf(f, lang) || f.label,
-    detail: f.validUntil ? `Valid until ${f.validUntil}` : undefined,
+    detail: f.validUntil ? (isZh ? `有效期至 ${f.validUntil}` : `Valid until ${f.validUntil}`) : undefined,
   }));
 ---
 
 {resolved.length > 0 && (
   <section class="section bg-surface-alt border-y border-line" data-reveal>
     <div class="container">
-      <div class="mb-8 flex flex-col justify-between gap-2 md:flex-row md:items-end">
-        <div>
-          <div class="eyebrow mb-2">{eyebrow}</div>
-          {heading && <h2 class="text-ink">{heading}</h2>}
+      {(eyebrow || heading) && (
+        <div class="mb-8 flex flex-col justify-between gap-2 md:flex-row md:items-end">
+          <div>
+            {eyebrow && <div class="eyebrow mb-2">{eyebrow}</div>}
+            {heading && <h2 class="text-ink">{heading}</h2>}
+          </div>
         </div>
-      </div>
+      )}
 
       <ul class="grid grid-cols-2 border-t border-l border-line sm:grid-cols-3 lg:grid-cols-4">
         {resolved.map((item) => (

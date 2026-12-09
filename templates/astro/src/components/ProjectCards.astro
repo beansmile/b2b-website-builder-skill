@@ -33,7 +33,7 @@ const { heading, cta, items } = Astro.props;
       {items.map((item, i) => (
         <article class="group" data-reveal style={`--reveal-index:${i % 3}`}>
           <div class="media-zoom overflow-hidden bg-surface aspect-[4/3]">
-            <img src={item.imageSrc} alt={item.imageAlt} width="800" height="600" loading="lazy" class="h-full w-full object-cover" />
+            <img src={item.imageSrc} alt={item.imageAlt} width="800" height="600" loading="lazy" decoding="async" class="h-full w-full object-cover" />
           </div>
           <div class="mt-5 border-t border-line-strong pt-4">
             <div class="flex items-center justify-between font-mono text-xs text-brand tabular">

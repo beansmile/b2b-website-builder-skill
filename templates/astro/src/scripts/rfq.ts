@@ -1,8 +1,21 @@
 // Progressive enhancement for the RFQ form: submits to the Worker at /api/rfq,
 // shows inline errors, and falls back to a normal POST when JS is unavailable.
+declare global {
+  interface Window {
+    turnstile?: { reset: (widget?: Element | string) => void };
+  }
+}
+
 const form = document.querySelector<HTMLFormElement>('form[data-form-handler="rfq"]');
 const status = document.querySelector<HTMLElement>('[data-rfq-status]');
 if (form && status) {
+  const resetTurnstile = () => {
+    const widget = form.querySelector('.cf-turnstile');
+    if (widget && window.turnstile) {
+      try { window.turnstile.reset(widget); } catch { /* ignore if not mounted yet */ }
+    }
+  };
+
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     status.textContent = '';
@@ -16,13 +29,16 @@ if (form && status) {
         status.dataset.state = 'success';
         status.textContent = form.dataset.successText || '已提交，我们会尽快联系您。';
         form.reset();
+        resetTurnstile();
       } else {
         status.dataset.state = 'error';
         status.textContent = form.dataset.errorText || '提交失败，请稍后重试或直接发送邮件。';
+        resetTurnstile();
       }
     } catch {
       status.dataset.state = 'error';
       status.textContent = form.dataset.errorText || '提交失败，请稍后重试或直接发送邮件。';
+      resetTurnstile();
     } finally {
       if (submit) submit.disabled = false;
     }

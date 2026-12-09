@@ -35,19 +35,45 @@ function readJpegSize(buf) {
   let i = 2;
   while (i + 9 < buf.length) {
     if (buf[i] !== 0xff) { i++; continue; }
-    const marker = buf[i + 1];
-    if (marker >= 0xc0 && marker <= 0xc3) {
-      return { height: buf.readUInt16BE(i + 5), width: buf.readUInt16BE(i + 7) };
+    while (i < buf.length && buf[i] === 0xff) i++;
+    if (i >= buf.length) break;
+    const marker = buf[i];
+    if (marker === 0xd8 || marker === 0xd9 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) {
+      i++;
+      continue;
     }
-    const len = buf.readUInt16BE(i + 2);
+    if (i + 2 >= buf.length) break;
+    const len = buf.readUInt16BE(i + 1);
     if (len < 2) break;
-    i += 2 + len;
+    if ((marker >= 0xc0 && marker <= 0xc3) || (marker >= 0xc5 && marker <= 0xc7) || (marker >= 0xc9 && marker <= 0xcb) || (marker >= 0xcd && marker <= 0xcf)) {
+      if (i + 7 >= buf.length) break;
+      return { height: buf.readUInt16BE(i + 4), width: buf.readUInt16BE(i + 6) };
+    }
+    i += 1 + len;
+  }
+  return null;
+}
+
+function readWebpSize(buf) {
+  if (buf.length < 30 || buf.toString('ascii', 0, 4) !== 'RIFF' || buf.toString('ascii', 8, 12) !== 'WEBP') return null;
+  const chunk = buf.toString('ascii', 12, 16);
+  if (chunk === 'VP8 ' && buf[23] === 0x9d && buf[24] === 0x01 && buf[25] === 0x2a) {
+    return { width: buf.readUInt16LE(26) & 0x3fff, height: buf.readUInt16LE(28) & 0x3fff };
+  }
+  if (chunk === 'VP8L' && buf[20] === 0x2f) {
+    const bits = buf.readUInt32LE(21);
+    return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 };
+  }
+  if (chunk === 'VP8X') {
+    const width = 1 + (buf[24] | (buf[25] << 8) | (buf[26] << 16));
+    const height = 1 + (buf[27] | (buf[28] << 8) | (buf[29] << 16));
+    return { width, height };
   }
   return null;
 }
 
 function imageDims(buf) {
-  return readPngSize(buf) || readJpegSize(buf);
+  return readPngSize(buf) || readJpegSize(buf) || readWebpSize(buf);
 }
 
 const base = new URL(BASE);
@@ -78,6 +104,7 @@ for (const p of PAGES) {
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
 const assets = [];
+const usedNames = new Set();
 let idx = 0;
 
 for (const [imgUrl, meta] of found) {
@@ -97,8 +124,15 @@ for (const [imgUrl, meta] of found) {
     }
     const ext = path.extname(new URL(imgUrl).pathname).toLowerCase() || '.jpg';
     const rawName = path.basename(new URL(imgUrl).pathname, ext).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || `media-${++idx}`;
-    const filename = `${rawName}${ext}`;
+    let filename = `${rawName}${ext}`;
+    let dup = 2;
+    while (usedNames.has(filename)) {
+      filename = `${rawName}-${dup++}${ext}`;
+    }
+    usedNames.add(filename);
     fs.writeFileSync(path.join(OUT_DIR, filename), buf);
+    const kb = Math.round(buf.length / 1024);
+    const sizeNote = kb > 200 ? ` [⚠ ${kb}KB > 200KB budget — compress to WebP/JPEG before P4 build]` : '';
     assets.push({
       path: `/images/${filename}`,
       status: 'pending',
@@ -107,9 +141,9 @@ for (const [imgUrl, meta] of found) {
       license: 'client_owned',
       consent: false,
       alt: meta.alt || `Client photography (${rawName.replace(/-/g, ' ')})`,
-      notes: `Fetched from ${meta.page}${dims ? ` (${dims.width}x${dims.height})` : ''}. Review visually and set status: "client_confirmed" + consent: true before publishing.`,
+      notes: `Fetched from ${meta.page}${dims ? ` (${dims.width}x${dims.height})` : ''}, ${kb}KB.${sizeNote} Review visually and set status: "client_confirmed" + consent: true before publishing.`,
     });
-    console.log(`  Saved ${filename} (${Math.round(buf.length / 1024)}KB${dims ? `, ${dims.width}x${dims.height}` : ''})`);
+    console.log(`  Saved ${filename} (${kb}KB${dims ? `, ${dims.width}x${dims.height}` : ''})${sizeNote}`);
   } catch { /* ignore individual failures */ }
 }
 

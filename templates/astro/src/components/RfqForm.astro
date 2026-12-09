@@ -150,7 +150,10 @@ const resolvedPrivacy = privacyHref ?? (lang.toLowerCase().startsWith('en') ? '/
   </div>
 
   {turnstileSiteKey && (
-    <div class="cf-turnstile" data-sitekey={turnstileSiteKey}></div>
+    <>
+      <div class="cf-turnstile" data-sitekey={turnstileSiteKey}></div>
+      <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    </>
   )}
 
   <div class="flex flex-wrap items-center justify-between gap-4 pt-1">

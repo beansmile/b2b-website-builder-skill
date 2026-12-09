@@ -53,6 +53,11 @@ for (const [i, a] of assets.entries()) {
     const diskPath = path.join(publicDir, a.path.replace(/^\/+/, ''));
     if (PUBLISHABLE.has(a.status) && !fs.existsSync(diskPath)) {
       errors.push(`${where}: file missing on disk at ${diskPath}`);
+    } else if (PUBLISHABLE.has(a.status) && fs.existsSync(diskPath) && /\.(jpe?g|png|webp|avif)$/i.test(diskPath)) {
+      const kb = Math.round(fs.statSync(diskPath).size / 1024);
+      if (kb > 250) {
+        warnings.push(`${where}: image is ${kb}KB (> 250KB; optimize to WebP/JPEG ≤ 200KB or use astro:assets <Image>)`);
+      }
     }
   }
 }

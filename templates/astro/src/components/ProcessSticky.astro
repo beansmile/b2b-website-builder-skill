@@ -6,7 +6,7 @@ export interface ProcessStep {
 }
 
 export interface Props {
-  eyebrow: string;
+  eyebrow?: string;
   heading: string;
   lead?: string;
   cta?: { label: string; href: string };
@@ -21,7 +21,7 @@ const { eyebrow, heading, lead, cta, steps, dark = false } = Astro.props;
   <section class={`section ${dark ? 'section-dark' : 'bg-surface border-y border-line'}`} data-reveal>
     <div class="container grid gap-10 lg:grid-cols-12 lg:gap-12">
       <div class="lg:col-span-5 lg:sticky lg:top-24 lg:self-start">
-        <div class="eyebrow mb-2.5">{eyebrow}</div>
+        {eyebrow && <div class="eyebrow mb-2.5">{eyebrow}</div>}
         <h2 class={dark ? 'text-ink-on-dark' : 'text-ink'}>{heading}</h2>
         {lead && (
           <p class={`mt-4 max-w-[46ch] ${dark ? 'text-ink-on-dark-muted' : 'text-ink-muted'}`}>

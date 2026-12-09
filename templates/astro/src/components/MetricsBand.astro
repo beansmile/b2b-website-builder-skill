@@ -8,7 +8,7 @@ export interface MetricCard {
 }
 
 export interface Props {
-  eyebrow: string;
+  eyebrow?: string;
   heading: string;
   lang?: string;
   /** Optional explicit items; falls back to all `proof.metric.` facts in company.json. */
@@ -16,13 +16,14 @@ export interface Props {
 }
 
 const { eyebrow, heading, lang = 'zh-CN', items } = Astro.props;
+const isZh = lang.toLowerCase().startsWith('zh');
 
 const resolved: MetricCard[] =
   items ??
   facts('proof.metric.').map((f) => ({
     value: displayOf(f, lang),
     label: f.label,
-    note: f.asOf ? `as of ${f.asOf}` : undefined,
+    note: f.asOf ? (isZh ? `截至 ${f.asOf}` : `as of ${f.asOf}`) : undefined,
   }));
 ---
 
@@ -31,7 +32,7 @@ const resolved: MetricCard[] =
     <div class="container">
       <div class="mb-8 flex flex-col justify-between gap-3 md:flex-row md:items-end">
         <div>
-          <div class="eyebrow mb-2">{eyebrow}</div>
+          {eyebrow && <div class="eyebrow mb-2">{eyebrow}</div>}
           <h2 class="text-ink-on-dark">{heading}</h2>
         </div>
       </div>
