@@ -34,7 +34,7 @@ P1 Facts ─[Gate 1]─▶ P2 Sitemap & SEO/GEO ─[Gate 2]─▶ P3 Visual & Mo
 |---|---|---|
 | P1 Company facts | [references/01-company-research.md](references/01-company-research.md) | `facts.json`, `research-notes.md` |
 | P2 Sitemap, SEO & GEO | [references/02-sitemap-content.md](references/02-sitemap-content.md) | `sitemap.md`, `content/<page>.md` |
-| P3 Visual direction & motion | [references/03-visual-direction.md](references/03-visual-direction.md), [references/04-motion.md](references/04-motion.md), `templates/designs/*.md` | `DESIGN.md`, `visual-direction.md`, `tokens.css`, `style-tiles/index.html` |
+| P3 Visual direction, UI architecture & motion | [references/03-visual-direction.md](references/03-visual-direction.md), [references/03b-aesthetic-craft.md](references/03b-aesthetic-craft.md), [references/04-motion.md](references/04-motion.md), `templates/designs/*.md` | `visual-reference-brief.md` (opt.), `DESIGN.md`, `visual-direction.md`, `tokens.css`, `style-tiles/index.html`, `ui-architecture/<page>.md` |
 | P4 Build | [references/05-build-astro.md](references/05-build-astro.md) | the Astro site (`wrangler.jsonc`, `llms.txt`, `llms-full.txt`, JSON-LD) |
 | P5 Browser verification | [references/06-browser-verification.md](references/06-browser-verification.md) | `verification/` report + screenshots |
 | P6 Cloudflare deploy | [references/07-deploy-cloudflare.md](references/07-deploy-cloudflare.md) | live / preview URL + smoke check |
@@ -59,20 +59,21 @@ each, and which planned sections are blocked by missing facts.
 
 ### P2 Sitemap & content → Gate 2
 Choose pages from the B2B page catalog by the site goal, **build the search-term & AI prompt-intent
-mapping first** (references/02 §4), define one primary CTA per page, write section-level content
-outlines that cite fact IDs (`[[fact:company.founded_year]]`). Gate 2 presents the sitemap, the
-term mapping, per-page section list, CTA map, and content gaps.
+mapping first** (references/02 §4), define one primary CTA per page, and write **UI-ready**
+section-level content outlines (references/02 §3.1, enforcing slot budgets and stripping generic
+filler without pre-deciding layout/CSS) that cite fact IDs (`[[fact:company.founded_year]]`). Gate 2
+presents the sitemap, the term mapping, per-page section list, CTA map, and content gaps.
 
-### P3 Visual direction & motion → Gate 3
-Pick 2–3 matching industry presets from `templates/designs/` (adapt to client brand colors if
-provided) and bundle all 2–3 distinct directions into **one single self-contained HTML comparison
-viewer** (`.site-brief/style-tiles/index.html`, using isolated `<iframe srcdoc>` tabs + side-by-side
-mode + 1440px/390px viewport toggle; each tile includes palette incl. dark surfaces, type scale, a
-hero, a card, a CTA, two adjacent sections with different compositions, and one motion sample) plus
-a motion budget. **Automatically open `.site-brief/style-tiles/index.html` in the user's browser**
-(via Chrome DevTools MCP `new_page` or OS `open`/`xdg-open`) before stopping at Gate 3 so the client
-can visually compare and pick one direction (or a merge). Freeze it into `.site-brief/DESIGN.md`
-and `tokens.css`; later phases may not introduce colors/fonts outside it.
+### P3 Visual direction, UI architecture & motion → Gate 3
+Optionally distill 2–3 user-confirmed benchmark sites into `.site-brief/visual-reference-brief.md`
+(references/03 §1.5), then pick 2–3 matching presets from `templates/designs/` (adapted to Brand VI)
+and bundle them into **one single self-contained HTML comparison viewer** (`.site-brief/style-tiles/index.html`)
+with a Motion Foundation (`04-motion.md §0`). Run one **designer self-critique pass** (`03 §8.5`)
+to fix obvious craft flaws, then **automatically open `.site-brief/style-tiles/index.html` in the
+user's browser** before stopping at Gate 3. After approval, freeze `.site-brief/DESIGN.md` (Active
+Baseline) and `tokens.css`, and write `.site-brief/ui-architecture/<page>.md` (`03 §9.5`, no
+HTML/CSS) to lock each flagship page's visual throughline, section compositions, visual anchors,
+and Motion Intent before P4 code starts.
 
 ### P4 Build
 Scaffold Astro + Tailwind, export publishable facts into the site data layer:

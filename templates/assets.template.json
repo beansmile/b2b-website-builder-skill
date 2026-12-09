@@ -1,0 +1,28 @@
+{
+  "meta": {
+    "project": "ACME Corporate Website",
+    "updatedAt": "2026-12-08"
+  },
+  "assets": [
+    {
+      "path": "/images/hero-showroom.jpg",
+      "status": "client_confirmed",
+      "isRealClientAsset": true,
+      "source": "https://client.example/media/hero-showroom.jpg",
+      "license": "client_owned",
+      "consent": true,
+      "alt": "ACME custom architectural showroom interior",
+      "notes": "Confirmed by client on 2026-12-08."
+    },
+    {
+      "path": "/images/concept-elevation.svg",
+      "status": "verified",
+      "isRealClientAsset": false,
+      "source": "in_house_diagram",
+      "license": "project_original",
+      "consent": true,
+      "alt": "Architectural elevation illustration of modular system",
+      "notes": "Non-photographic technical illustration; labeled as illustration in alt text."
+    }
+  ]
+}

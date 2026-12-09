@@ -77,6 +77,23 @@ Copy rules:
 - Specific beats generic: "ISO 9001:2015 认证（证书号 …）" over "严格质量体系".
 - Bilingual sites: plan both languages per section; numbers must match across languages.
 
+### 3.1 UI-Ready Copy Tightening & Slot Budgets (Before Visual Design)
+AI-generated B2B pages often look stiff not because of CSS, but because verbose brochure copy
+crowds out typography and whitespace. Before handing `content/<page>.md` to P3, tighten every
+section into **UI-ready copy**:
+- **Strip generic filler**: Delete hollow corporate padding ("dedicated to providing comprehensive
+  solutions", "committed to excellence", "赋能千行百业") and repeated points across adjacent
+  sections. Keep only concrete objects, actions, verified figures, and buyer evidence.
+- **Enforce slot budgets** (hard ceiling unless the section is a long-form guide/FAQ):
+  - Hero H1: ≤ 8 EN words / ≤ 14 CJK chars
+  - Hero subline: 1–2 sentences (≤ 24 EN words / ≤ 45 CJK chars)
+  - Section intro: ≤ 2 lines (≤ 30 EN words / ≤ 55 CJK chars)
+  - Card / bento tile body: ≤ 2 lines (≤ 22 EN words / ≤ 40 CJK chars)
+  - Metric label: ≤ 5 EN words / ≤ 10 CJK chars
+- **Strict P2 boundary**: Do **not** decide layout grids, visual styles, colors, motion, or HTML
+  markup in `content/<page>.md`. Focus strictly on buyer task, narrative order, verified facts,
+  and UI-ready copy density.
+
 ## 4. Search terms & AI prompt-intent mapping (do this before writing any copy)
 
 A sitemap derived only from buyer personas misses the actual queries. Before drafting content,
@@ -127,10 +144,15 @@ engines (GEO: ChatGPT Search, Perplexity, Doubao, DeepSeek, Kimi, Claude):
 - **Topic-focused URLs & internal linking**: One clear search intent per page; link related
   products, industries, and cases with descriptive anchor text (never "点击这里" / "Learn more").
 
-## 6. Navigation & IA rules
+## 6. Navigation, IA & Rebuild 301 Redirects
 - ≤ 7 top-level nav items; CTA button separate from nav, visible on every page.
 - Every page reachable in ≤ 2 clicks from Home; footer repeats key links + legal + contact.
 - URL slugs: lowercase, hyphenated, English even on CN sites (unless client requires otherwise).
+- **Redesign / Rebuild 301 Redirect Map (Mandatory when replacing an existing site)**: Inventory
+  the legacy site's indexed URLs (from its current sitemap or nav) and map every changed or retired
+  slug to its new target URL in `sitemap.md` (`Legacy URL → New URL (301)`). In P4, emit those
+  rules into `public/_redirects` (Cloudflare Static Assets native format, e.g. `/about-us/ /about/ 301`)
+  so existing rankings and backlinks are preserved.
 
 ## 7. Gate 2 checklist (present to user, then stop)
 - [ ] Sitemap tree + which pages are blocked and why

@@ -18,6 +18,8 @@ const BASE = opt('url');
 if (!BASE) { console.error('--url is required'); process.exit(2); }
 const OUT = path.resolve(opt('out', '.site-brief/verification'));
 const FACTS = opt('facts');
+const ASSETS = opt('assets');
+const PUBLIC_DIR = opt('public');
 const MAX_PAGES = +opt('max-pages', 40);
 const SKIP_EXTERNAL = flag('skip-external');
 const PAGES_ARG = opt('pages');
@@ -67,6 +69,14 @@ const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const containsForbidden = (text, needle) => needle.length < 4 ? new RegExp(`(?<![\\dA-Za-z])${escapeRe(needle)}(?![\\dA-Za-z])`).test(text) : text.includes(needle);
 
 const PLACEHOLDER_RE = /\bTODO\b|lorem ipsum|\bPENDING\b|待确认|待补充|\{\{|\[\[fact:|\bundefined\b|\bNaN\b|\[object Object\]/gi;
+const GENERIC_ANCHOR_RE = /^(click here|learn more|read more|here|more|点击这里|了解更多|查看更多|详情)$/i;
+const assetsMap = new Map();
+if (ASSETS) {
+  try {
+    const rawA = JSON.parse(fs.readFileSync(ASSETS, 'utf8'));
+    for (const a of (rawA.assets || [])) if (a?.path) assetsMap.set(a.path, a);
+  } catch (e) { add('warning', 'assets', '*', `Could not read assets file ${ASSETS}: ${e.message}`); }
+}
 const CLAIM_RE = /(\d+(?:[.,，]\d+)*)\s*([+＋])?\s*(%|％|年|家|个|位|项|余|多|万|亿|千|座|台|套|吨|平方米|㎡|名|countries|clients|customers|years|projects|patents|employees|engineers|partners|factories|sqm|m²|tons)/gi;
 
 // ---------- SEO length limits (pixel-width weighted) ----------
@@ -208,6 +218,7 @@ function attachRuntimeListeners(page, pathName, vpName) {
 const browser = await chromium.launch();
 const pagesVisited = [];
 const allLinks = new Map(); // href -> Set(pages)
+const allImages = new Map(); // normalizedPath -> { alts: Set<string>, pages: Set<string> }
 const queue = PAGES_ARG ? PAGES_ARG.split(',').map((p) => p.trim()) : ['/'];
 const seen = new Set(queue);
 const crawl = !PAGES_ARG;
@@ -230,6 +241,13 @@ try {
     if (resp.status() >= 400) {
       for (let k = issues.length - 1; k >= 0; k--) if (issues[k].page === p && issues[k].area === 'runtime') issues.splice(k, 1);
       add('blocker', 'runtime', p, `Page returned HTTP ${resp.status()} (linked from crawled pages) — skipped deep checks`);
+      pagesVisited.pop();
+      await ctx.close();
+      continue;
+    }
+    const contentType = (resp.headers()['content-type'] || '').toLowerCase();
+    if (contentType && !contentType.includes('text/html') && !contentType.includes('application/xhtml')) {
+      // Skip non-HTML endpoints (e.g. /llms.txt, feeds, APIs) so HTML/axe checks never false-positive.
       pagesVisited.pop();
       await ctx.close();
       continue;
@@ -352,9 +370,26 @@ try {
     }
     if (noFocus.length) add('blocker', 'keyboard', p, `${noFocus.length} focusable element(s) without a visible focus indicator`, noFocus);
 
-    // Links & forms (collected on desktop DOM)
+    // Links, images, visual rhythm & forms (collected on desktop DOM)
     const dom = await page.evaluate(() => ({
-      links: [...document.querySelectorAll('a[href]')].map((a) => a.getAttribute('href')),
+      links: [...document.querySelectorAll('a[href]')].map((a) => ({
+        href: a.getAttribute('href'),
+        text: (a.textContent || '').replace(/\s+/g, ' ').trim(),
+      })),
+      images: [...document.querySelectorAll('img')].map((img) => ({
+        src: img.getAttribute('src') || '',
+        alt: (img.getAttribute('alt') || '').replace(/\s+/g, ' ').trim(),
+      })),
+      sections: [...document.querySelectorAll('main > section')].map((sec) => {
+        const bg = getComputedStyle(sec).backgroundColor;
+        const m = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+        const lum = m ? (0.299 * +m[1] + 0.587 * +m[2] + 0.114 * +m[3]) / 255 : 1;
+        const isDark = sec.classList.contains('section-dark') || sec.classList.contains('hero-atelier') || lum < 0.25;
+        const hasTable = !!sec.querySelector('table');
+        const cardCount = sec.querySelectorAll('article, .card-elevated, .card-dark').length;
+        const comp = sec.getAttribute('data-composition') || (hasTable ? 'table' : cardCount >= 3 ? 'card-grid' : isDark ? 'dark-band' : 'content');
+        return { isDark, comp, cardCount };
+      }),
       ids: [...document.querySelectorAll('[id]')].map((e) => e.id),
       forms: [...document.querySelectorAll('form')].map((f, i) => {
         const fields = [...f.querySelectorAll('input, select, textarea')].filter((el) => !['hidden', 'submit', 'button', 'reset'].includes(el.type) && el.getAttribute('aria-hidden') !== 'true' && !el.closest('[aria-hidden="true"]') && el.tabIndex !== -1);
@@ -368,15 +403,46 @@ try {
         return { index: i, name: f.getAttribute('name') || f.id || `form#${i}`, action: f.getAttribute('action'), handler: f.dataset.formHandler || null, fieldCount: fields.length, unlabeled, emptyValid };
       }),
     }));
-    for (const h of dom.links) {
+    const genericAnchors = [];
+    for (const item of dom.links) {
+      const h = item.href;
       if (!h) continue;
       if (!allLinks.has(h)) allLinks.set(h, new Set());
       allLinks.get(h).add(p);
+      if (item.text && GENERIC_ANCHOR_RE.test(item.text)) genericAnchors.push(`"${item.text}" → ${h}`);
       if (h === '#') add('warning', 'links', p, 'Placeholder link href="#"');
       else if (h.startsWith('#') && !dom.ids.includes(h.slice(1))) add('blocker', 'links', p, `In-page anchor ${h} has no target`);
       if (crawl) {
         const n = normalize(h);
         if (n && !seen.has(n)) { seen.add(n); queue.push(n); }
+      }
+    }
+    if (genericAnchors.length) add('warning', 'seo', p, `${genericAnchors.length} generic anchor text(s) (use descriptive copy instead)`, genericAnchors.slice(0, 8));
+
+    for (const img of dom.images) {
+      if (!img.src) continue;
+      let imgPath = img.src;
+      try { const u = new URL(img.src, base); if (u.origin === base.origin) imgPath = u.pathname; } catch {}
+      if (!allImages.has(imgPath)) allImages.set(imgPath, { alts: new Set(), pages: new Set() });
+      if (img.alt) allImages.get(imgPath).alts.add(img.alt);
+      allImages.get(imgPath).pages.add(p);
+      if (ASSETS && imgPath.startsWith('/images/')) {
+        const rec = assetsMap.get(imgPath);
+        if (!rec) add('blocker', 'assets', p, `Unregistered image not found in assets.json: ${imgPath}`);
+        else if (!PUBLISHABLE.has(rec.status)) add('blocker', 'assets', p, `Unpublishable image (${rec.status}) rendered: ${imgPath}`);
+        else if (rec.isRealClientAsset && rec.consent !== true) add('blocker', 'assets', p, `Client image missing consent:true in assets.json: ${imgPath}`);
+      }
+    }
+
+    // Visual rhythm heuristic (references/03-visual-direction.md §5)
+    if (dom.sections.length >= 3) {
+      if (!dom.sections.some((s) => s.isDark)) add('warning', 'layout', p, 'Page has no dark-surface section (03 §5 rhythm)');
+      const cardGrids = dom.sections.filter((s) => s.comp === 'card-grid').length;
+      if (cardGrids > 1) add('warning', 'layout', p, `Page has ${cardGrids} card-grid sections (03 §5 recommends at most 1 per page)`);
+      for (let si = 1; si < dom.sections.length; si++) {
+        if (dom.sections[si].comp === 'card-grid' && dom.sections[si - 1].comp === 'card-grid') {
+          add('warning', 'layout', p, `Two consecutive card-grid sections detected (section ${si} & ${si + 1})`);
+        }
       }
     }
     for (const f of dom.forms) {
@@ -549,12 +615,40 @@ try {
         } else if (ep === '/sitemap-index.xml') {
           const body = await r.text();
           if (/https?:\/\/example\.com\b/i.test(body)) add('blocker', 'geo', ep, `Placeholder domain example.com still present in ${ep}`);
-          if (!/<(?:sitemapindex|urlset)\b/i.test(body) || !/<loc>https?:\/\//i.test(body)) {
+          const locs = [...body.matchAll(/<loc>(https?:\/\/[^<]+)<\/loc>/gi)].map((m) => m[1].trim());
+          if (!/<(?:sitemapindex|urlset)\b/i.test(body) || !locs.length) {
             add('warning', 'geo', ep, `${ep} does not look like a valid sitemap XML with <loc> entries`);
+          } else {
+            const pageLocs = [];
+            for (const loc of locs) {
+              let parsed; try { parsed = new URL(loc); } catch { continue; }
+              const chk = toCheckUrl(parsed);
+              if (!chk) continue;
+              if (/\.xml$/i.test(parsed.pathname)) {
+                const sr = await req.get(chk.toString(), { timeout: 10000, failOnStatusCode: false }).catch(() => null);
+                if (!sr || sr.status() !== 200) add('blocker', 'geo', ep, `Child sitemap returned HTTP ${sr?.status() ?? 'err'}`, parsed.pathname);
+                else {
+                  const sb = await sr.text();
+                  pageLocs.push(...[...sb.matchAll(/<loc>(https?:\/\/[^<]+)<\/loc>/gi)].map((m) => m[1].trim()));
+                }
+              } else {
+                pageLocs.push(loc);
+              }
+            }
+            for (const ploc of [...new Set(pageLocs)].slice(0, 60)) {
+              let parsed; try { parsed = new URL(ploc); } catch { continue; }
+              const chk = toCheckUrl(parsed);
+              if (!chk) continue;
+              const pr = await req.get(chk.toString(), { timeout: 10000, failOnStatusCode: false }).catch(() => null);
+              if (!pr || pr.status() !== 200) add('blocker', 'geo', ep, `Sitemap <loc> returned HTTP ${pr?.status() ?? 'err'}`, parsed.pathname);
+            }
           }
         } else if (ep === '/robots.txt' || ep.startsWith('/llms')) {
           const body = await r.text();
           if (/https?:\/\/example\.com\b/i.test(body)) add('blocker', 'geo', ep, `Placeholder domain example.com still present in ${ep}`);
+          if (ep === '/robots.txt' && /#\s*Replace\b.*primary domain/i.test(body)) {
+            add('blocker', 'geo', ep, 'Template instruction comment still present in robots.txt');
+          }
           const epPh = [...new Set([...body.matchAll(PLACEHOLDER_RE)].map((m) => m[0]))];
           if (epPh.length) add('blocker', 'geo', ep, `Placeholder text found in ${ep}`, epPh);
           if (ep === '/llms.txt' || ep === '/llms-full.txt') {
@@ -577,6 +671,25 @@ try {
         }
       } catch {
         add('warning', 'geo', ep, `Could not fetch ${ep}`);
+      }
+    }
+
+    // ===== Image consistency & unused asset hygiene =====
+    for (const [imgPath, info] of allImages) {
+      if (info.alts.size > 1 && imgPath.startsWith('/images/')) {
+        add('blocker', 'assets', [...info.pages].join(', '), `Same image ${imgPath} used with ${info.alts.size} conflicting alt texts`, [...info.alts]);
+      }
+    }
+    if (PUBLIC_DIR) {
+      const imgDir = path.join(path.resolve(PUBLIC_DIR), 'images');
+      if (fs.existsSync(imgDir)) {
+        for (const entry of fs.readdirSync(imgDir, { withFileTypes: true })) {
+          if (!entry.isFile()) continue;
+          const webPath = `/images/${entry.name}`;
+          if (!allImages.has(webPath)) {
+            add('warning', 'assets', '*', `Unused image file in public/images/: ${webPath}`);
+          }
+        }
       }
     }
 

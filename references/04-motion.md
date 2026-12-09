@@ -3,6 +3,25 @@
 B2B motion exists to **clarify** (state change, hierarchy, feedback), never to entertain. Every
 animation must answer "what does this help the visitor understand?" — if nothing, cut it.
 
+## 0. Two-Layer Motion System: Foundation vs. Intent
+Separate site-wide motion personality from page-level choreography so motion feels designed rather
+than sprinkled ad hoc during P4 coding:
+
+1. **Motion Foundation (Site-wide, frozen in `DESIGN.md` & `tokens.css`)**: Pick ONE motion
+   personality that matches the brand archetype:
+   - **Precision Mechanical** (`engineering-precision`, `global-trade`): crisp, short settles
+     (`--dur-fast: 140ms`, `--dur-reveal: 380ms`, `--reveal-distance: 8px`, sharp deceleration
+     `cubic-bezier(0.2, 0.9, 0.3, 1)`). Zero floaty bounce.
+   - **Editorial Calm** (`editorial-atelier`, `calm-authority`, `editorial-research`): unhurried,
+     architectural settles (`--dur-fast: 200ms`, `--dur-reveal: 620ms`, `--reveal-distance: 14px`,
+     silky ease `cubic-bezier(0.22, 1, 0.36, 1)`), optional subtle image zoom `scale(1.03)` on hover.
+   - **Kinetic Dark Tech** (`dark-tech-platform`, `modern-product`): responsive interactive feedback
+     (`--dur-fast: 150ms`, `--dur-reveal: 440ms`, `--reveal-distance: 10px`, hairline border glow
+     shift + crisp state transitions).
+2. **Motion Intent (Per-section, recorded in `.site-brief/ui-architecture/<page>.md`)**: Before
+   writing HTML/CSS in P4, state *why* each section moves (or stays static — e.g., dense spec tables
+   and LCP hero text stay static; proof strip uses staggered reveal; gallery plates use hover settle).
+
 ## 1. Motion budget (write it into `visual-direction.md`)
 
 | Category | Allowed | Limits |

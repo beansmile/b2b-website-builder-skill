@@ -1,6 +1,8 @@
 # P4 · Build (Astro + Tailwind)
 
-Goal: implement the approved sitemap, content, tokens, and motion budget — nothing more.
+Goal: implement the approved sitemap, UI-ready content, frozen `DESIGN.md` / `tokens.css`,
+`.site-brief/ui-architecture/<page>.md` (section throughline, visual anchors, and Motion Intent),
+and motion budget — nothing more.
 
 ## 1. Scaffold (in the project root, alongside `.site-brief/`)
 ```bash
@@ -15,7 +17,8 @@ Then copy the starter files from [templates/astro/](../templates/astro/) into th
 `src/components/MetricsBand.astro`, `src/components/BentoCapabilities.astro`,
 `src/components/SpecSelector.astro`, `src/components/FaqSection.astro`,
 `src/components/ProcessSticky.astro`, `src/components/LogoWall.astro`,
-`src/components/RfqForm.astro`, `src/components/Footer.astro`,
+`src/components/HeroFullBleed.astro`, `src/components/EditorialGallery.astro`,
+`src/components/ProjectCards.astro`, `src/components/RfqForm.astro`, `src/components/Footer.astro`,
 `src/components/Seo.astro`, `src/components/Fact.astro`,
 `src/lib/facts.ts`, `src/lib/llms.ts`, `src/pages/llms.txt.ts`,
 `src/pages/llms.[locale].txt.ts`, `src/pages/llms-full.txt.ts`, `public/robots.txt`,
@@ -23,7 +26,17 @@ Then copy the starter files from [templates/astro/](../templates/astro/) into th
 `.site-brief/tokens.css` (or `@import "../../.site-brief/tokens.css";`). Both files declare the
 same token names, so no utility class should lose its variable after the swap. Use the copied
 components as the visual baseline (adapting copy, SVG schematics, and props to the approved
-direction) instead of writing bare wireframe HTML.
+direction; use `HeroFullBleed`, `EditorialGallery`, and `ProjectCards` for `editorial-atelier`
+spatial/product brands) instead of writing bare wireframe HTML.
+
+For **images**, register every file under `public/images/` in `.site-brief/assets.json` (from
+`templates/assets.template.json`) with `status`, `source`, `license`, `isRealClientAsset`,
+`consent`, and `alt`, then validate with `node <skill>/scripts/check_assets.mjs .site-brief/assets.json --public public`.
+Never reuse the same image file with conflicting `alt` descriptions for different products/projects,
+and remove any unused placeholder files from `public/images/` before building.
+
+For **site rebuilds / redesigns**, emit the P2 legacy URL mapping into `public/_redirects`
+(Cloudflare Static Assets native 301 rules, e.g. `/about-us/ /about/ 301`).
 
 Optionally copy `src/data/pages.template.json` to `src/data/pages.json` and fill one summary per
 page from `.site-brief/sitemap.md`. This is what gives `/llms.txt` a one-line description per

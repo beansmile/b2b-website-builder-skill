@@ -1,5 +1,3 @@
-# Allow standard search engines and AI search/citation crawlers.
-# Replace https://example.com with the site's primary domain.
 User-agent: *
 Allow: /
 

@@ -47,6 +47,10 @@ fi
 BRIEF=""
 for d in "$PROJECT/.site-brief" "$PROJECT/../.site-brief"; do [[ -d "$d" ]] && { BRIEF="$(cd "$d" && pwd)"; break; }; done
 [[ -z "$FACTS" && -n "$BRIEF" && -f "$BRIEF/facts.json" ]] && FACTS="$BRIEF/facts.json"
+ASSETS=""
+[[ -n "$BRIEF" && -f "$BRIEF/assets.json" ]] && ASSETS="$BRIEF/assets.json"
+PUBLIC_DIR=""
+[[ -d "$PROJECT/public" ]] && PUBLIC_DIR="$PROJECT/public"
 [[ -z "$OUT" ]] && OUT="${BRIEF:-$PROJECT/.site-brief}/verification"
 
 if [[ ! -d "$HERE/node_modules/playwright" ]]; then
@@ -67,6 +71,8 @@ fi
 rm -rf "$OUT/screenshots" "$OUT/lighthouse" "$OUT/lighthouse.json"
 ARGS=(--url "$URL" --out "$OUT")
 [[ -n "$FACTS" ]] && ARGS+=(--facts "$FACTS")
+[[ -n "$ASSETS" ]] && ARGS+=(--assets "$ASSETS")
+[[ -n "$PUBLIC_DIR" ]] && ARGS+=(--public "$PUBLIC_DIR")
 [[ -n "$PAGES" ]] && ARGS+=(--pages "$PAGES")
 node "$HERE/verify_site.mjs" "${ARGS[@]}" ${EXTRA[@]+"${EXTRA[@]}"}
 

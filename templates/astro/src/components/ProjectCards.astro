@@ -1,0 +1,52 @@
+---
+export interface ProjectCardItem {
+  location: string;
+  metric: string;
+  title: string;
+  summary: string;
+  imageSrc: string;
+  imageAlt: string;
+  href?: string;
+}
+
+export interface Props {
+  heading: string;
+  cta?: { label: string; href: string };
+  items: ProjectCardItem[];
+}
+
+const { heading, cta, items } = Astro.props;
+---
+
+<section class="section section-alt" data-composition="frameless-plates">
+  <div class="container">
+    <div class="mb-14 flex flex-wrap items-end justify-between gap-6">
+      <h2 class="font-display font-normal">{heading}</h2>
+      {cta && (
+        <a href={cta.href} class="interactive border-b border-line-strong pb-1 text-sm font-medium text-ink hover:border-brand hover:text-brand no-underline">
+          {cta.label} —
+        </a>
+      )}
+    </div>
+
+    <div class="grid grid-cols-1 gap-10 md:grid-cols-3">
+      {items.map((item, i) => (
+        <article class="group" data-reveal style={`--reveal-index:${i % 3}`}>
+          <div class="media-zoom overflow-hidden bg-surface aspect-[4/3]">
+            <img src={item.imageSrc} alt={item.imageAlt} width="800" height="600" loading="lazy" class="h-full w-full object-cover" />
+          </div>
+          <div class="mt-5 border-t border-line-strong pt-4">
+            <div class="flex items-center justify-between font-mono text-xs text-brand tabular">
+              <span>{item.location}</span>
+              <span>{item.metric}</span>
+            </div>
+            <h3 class="mt-2 font-display text-2xl font-normal text-ink">
+              {item.href ? <a href={item.href} class="text-ink no-underline group-hover:text-accent">{item.title}</a> : item.title}
+            </h3>
+            <p class="mt-2 text-sm text-ink-muted">{item.summary}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
