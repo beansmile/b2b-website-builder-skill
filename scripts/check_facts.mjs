@@ -120,6 +120,9 @@ for (const [i, f] of facts.entries()) {
   if (f.validUntil && isExpired(f.validUntil) && PUBLISHABLE.has(f.status)) {
     errors.push(`${where}: validUntil ${f.validUntil} has passed — certificate/award expired`);
   }
+  if (f.id === 'proof.cert.issuer') {
+    warnings.push(`${where}: bind certificate issuers per certificate id (e.g. proof.cert.iso9001.issuer) rather than a shared proof.cert.issuer`);
+  }
 }
 
 const by = Object.fromEntries(STATUSES.map((s) => [s, facts.filter((f) => f.status === s)]));
@@ -154,8 +157,8 @@ if (errors.length) {
 if (exportPath) {
   const out = {
     meta: { ...data.meta, exportedAt: new Date().toISOString() },
-    facts: publishable.map(({ id, category, label, value, display, status, asOf, validUntil }) =>
-      ({ id, category, label, value, display, status, ...(asOf && { asOf }), ...(validUntil && { validUntil }) })),
+    facts: publishable.map(({ id, category, label, labelI18n, badge, value, display, status, asOf, validUntil }) =>
+      ({ id, category, label, ...(labelI18n && { labelI18n }), ...(badge && { badge }), value, display, status, ...(asOf && { asOf }), ...(validUntil && { validUntil }) })),
   };
   fs.mkdirSync(path.dirname(path.resolve(exportPath)), { recursive: true });
   fs.writeFileSync(exportPath, JSON.stringify(out, null, 2) + '\n');

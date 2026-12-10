@@ -24,19 +24,28 @@ if (factsPath && fs.existsSync(factsPath)) {
   try { factsData = JSON.parse(fs.readFileSync(factsPath, 'utf8')); } catch {}
 }
 
-const displayOf = (f) => {
-  if (!f) return '';
-  if (typeof f.display === 'string') return f.display;
-  if (f.display && typeof f.display === 'object') {
+const resolveLocalized = (val) => {
+  if (!val) return '';
+  if (typeof val === 'string') return val;
+  if (typeof val === 'object') {
     const short = lang.split('-')[0];
-    return f.display[lang] || f.display[short] || Object.values(f.display)[0] || '';
+    return val[lang] || val[short] || Object.values(val)[0] || '';
   }
   return '';
 };
+const displayOf = (f) => resolveLocalized(f?.display);
+const badgeOf = (f) => {
+  const explicit = resolveLocalized(f?.badge);
+  if (explicit) return explicit;
+  const disp = displayOf(f);
+  if (disp && disp.length <= 24) return disp;
+  return resolveLocalized(f?.labelI18n) || f?.label || disp;
+};
+const SUB_FACT_RE = /\.(issuer|number|scope|code|date|note|notes)$/;
 const findFact = (id) => (factsData?.facts || []).find((f) => f.id === id && ['verified', 'client_confirmed'].includes(f.status));
 const findCerts = () => (factsData?.facts || [])
-  .filter((f) => f.id?.startsWith('proof.cert.') && ['verified', 'client_confirmed'].includes(f.status))
-  .map(displayOf)
+  .filter((f) => f.id?.startsWith('proof.cert.') && !SUB_FACT_RE.test(f.id) && ['verified', 'client_confirmed'].includes(f.status))
+  .map(badgeOf)
   .filter(Boolean)
   .slice(0, 4);
 
@@ -118,7 +127,7 @@ const html = `<!doctype html>
 </head>
 <body>
   <div class="top">
-    <div class="eyebrow"><span class="dot"></span>${esc(domain || 'OFFICIAL WEBSITE')}</div>
+    <div class="eyebrow"><span class="dot"></span>${esc(lang.toLowerCase().startsWith('zh') ? '官方站点' : 'OFFICIAL SITE')}</div>
     ${domain ? `<div class="domain">https://${esc(domain)}</div>` : ''}
   </div>
   <div class="main">

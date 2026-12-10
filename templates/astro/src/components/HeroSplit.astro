@@ -55,6 +55,11 @@ const badgeClass = isDarkPanel
   : 'border-line bg-surface-alt text-ink-muted';
 const specBoxClass = isDarkPanel ? 'bg-surface-dark-elevated/70' : 'bg-surface-alt';
 const specValColor = isDarkPanel ? 'text-ink-on-dark' : 'text-ink';
+// Surface-aware CSS variables for custom SVG visuals inside slot="visual":
+// always use var(--panel-ink) / var(--panel-accent) / var(--panel-line), NEVER hardcode --color-ink-on-dark on light panels.
+const panelStyle = isDarkPanel
+  ? '--panel-ink: var(--color-ink-on-dark); --panel-muted: var(--color-ink-on-dark-muted); --panel-accent: var(--color-brand-on-dark); --panel-line: var(--color-line-dark);'
+  : '--panel-ink: var(--color-ink); --panel-muted: var(--color-ink-muted); --panel-accent: var(--color-brand); --panel-line: var(--color-line-strong);';
 ---
 
 <section class={sectionClass}>
@@ -88,7 +93,7 @@ const specValColor = isDarkPanel ? 'text-ink-on-dark' : 'text-ink';
 
     <div class="lg:col-span-5">
       <slot name="panel">
-        <div class={panelClass}>
+        <div class={panelClass} style={panelStyle}>
           {(hudTitle || hudCode || hudBadge) && (
             <div class={`mb-5 flex items-center justify-between border-b ${headerBorder} pb-4`}>
               <div>
@@ -106,15 +111,15 @@ const specValColor = isDarkPanel ? 'text-ink-on-dark' : 'text-ink';
           )}
 
           <slot name="visual">
-            <!-- Replace via slot="visual" with a real product photo, UI mockup, or industry-specific SVG diagram -->
+            <!-- Replace via slot="visual" with a real product photo, UI mockup, or industry-specific SVG diagram using var(--panel-ink)/var(--panel-accent) -->
             <div class={`mb-5 rounded-md border ${headerBorder} ${isDarkPanel ? 'bg-surface-dark' : 'bg-surface-alt'} p-4`}>
               <svg viewBox="0 0 360 140" class="h-auto w-full" role="img" aria-label={diagramTitle}>
                 <title>{diagramTitle}</title>
-                <g fill="none" stroke="currentColor" stroke-width="1.5" class={isDarkPanel ? 'text-line-dark' : 'text-line-strong'}>
+                <g fill="none" stroke="var(--panel-line)" stroke-width="1.5">
                   <line x1="20" y1="70" x2="340" y2="70" stroke-dasharray="4 4" />
-                  <rect x="44" y="42" width="76" height="56" rx="6" class={codeColor} />
-                  <circle cx="180" cy="70" r="34" class={codeColor} />
-                  <rect x="240" y="42" width="76" height="56" rx="6" class={codeColor} />
+                  <rect x="44" y="42" width="76" height="56" rx="6" stroke="var(--panel-accent)" />
+                  <circle cx="180" cy="70" r="34" stroke="var(--panel-accent)" />
+                  <rect x="240" y="42" width="76" height="56" rx="6" stroke="var(--panel-accent)" />
                 </g>
               </svg>
             </div>

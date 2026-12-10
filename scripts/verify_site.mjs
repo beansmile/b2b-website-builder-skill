@@ -68,7 +68,8 @@ const publishedDisplays = new Set(facts.filter((f) => PUBLISHABLE.has(f.status))
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const containsForbidden = (text, needle) => needle.length < 4 ? new RegExp(`(?<![\\dA-Za-z])${escapeRe(needle)}(?![\\dA-Za-z])`).test(text) : text.includes(needle);
 
-const PLACEHOLDER_RE = /\bTODO\b|lorem ipsum|\bPENDING\b|待确认|待补充|\{\{|\[\[fact:|\bundefined\b|\bNaN\b|\[object Object\]/gi;
+const PLACEHOLDER_RE = /\bTODO\b|lorem ipsum|\bPENDING\b|待确认|待补充|\{\{|\[\[fact:|\bundefined\b|\bNaN\b|\[object Object\]|Astro\.redirect\(|^\s*---\s*\n/gim;
+const PRESET_LEAK_RE = /\bRESEARCH NOTE\s*[·•]/i;
 const GENERIC_ANCHOR_RE = /^(click here|learn more|read more|here|more|点击这里|了解更多|查看更多|详情)$/i;
 const assetsMap = new Map();
 if (ASSETS) {
@@ -161,6 +162,10 @@ function checkSchemaNode(node, page, visibleText) {
 
   if (types.includes('BreadcrumbList')) {
     const items = Array.isArray(node.itemListElement) ? node.itemListElement : [];
+    const isLocaleHome = page === '/' || /^\/[a-z]{2}(?:-[a-z]{2})?\/$/i.test(page);
+    if (!isLocaleHome && items.length < 2) {
+      add('warning', 'geo', page, `BreadcrumbList on inner page has only ${items.length} item(s) (expected Home → Current)`);
+    }
     items.forEach((it, i) => {
       if (it?.position !== i + 1) add('warning', 'geo', page, `BreadcrumbList position ${it?.position} should be ${i + 1}`);
     });
@@ -456,8 +461,43 @@ try {
 
     // Content
     const text = await page.evaluate(() => document.body.innerText);
-    const ph = [...new Set([...text.matchAll(PLACEHOLDER_RE)].map((m) => m[0]))];
-    if (ph.length) add('blocker', 'content', p, 'Placeholder text found', ph);
+    const ph = [...new Set([...text.matchAll(PLACEHOLDER_RE)].map((m) => m[0].trim()))];
+    if (ph.length) add('blocker', 'content', p, 'Placeholder or raw source leak found', ph);
+    if (PRESET_LEAK_RE.test(text)) add('warning', 'content', p, 'Preset template eyebrow leak detected (e.g. "RESEARCH NOTE ·")');
+
+    // Inline SVG text contrast guard (catches --color-ink-on-dark accidentally used inside light panels)
+    const lowContrastSvg = await page.evaluate(() => {
+      const parseRgb = (s) => {
+        const m = String(s || '').match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+        return m ? { r: +m[1], g: +m[2], b: +m[3], a: m[4] === undefined ? 1 : +m[4] } : null;
+      };
+      const relLum = ({ r, g, b }) => {
+        const ch = [r, g, b].map((v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+        return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+      };
+      const bgOf = (el) => {
+        let cur = el.parentElement;
+        while (cur) {
+          const rgb = parseRgb(getComputedStyle(cur).backgroundColor);
+          if (rgb && rgb.a > 0.1) return rgb;
+          cur = cur.parentElement;
+        }
+        return { r: 255, g: 255, b: 255, a: 1 };
+      };
+      const hits = [];
+      for (const t of document.querySelectorAll('svg text')) {
+        const txt = (t.textContent || '').trim();
+        if (!txt) continue;
+        const fg = parseRgb(getComputedStyle(t).fill);
+        const bg = bgOf(t);
+        if (!fg || !bg) continue;
+        const l1 = relLum(fg), l2 = relLum(bg);
+        const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+        if (ratio < 2.2) hits.push(`"${txt.slice(0, 20)}" (contrast ${ratio.toFixed(2)}:1)`);
+      }
+      return hits.slice(0, 5);
+    });
+    if (lowContrastSvg.length) add('blocker', 'a11y', p, 'Low-contrast inline SVG text (check light/dark surface tokens)', lowContrastSvg);
     for (const fs_ of forbiddenStrings) {
       if (containsForbidden(text, fs_.text) && !publishedDisplays.has(fs_.text)) add('blocker', 'content', p, `Unpublishable fact (${fs_.status}) appears on page: ${fs_.id}`, fs_.text);
     }
@@ -667,6 +707,25 @@ try {
             }
             // Dynamic routes must not be advertised as literal [slug] placeholders (match /[slug], not [MarkdownLabel]).
             if (/\/\[(?:\.\.\.)?[a-z0-9_-]+\]/i.test(body)) add('blocker', 'geo', ep, `${ep} contains an unresolved dynamic route placeholder`);
+            // Check per-locale llms.<lang>.txt advertised in /llms.txt for HTTP 200 and untranslated CJK leaks in non-CJK locales.
+            if (ep === '/llms.txt') {
+              const langFiles = [...new Set([...body.matchAll(/https?:\/\/[^\s)]+\/llms\.([a-z]{2}(?:-[A-Za-z]{2})?)\.txt/g)].map((m) => ({ url: m[0], loc: m[1] })))];
+              for (const lf of langFiles) {
+                let parsed; try { parsed = new URL(lf.url); } catch { continue; }
+                const chk = toCheckUrl(parsed);
+                if (!chk) continue;
+                try {
+                  const lr = await req.get(chk.toString(), { timeout: 10000, failOnStatusCode: false });
+                  if (lr.status() !== 200) {
+                    add('blocker', 'geo', `/llms.${lf.loc}.txt`, `Advertised locale file returned HTTP ${lr.status()}`);
+                  } else if (!/^(zh|ja|ko)/i.test(lf.loc)) {
+                    const lb = await lr.text();
+                    const cjkCount = (lb.match(/[\u4E00-\u9FFF]/g) || []).length;
+                    if (cjkCount > 25) add('warning', 'geo', `/llms.${lf.loc}.txt`, `Non-CJK locale file contains ${cjkCount} CJK characters (missing translations or labelI18n)`);
+                  }
+                } catch {}
+              }
+            }
           }
         }
       } catch {

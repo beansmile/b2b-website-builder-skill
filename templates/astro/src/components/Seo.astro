@@ -1,5 +1,5 @@
 ---
-import { fact, factDisplay, facts, meta } from '../lib/facts';
+import { badgeOf, displayOf, fact, factDisplay, facts, isSubFact, meta } from '../lib/facts';
 
 export interface Breadcrumb { name: string; path: string }
 export interface FaqItem { question: string; answer: string }
@@ -97,10 +97,17 @@ const phone = factDisplay('contact.phone', lang); if (phone) org.telephone = pho
 const sameAs = facts('identity.profile.').map((f) => String(f.value)).filter((v) => /^https?:\/\//.test(v));
 if (sameAs.length) org.sameAs = sameAs;
 
-// --- GEO entity signals (all from published facts; each block is skipped when facts are absent) ---
-const expertise = facts('company.expertise.').map((f) => f.label).filter(Boolean);
-const offerLabels = facts('offer.').map((f) => f.label).filter(Boolean);
-const knowsAbout = [...new Set([...expertise, ...offerLabels])];
+// --- GEO entity signals (all from published facts; localized displays, never raw Chinese metadata labels) ---
+const POLICY_ID_RE = /(?:^|\.)(moq|lead_time|policy|pricing|terms|response|hours|regions_served)(?:\.|$)/i;
+const expertise = facts('company.expertise.')
+  .filter((f) => !isSubFact(f.id))
+  .map((f) => displayOf(f, lang))
+  .filter((v): v is string => !!v);
+const offerTopics = facts('offer.')
+  .filter((f) => !isSubFact(f.id) && !POLICY_ID_RE.test(f.id))
+  .map((f) => badgeOf(f, lang) ?? displayOf(f, lang))
+  .filter((v): v is string => !!v && v.length <= 60);
+const knowsAbout = [...new Set([...expertise, ...offerTopics])];
 if (knowsAbout.length) org.knowsAbout = knowsAbout;
 
 const areaServed = [
@@ -118,28 +125,32 @@ const country = factDisplay('contact.address.country', lang);
 if (street || locality || region || postalCode || country) {
   const address: Record<string, unknown> = { '@type': 'PostalAddress' };
   if (street) address.streetAddress = street;
-  if (locality) address.addressLocality = locality;
+  if (locality && locality !== street) address.addressLocality = locality;
   if (region) address.addressRegion = region;
   if (postalCode) address.postalCode = postalCode;
   if (country) address.addressCountry = country;
   org.address = address;
 }
 
-const credentials = facts('proof.cert.').map((f) => {
-  const certName = factDisplay(f.id, lang);
-  if (!certName) return null;
-  const cred: Record<string, unknown> = {
-    '@type': 'EducationalOccupationalCredential',
-    credentialCategory: 'certification',
-    name: certName,
-  };
-  const number = factDisplay(`${f.id}.number`, lang);
-  if (number) cred.identifier = number;
-  if (f.validUntil) cred.validUntil = f.validUntil;
-  const issuer = factDisplay(`${f.id}.issuer`, lang);
-  if (issuer) cred.recognizedBy = { '@type': 'Organization', name: issuer };
-  return cred;
-}).filter(Boolean);
+const credentials = facts('proof.cert.')
+  .filter((f) => !isSubFact(f.id))
+  .map((f) => {
+    const certName = badgeOf(f, lang) || factDisplay(f.id, lang);
+    if (!certName) return null;
+    const cred: Record<string, unknown> = {
+      '@type': 'EducationalOccupationalCredential',
+      credentialCategory: 'certification',
+      name: certName,
+    };
+    const number = factDisplay(`${f.id}.number`, lang);
+    if (number) cred.identifier = number;
+    if (f.validUntil) cred.validUntil = f.validUntil;
+    // Only bind issuer explicitly scoped to this specific certificate ID (`${f.id}.issuer`).
+    const issuer = factDisplay(`${f.id}.issuer`, lang);
+    if (issuer) cred.recognizedBy = { '@type': 'Organization', name: issuer };
+    return cred;
+  })
+  .filter(Boolean);
 if (credentials.length) org.hasCredential = credentials;
 
 const schemas: Record<string, unknown>[] = [

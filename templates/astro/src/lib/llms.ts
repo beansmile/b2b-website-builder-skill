@@ -1,6 +1,6 @@
 // Shared builder for /llms.txt, /llms.<locale>.txt and /llms-full.txt.
 // Strictly derived from published facts (company.json) + real routes + optional pages.json manifest.
-import { displayOf, factDisplay, facts, meta } from './facts';
+import { displayOf, factDisplay, facts, isSubFact, labelOf, meta } from './facts';
 
 export interface ManifestPage {
   path: string;
@@ -199,10 +199,10 @@ export function factSections(locale: string, origin?: string): string[] {
   ].filter(Boolean) as string[];
   if (profile.length) lines.push('## Company profile', ...profile, '');
 
-  const offers = facts('offer.');
-  if (offers.length) lines.push('## Products & services', ...offers.map((f) => `- ${f.label}: ${displayOf(f, locale)}`), '');
+  const offers = facts('offer.').filter((f) => !isSubFact(f.id));
+  if (offers.length) lines.push('## Products & services', ...offers.map((f) => `- ${labelOf(f, locale)}: ${displayOf(f, locale)}`), '');
 
-  const certs = facts('proof.cert.');
+  const certs = facts('proof.cert.').filter((f) => !isSubFact(f.id));
   if (certs.length) {
     lines.push('## Certifications', ...certs.map((f) => {
       const validity = f.validUntil ? ` (valid until ${f.validUntil})` : '';
@@ -210,13 +210,13 @@ export function factSections(locale: string, origin?: string): string[] {
     }), '');
   }
 
-  const metrics = facts('proof.metric.');
+  const metrics = facts('proof.metric.').filter((f) => !isSubFact(f.id));
   if (metrics.length) {
-    lines.push('## Verified metrics', ...metrics.map((f) => `- ${f.label}: ${displayOf(f, locale)}${f.asOf ? ` (as of ${f.asOf})` : ''}`), '');
+    lines.push('## Verified metrics', ...metrics.map((f) => `- ${labelOf(f, locale)}: ${displayOf(f, locale)}${f.asOf ? ` (as of ${f.asOf})` : ''}`), '');
   }
 
-  const contact = facts('contact.');
-  if (contact.length) lines.push('## Contact', ...contact.map((f) => `- ${f.label}: ${displayOf(f, locale)}`), '');
+  const contact = facts('contact.').filter((f) => !isSubFact(f.id));
+  if (contact.length) lines.push('## Contact', ...contact.map((f) => `- ${labelOf(f, locale)}: ${displayOf(f, locale)}`), '');
 
   return lines;
 }

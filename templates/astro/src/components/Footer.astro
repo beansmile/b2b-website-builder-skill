@@ -1,5 +1,5 @@
 ---
-import { displayOf, factDisplay, facts } from '../lib/facts';
+import { badgeOf, factDisplay, facts, isSubFact } from '../lib/facts';
 
 export interface FooterColumn {
   heading: string;
@@ -17,7 +17,10 @@ const positioning = factDisplay('company.positioning', lang);
 const email = factDisplay('contact.sales_email', lang);
 const phone = factDisplay('contact.phone', lang);
 const icp = factDisplay('legal.icp', lang);
-const certs = facts('proof.cert.');
+const certs = facts('proof.cert.')
+  .filter((c) => !isSubFact(c.id))
+  .map((c) => badgeOf(c, lang))
+  .filter((b): b is string => !!b);
 const year = new Date().getFullYear();
 ---
 
@@ -31,9 +34,9 @@ const year = new Date().getFullYear();
         )}
         {certs.length > 0 && (
           <div class="mt-5 flex flex-wrap gap-2">
-            {certs.map((c) => (
+            {certs.map((badge) => (
               <span class="rounded-md border border-line-dark bg-surface-dark-alt px-2.5 py-1 font-mono text-xs text-ink-on-dark-muted">
-                {displayOf(c, lang)}
+                {badge}
               </span>
             ))}
           </div>

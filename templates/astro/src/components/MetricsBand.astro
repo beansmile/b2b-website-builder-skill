@@ -21,10 +21,26 @@ const isZh = lang.toLowerCase().startsWith('zh');
 const resolved: MetricCard[] =
   items ??
   facts('proof.metric.').map((f) => ({
-    value: displayOf(f, lang),
+    value: displayOf(f, lang) ?? '',
     label: f.label,
     note: f.asOf ? (isZh ? `截至 ${f.asOf}` : `as of ${f.asOf}`) : undefined,
   }));
+
+// Balance grid columns to item count so 2 or 4 metrics never leave an awkward orphan row.
+const gridCols =
+  resolved.length === 1
+    ? 'md:grid-cols-1'
+    : resolved.length === 2
+      ? 'md:grid-cols-2'
+      : resolved.length === 4
+        ? 'sm:grid-cols-2 lg:grid-cols-4'
+        : 'md:grid-cols-3';
+
+// Keep metric value scale uniform across the entire band when long codes/strings are present.
+const hasLongValue = resolved.some((m) => String(m.value).length > 12);
+const valueClass = hasLongValue
+  ? 'tabular font-mono text-[length:var(--text-h3)] font-semibold tracking-tight text-ink-on-dark break-words'
+  : 'tabular font-display text-[length:var(--text-h1)] font-bold tracking-tight text-ink-on-dark';
 ---
 
 {resolved.length > 0 && (
@@ -37,10 +53,10 @@ const resolved: MetricCard[] =
         </div>
       </div>
 
-      <div class="hairline-grid grid grid-cols-1 gap-x-8 md:grid-cols-3">
+      <div class={`hairline-grid grid grid-cols-1 gap-x-8 ${gridCols}`}>
         {resolved.map((item, idx) => (
           <div class="py-6" data-reveal style={`--reveal-index:${idx}`}>
-            <div class="tabular font-display text-[length:var(--text-h1)] font-bold tracking-tight text-ink-on-dark">
+            <div class={valueClass}>
               {item.value}
             </div>
             <div class="mt-1.5 text-base font-medium text-ink-on-dark-muted">

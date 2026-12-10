@@ -90,6 +90,13 @@ section into **UI-ready copy**:
   - Section intro: ≤ 2 lines (≤ 30 EN words / ≤ 55 CJK chars)
   - Card / bento tile body: ≤ 2 lines (≤ 22 EN words / ≤ 40 CJK chars)
   - Metric label: ≤ 5 EN words / ≤ 10 CJK chars
+- **No adjacent-section repetition**: Never echo the exact same 3–4 facts in consecutive sections
+  (e.g., Hero spec card and the immediately following Metrics band must carry distinct signals: Hero
+  for positioning/core credentials, Metrics band for quantitative scale/capacity; on Contact pages,
+  show phone/email/address in **one** primary block instead of repeating them 3–4 times).
+- **Chronological process steps**: Process/delivery timelines (`ProcessSticky`) must follow real
+  buyer chronology from first touch to delivery (e.g., Inquiry/Assessment → Sampling → Sign-off →
+  Mass Production), never putting initial assessment after production.
 - **Strict P2 boundary**: Do **not** decide layout grids, visual styles, colors, motion, or HTML
   markup in `content/<page>.md`. Focus strictly on buyer task, narrative order, verified facts,
   and UI-ready copy density.

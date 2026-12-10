@@ -121,6 +121,19 @@ worker/rfq.ts              # only when the client has no backend (see 07-deploy-
   - **`public/robots.txt`**: allow standard search bots and AI search/citation crawlers
     (`OAI-SearchBot`, `GPTBot`, `ClaudeBot`, `PerplexityBot`, `Bytespider`, `Google-Extended`)
     unless the client explicitly opts out; include `Sitemap:` and `llms.txt` reference.
+- **Multilingual routing & root `/` redirect**: On prefixed multilingual sites (`/zh/`, `/en/`, ...),
+  **never** use `Astro.redirect()` inside a static `src/pages/index.astro` (Astro static mode cannot emit
+  HTTP 301 and malformed frontmatter leaks source text into `/`). Use `public/_redirects` (`/ /zh/ 302`)
+  plus a minimal HTML `<meta http-equiv="refresh" content="0;url=/zh/">` + canonical link fallback, and
+  pass explicit `homeHref={`/${locale}/`}` (and `localeLinks` when ≥ 3 languages) to `<Header>`.
+- **Visual assets & SVG surface contrast**: Physical-product / manufacturing sites must not ship
+  photo-free pages (only logo + line SVGs); collect or fetch real client/factory/product photos in P1/P3
+  and register them in `.site-brief/assets.json`. Any custom inline SVG placed in `<HeroSplit slot="visual">`
+  must use `var(--panel-ink)`, `var(--panel-accent)`, and `var(--panel-line)` (never `--color-ink-on-dark`
+  inside light `editorial`/`product` panels).
+- **Chinese site eyebrow restraint**: On `zh-CN` pages, never paste decorative ALL-CAPS English preset
+  eyebrows (e.g. `RESEARCH NOTE · ...`, `PRODUCT FORMATS`, `PROCESS`) above every heading; cap eyebrows
+  at ≤ 2 per page and localize them to Chinese.
 - **Cloudflare config**: configure `wrangler.jsonc` (`assets.directory = "./dist"`) and optional
   `public/_headers`; do **not** deploy yet (deployment waits for P5 + Gate 4 authorization).
 - **CN specifics**: ICP 备案号 in footer linking to beian.miit.gov.cn when hosting in mainland; avoid

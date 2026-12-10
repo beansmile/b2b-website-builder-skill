@@ -6,12 +6,23 @@ export interface NavItem {
   href: string;
 }
 
+export interface LocaleOption {
+  label: string;
+  href: string;
+  current?: boolean;
+}
+
 export interface Props {
   lang?: string;
   navItems: NavItem[];
   ctaLabel: string;
   ctaHref?: string;
+  /** Explicit home link for the brand logo (always set on prefixed multilingual sites, e.g. '/zh/' or '/en/'). */
+  homeHref?: string;
+  /** Single-button locale toggle for bilingual sites. */
   localeSwitch?: { label: string; href: string };
+  /** Full locale list for sites with 3+ languages (renders a native <details> switcher). */
+  localeLinks?: LocaleOption[];
   logoSrc?: string;
   /** Float transparently over a full-bleed hero and transition to frosted surface on scroll. */
   overlay?: boolean;
@@ -24,7 +35,9 @@ const {
   navItems,
   ctaLabel,
   ctaHref = '/contact/',
+  homeHref: homeHrefProp,
   localeSwitch,
+  localeLinks,
   logoSrc = '/logo.svg',
   overlay = false,
   overlayLogoSrc,
@@ -35,11 +48,14 @@ const brandName =
   factDisplay('identity.brand_name', lang) ||
   factDisplay('identity.legal_name', lang) ||
   'Company';
-const homeHref = lang.toLowerCase().startsWith('en') ? '/en/' : '/';
+// Infer locale prefix from first nav item when homeHref is omitted (e.g. '/zh/products/' -> '/zh/').
+const inferredPrefix = navItems[0]?.href?.match(/^\/([a-z]{2}(?:-[a-z]{2})?)\//i)?.[1];
+const homeHref = homeHrefProp ?? (inferredPrefix ? `/${inferredPrefix.toLowerCase()}/` : (lang.toLowerCase().startsWith('en') ? '/en/' : '/'));
 const navLabel = isZh ? '主导航' : 'Primary navigation';
 const mobileNavLabel = isZh ? '移动端导航' : 'Mobile navigation';
 const menuOpenLabel = isZh ? '打开菜单' : 'Open menu';
 const menuCloseLabel = isZh ? '关闭菜单' : 'Close menu';
+const currentLocaleLabel = localeLinks?.find((l) => l.current)?.label ?? lang.split('-')[0].toUpperCase();
 const items = navItems.slice(0, 7);
 ---
 
@@ -68,7 +84,29 @@ const items = navItems.slice(0, 7);
     </nav>
 
     <div class="flex items-center gap-2.5">
-      {localeSwitch && (
+      {localeLinks && localeLinks.length > 2 ? (
+        <details class="relative hidden sm:block">
+          <summary class="nav-locale interactive inline-flex cursor-pointer list-none items-center gap-1 rounded-md border border-line px-2.5 py-1.5 text-xs font-semibold text-ink-muted hover:border-ink-muted hover:text-ink">
+            <span>{currentLocaleLabel}</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </summary>
+          <div class="card-elevated absolute right-0 z-50 mt-2 min-w-28 p-1.5">
+            {localeLinks.map((loc) => (
+              <a
+                href={loc.href}
+                aria-current={loc.current ? 'true' : undefined}
+                class={`block rounded px-2.5 py-1.5 text-xs font-medium no-underline ${
+                  loc.current ? 'bg-brand-tint text-brand font-semibold' : 'text-ink-muted hover:bg-surface-alt hover:text-ink'
+                }`}
+              >
+                {loc.label}
+              </a>
+            ))}
+          </div>
+        </details>
+      ) : localeSwitch && (
         <a
           href={localeSwitch.href}
           class="nav-locale interactive hidden rounded-md border border-line px-2.5 py-1.5 text-xs font-semibold text-ink-muted hover:border-ink-muted hover:text-ink no-underline sm:inline-flex"
@@ -118,7 +156,24 @@ const items = navItems.slice(0, 7);
             {item.label}
           </a>
         ))}
-        {localeSwitch && (
+        {localeLinks && localeLinks.length > 1 ? (
+          <div class="mt-2 flex flex-wrap gap-2 border-t border-line pt-3">
+            {localeLinks.map((loc) => (
+              <a
+                href={loc.href}
+                aria-current={loc.current ? 'true' : undefined}
+                class={`interactive inline-flex rounded-md border px-3 py-1.5 text-sm font-semibold no-underline ${
+                  loc.current
+                    ? 'border-brand bg-brand-tint text-brand'
+                    : 'border-line text-ink-muted hover:border-ink-muted hover:text-ink'
+                }`}
+                data-mobile-nav-link
+              >
+                {loc.label}
+              </a>
+            ))}
+          </div>
+        ) : localeSwitch && (
           <div class="mt-2 border-t border-line pt-3">
             <a
               href={localeSwitch.href}

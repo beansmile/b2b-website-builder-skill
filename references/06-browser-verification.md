@@ -38,7 +38,8 @@ Exit code `1` if any blocker exists.
 | Links | Internal links return 200; `mailto:`/`tel:` well-formed; external links ≥ 400; generic anchor text (`Learn more`/`点击这里`) | internal: blocker, external/generic anchor: warning |
 | Visual rhythm | Multi-section pages include ≥ 1 dark-surface section, ≤ 1 card-grid section, no two consecutive card-grid sections (§5 heuristic) | warning |
 | Forms | Each form has an action/handler, every input has an accessible label, empty submit is blocked by validation | blocker |
-| Content | Placeholder text (`TODO`, `Lorem`, `PENDING`, `待确认`, `{{`, `undefined`, `NaN`) | blocker |
+| Content | Placeholder text or raw source leaks (`TODO`, `Lorem`, `PENDING`, `待确认`, `{{`, `undefined`, `NaN`, `Astro.redirect(`) | blocker |
+| Content | Preset eyebrow leak (e.g. `RESEARCH NOTE ·`) or low-contrast inline `<svg><text>` (< 2.2:1) | preset leak: warning; low-contrast SVG text: blocker |
 | Content | Values of `pending`/`conflict`/`rejected` facts appear on the page | blocker |
 | Content | Numeric claims (e.g. `20+ 年`, `500 家客户`, `46 countries`, `99.8%`) not matching any published fact `display`/`value` | warning — review manually; confirm or remove |
 | SEO basics | `<title>`, meta description, single `<h1>`, `lang`, canonical (HTML endpoints only; non-HTML `Content-Type` skipped automatically) | blocker if missing |
@@ -46,8 +47,8 @@ Exit code `1` if any blocker exists.
 | SEO media | `og:image` present, returns 200, `Content-Type: image/*` | non-200: blocker; missing or wrong type: warning |
 | SEO i18n | `hreflang` set is self-referencing, targets return 200, and each target links back | non-200 target: blocker; missing self-ref or no reciprocal: warning |
 | GEO & schema | Valid `application/ld+json` JSON-LD on every page; `/robots.txt`, `/llms.txt`, `/llms-full.txt`, and `/sitemap-index.xml` return HTTP 200 without `example.com`, template comments, or placeholders | invalid JSON-LD or placeholder/template comment in `robots.txt`/`llms.txt`: blocker; missing endpoint or JSON-LD: warning |
-| GEO schema semantics | Every node has `@type`; `Organization` has `name`; `FAQPage` questions **and answers are visible on the page**; `Article` has `headline`/`dateModified`/`author`; `BreadcrumbList` positions are sequential; no fabricated `aggregateRating` | missing `@type`/`name`/`headline`, FAQ not visible, fabricated rating: blocker; missing optional entity signals: warning |
-| GEO llms & sitemap | Every URL in `/llms.txt`, `/llms-full.txt`, and `/sitemap-index.xml` (`<loc>`) returns 200; no unresolved `[slug]` placeholders | blocker (broken llms/sitemap URL / placeholder) / warning (invalid sitemap XML) |
+| GEO schema semantics | Every node has `@type`; `Organization` has `name`; `FAQPage` questions **and answers are visible on the page**; `Article` has `headline`/`dateModified`/`author`; `BreadcrumbList` positions are sequential (and ≥ 2 items on inner pages); no fabricated `aggregateRating` | missing `@type`/`name`/`headline`, FAQ not visible, fabricated rating: blocker; missing optional entity signals / 1-level inner breadcrumb: warning |
+| GEO llms & sitemap | Every URL in `/llms.txt`, `/llms-full.txt`, and `/sitemap-index.xml` (`<loc>`) returns 200; advertised `/llms.<locale>.txt` returns 200 without untranslated CJK leaks in non-CJK locales; no unresolved `[slug]` placeholders | blocker (broken llms/sitemap URL / placeholder) / warning (invalid sitemap XML / untranslated CJK leak) |
 
 ## 3. Fix loop
 1. Read `report.md` top-down; fix blockers first.

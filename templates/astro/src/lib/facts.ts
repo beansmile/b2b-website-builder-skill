@@ -6,6 +6,8 @@ export type PublishedFact = {
   id: string;
   category: string;
   label: string;
+  labelI18n?: Record<string, string>;
+  badge?: FactDisplay;
   value: unknown;
   display: FactDisplay;
   status: 'verified' | 'client_confirmed';
@@ -13,21 +15,49 @@ export type PublishedFact = {
   validUntil?: string;
 };
 
+const SUB_FACT_RE = /\.(issuer|number|scope|code|date|note|notes)$/;
+
+/** True for auxiliary metadata facts (e.g. `proof.cert.iso9001.issuer`) that should not render as standalone items. */
+export function isSubFact(id: string): boolean {
+  return SUB_FACT_RE.test(id);
+}
+
 const byId = new Map<string, PublishedFact>(
   (company.facts as PublishedFact[]).map((f) => [f.id, f]),
 );
 
+function resolveLocalized(val: FactDisplay | undefined, locale?: string): string | undefined {
+  if (!val) return undefined;
+  if (typeof val === 'string') return val;
+  if (locale && val[locale]) return val[locale];
+  const short = locale?.split('-')[0];
+  if (short) {
+    const match = Object.entries(val).find(([k]) => k === short || k.startsWith(`${short}-`));
+    if (match) return match[1];
+  }
+  return Object.values(val)[0];
+}
+
 /** Resolve a fact's display string for a given locale (e.g. 'zh-CN', 'en'). */
 export function displayOf(f: PublishedFact | undefined, locale?: string): string | undefined {
   if (!f) return undefined;
-  if (typeof f.display === 'string') return f.display;
-  if (locale && f.display[locale]) return f.display[locale];
-  const short = locale?.split('-')[0];
-  if (short) {
-    const match = Object.entries(f.display).find(([k]) => k === short || k.startsWith(`${short}-`));
-    if (match) return match[1];
-  }
-  return Object.values(f.display)[0];
+  return resolveLocalized(f.display, locale);
+}
+
+/** Resolve a localized label (falls back to f.label when labelI18n is absent). */
+export function labelOf(f: PublishedFact | undefined, locale?: string): string {
+  if (!f) return '';
+  return resolveLocalized(f.labelI18n, locale) ?? f.label;
+}
+
+/** Resolve a compact pill/badge label for certificates or tags (never dumps a full-sentence display). */
+export function badgeOf(f: PublishedFact | undefined, locale?: string): string | undefined {
+  if (!f) return undefined;
+  const explicit = resolveLocalized(f.badge, locale);
+  if (explicit) return explicit;
+  const disp = displayOf(f, locale);
+  if (disp && disp.length <= 24) return disp;
+  return labelOf(f, locale) || disp;
 }
 
 /** Returns the published fact or undefined. Callers must render nothing when undefined. */

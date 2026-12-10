@@ -22,6 +22,17 @@ export interface Props {
 
 const { eyebrow, heading, lead, lang = 'zh-CN', items } = Astro.props;
 const isZh = lang.toLowerCase().startsWith('zh');
+
+// Only allow a featured card to span 2 columns in a 3-col grid when the row stays balanced
+// (e.g. 2 items with 1 featured = 3 slots, or 5 items with 1 featured = 6 slots; never 3 items -> 4 slots).
+const featuredCount = items.filter((i) => i.featured).length;
+const allowFeaturedSpan = featuredCount > 0 && (items.length + featuredCount) % 3 === 0;
+const gridCols =
+  items.length === 2 && !allowFeaturedSpan
+    ? 'md:grid-cols-2'
+    : items.length === 4 && !allowFeaturedSpan
+      ? 'md:grid-cols-2'
+      : 'md:grid-cols-3';
 ---
 
 <section class="section bg-surface-alt border-y border-line" data-reveal>
@@ -32,15 +43,14 @@ const isZh = lang.toLowerCase().startsWith('zh');
       {lead && <p class="mt-3 text-ink-muted">{lead}</p>}
     </div>
 
-    <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
+    <div class={`grid grid-cols-1 gap-5 ${gridCols}`}>
       {items.map((item, idx) => {
         const indexLabel = String(idx + 1).padStart(2, '0');
         const linkText = item.linkLabel ?? (isZh ? `查看${item.title}` : `Explore ${item.title}`);
+        const spanClass = item.featured && allowFeaturedSpan ? 'md:col-span-2 bg-surface' : '';
         return (
           <article
-            class={`card-elevated interactive flex flex-col justify-between p-6 md:p-7 ${
-              item.featured ? 'md:col-span-2 bg-surface' : ''
-            }`}
+            class={`card-elevated interactive flex flex-col justify-between p-6 md:p-7 ${spanClass}`}
             data-reveal
             style={`--reveal-index:${idx}`}
           >

@@ -5,6 +5,13 @@ export interface Props {
   turnstileSiteKey?: string;
   privacyHref?: string;
   responsePromise?: string;
+  /** Optional vertical-specific overrides for product/quantity/message field labels. */
+  labels?: {
+    product?: string;
+    quantity?: string;
+    message?: string;
+    submit?: string;
+  };
 }
 
 const {
@@ -13,10 +20,15 @@ const {
   turnstileSiteKey,
   privacyHref,
   responsePromise,
+  labels = {},
 } = Astro.props;
 
 const isZh = lang.toLowerCase().startsWith('zh');
 const resolvedPrivacy = privacyHref ?? (lang.toLowerCase().startsWith('en') ? '/en/legal/privacy/' : '/legal/privacy/');
+const productLabel = labels.product ?? (isZh ? '关注产品 / 服务' : 'Product / service');
+const quantityLabel = labels.quantity ?? (isZh ? '预计数量 / 交付周期' : 'Estimated quantity / timeline');
+const messageLabel = labels.message ?? (isZh ? '项目需求与规格说明 *' : 'Requirements & specifications *');
+const submitLabel = labels.submit ?? (isZh ? '提交询价' : 'Submit inquiry');
 ---
 
 <form
@@ -95,7 +107,7 @@ const resolvedPrivacy = privacyHref ?? (lang.toLowerCase().startsWith('en') ? '/
   <div class="grid gap-5 sm:grid-cols-2">
     <div>
       <label for="rfq-product" class="mb-1.5 block text-sm font-medium text-ink">
-        {isZh ? '关注产品 / 型号' : 'Product / model'}
+        {productLabel}
       </label>
       <input
         id="rfq-product"
@@ -108,7 +120,7 @@ const resolvedPrivacy = privacyHref ?? (lang.toLowerCase().startsWith('en') ? '/
 
     <div>
       <label for="rfq-quantity" class="mb-1.5 block text-sm font-medium text-ink">
-        {isZh ? '预计采购数量 / 周期' : 'Estimated quantity / timeline'}
+        {quantityLabel}
       </label>
       <input
         id="rfq-quantity"
@@ -121,7 +133,7 @@ const resolvedPrivacy = privacyHref ?? (lang.toLowerCase().startsWith('en') ? '/
 
   <div>
     <label for="rfq-message" class="mb-1.5 block text-sm font-medium text-ink">
-      {isZh ? '工况与需求说明 *' : 'Requirements & specifications *'}
+      {messageLabel}
     </label>
     <textarea
       id="rfq-message"
@@ -158,7 +170,7 @@ const resolvedPrivacy = privacyHref ?? (lang.toLowerCase().startsWith('en') ? '/
 
   <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
     <button type="submit" class="btn-primary interactive cursor-pointer border-0">
-      {isZh ? '提交询价' : 'Submit inquiry'}
+      {submitLabel}
     </button>
     {responsePromise && (
       <p class="text-xs text-ink-muted">{responsePromise}</p>
