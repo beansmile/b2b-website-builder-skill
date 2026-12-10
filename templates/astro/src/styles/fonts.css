@@ -1,0 +1,33 @@
+/* Self-hosted Latin variable faces (SIL OFL — see public/fonts/OFL.txt).
+ *
+ * Why self-hosted instead of Google Fonts CDN:
+ *  - no third-party request (privacy / CN reachability), and
+ *  - the display face actually renders, instead of silently falling back to system sans.
+ *
+ * Scope: Latin subset only (≈45–48 KB each). CJK text continues to use the system stack in
+ * --font-sans / --font-display, so Chinese pages pay no webfont cost.
+ *
+ * To change the Latin faces, replace these two woff2 files and keep the family names used in
+ * templates/tokens.template.css (or update both places together).
+ */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/inter-latin-var.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+    U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Inter Tight";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/inter-tight-latin-var.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+    U+FEFF, U+FFFD;
+}

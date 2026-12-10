@@ -30,10 +30,11 @@ const RATE_LIMIT_WINDOW_S = 600;
 
 /** Fields the form may send. Anything else is dropped. */
 const ALLOWED_FIELDS = new Set([
-  'name', 'company', 'email', 'phone', 'product', 'quantity', 'message', 'locale',
+  'name', 'company', 'email', 'phone', 'product', 'quantity', 'message', 'locale', 'consent',
 ]);
 
 const REQUIRED_FIELDS = ['name', 'email', 'message'];
+const CONSENT_VALUES = new Set(['on', 'true', '1', 'yes']);
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -92,7 +93,7 @@ function clean(value: FormDataEntryValue | null, max = 2000): string {
   return value.replace(/\u0000/g, '').trim().slice(0, max);
 }
 
-function buildNotification(data: Record<string, string>, meta: { submittedAt: string; locale: string }): string {
+function buildNotification(data: Record<string, string>, meta: { submittedAt: string; locale: string; consentAt: string }): string {
   const lines = [
     '新询价 / New RFQ',
     `时间: ${meta.submittedAt}`,
@@ -103,6 +104,7 @@ function buildNotification(data: Record<string, string>, meta: { submittedAt: st
     `产品: ${data.product || '-'}`,
     `数量: ${data.quantity || '-'}`,
     `语言: ${meta.locale || '-'}`,
+    `隐私同意: 是 (${meta.consentAt})`,
     '',
     '需求:',
     data.message || '-',
@@ -160,7 +162,13 @@ export default {
     }
     if (!EMAIL_RE.test(data.email)) return json({ ok: false, error: 'invalid_email' }, 400, cors);
 
-    const meta = { submittedAt: new Date().toISOString(), locale: data.locale || 'zh-CN' };
+    // Consent is required and must be recorded: the checkbox is a legal basis for processing,
+    // not a UI decoration. Reject submissions that did not check it.
+    const consentGiven = CONSENT_VALUES.has((data.consent || '').toLowerCase());
+    if (!consentGiven) return json({ ok: false, error: 'missing_consent' }, 400, cors);
+
+    const submittedAt = new Date().toISOString();
+    const meta = { submittedAt, locale: data.locale || 'zh-CN', consentAt: submittedAt };
     const text = buildNotification(data, meta);
 
     try {

@@ -72,7 +72,9 @@ const panelStyle = isDarkPanel
           <span class="badge-pill mb-5">{eyebrow}</span>
         )
       )}
-      <h1 class="text-ink mb-5">{headline}</h1>
+      <h1 class="text-ink mb-5" style="font-size: var(--text-display); line-height: 1.05; letter-spacing: -0.035em;">
+        {headline}
+      </h1>
       <p class="mb-8 max-w-[60ch] text-[length:var(--text-body-lg)] text-ink-muted">
         {summary}
       </p>

@@ -44,15 +44,43 @@ root and fill `name` + `compatibility_date`.
 }
 ```
 
-Recommended `public/_headers` (Cloudflare Static Assets supports `_headers`):
+The starter ships `public/_headers` with these security and cache rules (Cloudflare Static Assets
+supports `_headers`); keep it and extend it only when needed:
 ```
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: geolocation=(), microphone=(), camera=()
+
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
 ```
+The commented CSP block inside the file lists the exact directives to enable once the Turnstile/RFQ
+Worker is live (`challenges.cloudflare.com` for script/frame). Do not enable CSP before that, or the
+form silently stops working.
+
+### `public/_redirects`
+
+Workers Static Assets parses `_redirects` natively (same syntax as Cloudflare Pages), so locale
+entry redirects need no Worker code. Verified capabilities and limits:
+
+- Status codes `301`, `302`, `303`, `307`, `308`; `*` splats and `:placeholder` segments.
+- **No** query-string matching, **no** 404 rewrites (use `not_found_handling` instead), and no
+  redirects for paths served by the Worker script itself.
+- Limits: 2,000 static + 100 dynamic rules.
+
+```
+/            /zh/        302
+/about-us/   /about/     301
+/legacy/*    /zh/:splat  301
+```
+
+Verify the live behaviour post-deploy (`curl -I https://<domain>/`) — a `200` with the meta-refresh
+fallback means the rule did not match, not that the redirect worked.
 
 ## 3. Deploy flow (only after Gate 4 approval)
 

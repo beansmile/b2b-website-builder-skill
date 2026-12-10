@@ -32,6 +32,9 @@ const skipText = skipLabel ?? (lang.toLowerCase().startsWith('zh') ? '跳到主�
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- Self-hosted Latin variable faces; preloaded because both are used above the fold. -->
+    <link rel="preload" href="/fonts/inter-tight-latin-var.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin />
     <!-- Mark JS availability before paint so reveal's hidden state never applies without JS. -->
     <script is:inline>document.documentElement.classList.add('js')</script>
     <Seo

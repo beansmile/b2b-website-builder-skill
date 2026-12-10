@@ -11,8 +11,10 @@ const site = JSON.parse(fs.readFileSync(path.join(OUT, 'site.json'), 'utf8'));
 const lhFile = path.join(OUT, 'lighthouse.json');
 const lh = fs.existsSync(lhFile) ? JSON.parse(fs.readFileSync(lhFile, 'utf8')) : null;
 
+// Warning floor and hard-block floor. Performance is intentionally hard-gated at 75:
+// a site that scores 60 is not "premium" no matter how clean its markup is.
 const THRESH = { performance: 85, accessibility: 95, bestPractices: 95, seo: 95 };
-const HARD = { accessibility: 90, seo: 90 };
+const HARD = { performance: 75, accessibility: 90, bestPractices: 90, seo: 90 };
 const issues = [...site.issues];
 if (lh) {
   for (const r of lh.results) {

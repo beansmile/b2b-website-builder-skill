@@ -69,6 +69,8 @@ const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const containsForbidden = (text, needle) => needle.length < 4 ? new RegExp(`(?<![\\dA-Za-z])${escapeRe(needle)}(?![\\dA-Za-z])`).test(text) : text.includes(needle);
 
 const PLACEHOLDER_RE = /\bTODO\b|lorem ipsum|\bPENDING\b|待确认|待补充|\{\{|\[\[fact:|\bundefined\b|\bNaN\b|\[object Object\]|Astro\.redirect\(|^\s*---\s*\n/gim;
+// Template domains: example.com/.org/.net and the reserved `.example` TLD (RFC 2606).
+const PLACEHOLDER_DOMAIN_RE = /https?:\/\/(?:[\w-]+\.)*(?:example\.(?:com|org|net)|[\w-]+\.example)\b/i;
 const PRESET_LEAK_RE = /\bRESEARCH NOTE\s*[·•]/i;
 const GENERIC_ANCHOR_RE = /^(click here|learn more|read more|here|more|点击这里|了解更多|查看更多|详情)$/i;
 const assetsMap = new Map();
@@ -131,6 +133,15 @@ function checkSchemaNode(node, page, visibleText) {
     if (!node.knowsAbout) add('warning', 'geo', page, `${type} schema is missing "knowsAbout" (weak GEO entity signal)`);
     if (!node.areaServed) add('warning', 'geo', page, `${type} schema is missing "areaServed"`);
     if (!node.address) add('warning', 'geo', page, `${type} schema is missing "address"`);
+    if (!node.sameAs) {
+      add('warning', 'geo', page, `${type} schema has no "sameAs" official profiles (entity verification)`);
+    } else {
+      const profiles = Array.isArray(node.sameAs) ? node.sameAs : [node.sameAs];
+      const official = profiles.filter((u) => typeof u === 'string' && /^https?:\/\//.test(u));
+      const placeholder = official.filter((u) => PLACEHOLDER_DOMAIN_RE.test(u));
+      if (placeholder.length) add('blocker', 'geo', page, 'Organization sameAs contains a placeholder example domain', placeholder);
+      if (official.length !== profiles.length) add('warning', 'geo', page, 'Organization sameAs has non-URL entries');
+    }
   }
 
   if (types.includes('FAQPage')) {
@@ -654,7 +665,7 @@ try {
           add('warning', 'geo', ep, `Missing or non-200 ${ep} (HTTP ${r.status()})`);
         } else if (ep === '/sitemap-index.xml') {
           const body = await r.text();
-          if (/https?:\/\/example\.com\b/i.test(body)) add('blocker', 'geo', ep, `Placeholder domain example.com still present in ${ep}`);
+          if (PLACEHOLDER_DOMAIN_RE.test(body)) add('blocker', 'geo', ep, `Placeholder example domain still present in ${ep}`);
           const locs = [...body.matchAll(/<loc>(https?:\/\/[^<]+)<\/loc>/gi)].map((m) => m[1].trim());
           if (!/<(?:sitemapindex|urlset)\b/i.test(body) || !locs.length) {
             add('warning', 'geo', ep, `${ep} does not look like a valid sitemap XML with <loc> entries`);
@@ -685,7 +696,7 @@ try {
           }
         } else if (ep === '/robots.txt' || ep.startsWith('/llms')) {
           const body = await r.text();
-          if (/https?:\/\/example\.com\b/i.test(body)) add('blocker', 'geo', ep, `Placeholder domain example.com still present in ${ep}`);
+          if (PLACEHOLDER_DOMAIN_RE.test(body)) add('blocker', 'geo', ep, `Placeholder example domain still present in ${ep}`);
           if (ep === '/robots.txt' && /#\s*Replace\b.*primary domain/i.test(body)) {
             add('blocker', 'geo', ep, 'Template instruction comment still present in robots.txt');
           }
@@ -789,3 +800,6 @@ const result = {
 fs.writeFileSync(path.join(OUT, 'site.json'), JSON.stringify(result, null, 2));
 const b = issues.filter((i) => i.severity === 'blocker').length;
 console.log(`\nChecked ${pagesVisited.length} page(s): ${b} blocker(s), ${issues.length - b} warning(s) → ${path.join(OUT, 'site.json')}`);
+// Non-zero exit so standalone/CI use cannot report a false green; run_verification.sh
+// captures this status and still generates the merged report.
+process.exit(b > 0 ? 1 : 0);

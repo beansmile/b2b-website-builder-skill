@@ -1,0 +1,7 @@
+{
+  "_comment": "Optional robots.txt policy. Copy to src/data/robots.json and confirm with the client. Defaults: search + AI search/citation crawlers allowed; AI training crawlers DISALLOWED. Set allowAiTraining to true only with explicit client consent. extraRules are appended verbatim for legacy/CRM-specific rules.",
+  "allowAiSearch": true,
+  "allowAiTraining": false,
+  "disallow": ["/api/"],
+  "extraRules": []
+}

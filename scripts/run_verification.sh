@@ -74,7 +74,19 @@ ARGS=(--url "$URL" --out "$OUT")
 [[ -n "$ASSETS" ]] && ARGS+=(--assets "$ASSETS")
 [[ -n "$PUBLIC_DIR" ]] && ARGS+=(--public "$PUBLIC_DIR")
 [[ -n "$PAGES" ]] && ARGS+=(--pages "$PAGES")
-node "$HERE/verify_site.mjs" "${ARGS[@]}" ${EXTRA[@]+"${EXTRA[@]}"}
+VERIFY_STATUS=0
+node "$HERE/verify_site.mjs" "${ARGS[@]}" ${EXTRA[@]+"${EXTRA[@]}"} || VERIFY_STATUS=$?
 
-if [[ $LH -eq 1 ]]; then node "$HERE/run_lighthouse.mjs" --out "$OUT" ${LH_ARGS[@]+"${LH_ARGS[@]}"}; fi
-node "$HERE/make_report.mjs" --out "$OUT"
+if [[ $LH -eq 1 ]]; then
+  LH_STATUS=0
+  node "$HERE/run_lighthouse.mjs" --out "$OUT" ${LH_ARGS[@]+"${LH_ARGS[@]}"} || LH_STATUS=$?
+  [[ $LH_STATUS -ne 0 ]] && echo "Lighthouse could not run (exit $LH_STATUS); the report will note it as skipped." >&2
+fi
+REPORT_STATUS=0
+node "$HERE/make_report.mjs" --out "$OUT" || REPORT_STATUS=$?
+
+# verify_site exits 1 when it found blockers; make_report is the final authority because it
+# also merges Lighthouse. Only surface verify's status when it failed to produce a report.
+if [[ $REPORT_STATUS -ne 0 ]]; then exit $REPORT_STATUS; fi
+if [[ $VERIFY_STATUS -gt 1 ]]; then exit $VERIFY_STATUS; fi
+exit 0

@@ -15,7 +15,7 @@ P0 需求采集 ─▶ P1 事实核查 ─[Gate 1]─▶ P2 站点与 SEO/GEO �
 - **零编造（No Fabrication）**：官网上的每一项公司声明（成立年份、数据指标、客户名单、资质认证、案例、地址）都必须来自 `.site-brief/facts.json` 中已核实（`verified`）或书面确认（`client_confirmed`）的条目。未核实的内容绝不硬写，而是明确列为待补充项。
 - **文件驱动，不靠“聊天记忆”**：每个阶段都会把产物沉淀到项目根目录的 `.site-brief/` 文件夹，后续阶段只读取这些文件，保证长流程不漂移、可审计、可随时交接。
 - **四道人工闸门（4 Gates）**：在事实核查、站点规划、视觉选型、Cloudflare 部署前都会主动暂停并提交清单，经你/客户明确批准后才进入下一阶段，所有决策记录在 `.site-brief/decisions.md`。
-- **原生 SEO + GEO 双引擎就绪**：内置搜索词与 AI 提问意图映射、语义化 JSON-LD、`llms.txt` / `llms-full.txt`、`sitemap-index.xml`、品牌 OG 图生成与中英文长度感知校验。
+- **原生 SEO + GEO 双引擎就绪**：内置搜索词与 AI 提问意图映射、语义化 JSON-LD（转义防注入、`@id` 实体关联、hreflang 自引用）、`llms.txt` / `llms-full.txt`、构建期生成的 `robots.txt`（可配置 AI 训练/引用策略）、`sitemap-index.xml`、自托管字体、安全响应头、品牌 OG 图生成与中英文长度感知校验。
 - **真浏览器自动质检**：通过 Playwright + axe-core + Lighthouse 自动检查桌面/移动端视口、首屏 CTA、断图、死链、无障碍（a11y = 0 违规）、键盘导航、减弱动效、表单、事实一致性与 GEO 完整性，清零阻塞项后才允许交付。
 
 ---
@@ -192,6 +192,7 @@ b2b-website-builder-skill/
 │   └── 07-deploy-cloudflare.md   # P6 Cloudflare Workers 部署、授权与 RFQ Worker 指南
 ├── templates/                    # 标准化模板（facts/assets/sitemap/tokens/UI 架构）
 │   ├── designs/                  # 7 套 B2B 视觉风格预设
+│   ├── style-tile.template.html  # P3 单文件交互式风格对比面板（三方向 / 并排 / 对比度实算）
 │   └── astro/                    # Astro 工程、wrangler.jsonc 与 RFQ Worker 起始模板
 └── scripts/                      # 自动化校验与质检工具（Node.js >= 20）
     ├── check_facts.mjs           # 校验 facts.json 证据与多语一致规则，并导出 company.json

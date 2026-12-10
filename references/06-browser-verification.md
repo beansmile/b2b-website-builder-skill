@@ -28,7 +28,7 @@ Exit code `1` if any blocker exists.
 | Layout | Horizontal overflow (`scrollWidth > innerWidth`) at any viewport; hidden mobile nav without working menu toggle | blocker |
 | Layout | Primary CTA below the fold on desktop (1440×900) or mobile (390×844) | warning |
 | Runtime | Console errors, page errors, failed requests (4xx/5xx) for same-origin assets, broken `<img>` (`naturalWidth === 0`) | blocker |
-| Lighthouse | Performance ≥ 85, Accessibility ≥ 95, Best Practices ≥ 95, SEO ≥ 95 (mobile) | below ⇒ warning; Accessibility/SEO < 90 ⇒ blocker |
+| Lighthouse | Performance ≥ 85, Accessibility ≥ 95, Best Practices ≥ 95, SEO ≥ 95 (mobile) | below ⇒ warning; Performance < 75 or Accessibility/Best Practices/SEO < 90 ⇒ blocker |
 | A11y | axe-core WCAG 2.1 A/AA violations with impact `serious`/`critical` | blocker; `moderate/minor` warning |
 | Keyboard | Skip link exists and is first focusable; first 15 Tab stops each show a visible focus indicator | blocker |
 | Motion | With `prefers-reduced-motion: reduce`: no running animations > 50ms; all `[data-reveal]` visible | blocker |

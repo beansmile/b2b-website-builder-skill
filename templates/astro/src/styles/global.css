@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./fonts.css";
 
 /* Replace the @theme and :root blocks below with the frozen .site-brief/tokens.css contents
    (or @import "../../.site-brief/tokens.css";).
@@ -33,7 +34,7 @@
   /* ---- Typography ---- */
   --font-display: "Inter Tight", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
   --font-sans: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
 
   /* ---- Type scale ---- */
   --text-display: clamp(2.5rem, 1.8rem + 3.5vw, 4.25rem);

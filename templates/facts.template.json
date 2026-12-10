@@ -21,6 +21,18 @@
       "notes": ""
     },
     {
+      "id": "identity.brand_name",
+      "category": "identity",
+      "label": "Brand name",
+      "value": "ACME Industrial",
+      "display": { "zh-CN": "ACME 工业", "en": "ACME Industrial" },
+      "status": "client_confirmed",
+      "sources": [
+        { "type": "client", "ref": "Email from 张经理 2026-12-06", "quote": "对外品牌名用 ACME Industrial" }
+      ],
+      "notes": ""
+    },
+    {
       "id": "identity.founded_year",
       "category": "identity",
       "label": "Founded",
@@ -32,6 +44,219 @@
         { "type": "registry", "ref": "https://www.gsxt.gov.cn/", "accessedAt": "2026-12-07", "quote": "成立日期 2010-03-15" }
       ],
       "notes": "Ask client: 2008 may be predecessor entity; which year to publish?"
+    },
+    {
+      "id": "identity.headquarters",
+      "category": "identity",
+      "label": "Headquarters",
+      "value": "Ningbo, Zhejiang, China",
+      "display": { "zh-CN": "中国浙江宁波", "en": "Ningbo, Zhejiang, China" },
+      "status": "verified",
+      "sources": [
+        { "type": "client", "ref": "公司介绍.pdf p.1", "quote": "总部位于浙江宁波" },
+        { "type": "registry", "ref": "https://www.gsxt.gov.cn/", "accessedAt": "2026-12-07" }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "identity.profile.linkedin",
+      "category": "identity",
+      "label": "LinkedIn",
+      "value": "https://www.linkedin.com/company/acme-industrial",
+      "display": "linkedin.com/company/acme-industrial",
+      "status": "client_confirmed",
+      "sources": [
+        { "type": "client", "ref": "Email from 张经理 2026-12-06", "quote": "官网 sameAs 用这个 LinkedIn 主页" }
+      ],
+      "notes": "Replace with the client's verified official profile; never infer a social URL."
+    },
+    {
+      "id": "identity.regions_served.china",
+      "category": "identity",
+      "label": "Region served — China",
+      "value": "China",
+      "display": { "zh-CN": "中国", "en": "China" },
+      "status": "client_confirmed",
+      "sources": [
+        { "type": "client", "ref": "公司介绍.pdf p.3", "quote": "服务国内化工与能源客户" }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "company.positioning",
+      "category": "company",
+      "label": "Positioning",
+      "value": "Industrial valves and fluid control solutions for chemical and energy plants",
+      "display": {
+        "zh-CN": "面向化工与能源装置的工业阀门与流体控制方案",
+        "en": "Industrial valves and fluid control solutions for chemical and energy plants"
+      },
+      "status": "client_confirmed",
+      "sources": [
+        { "type": "client", "ref": "公司介绍.pdf p.2", "quote": "专注工业阀门与流体控制" }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "company.mission",
+      "category": "company",
+      "label": "Mission",
+      "value": "让工业流体控制更可靠",
+      "display": "让工业流体控制更可靠",
+      "status": "client_confirmed",
+      "sources": [
+        { "type": "client", "ref": "Email from 张经理 2026-12-06", "quote": "使命就用这句" }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "company.expertise.fluid_control",
+      "category": "company",
+      "label": "Expertise — fluid control",
+      "value": "Industrial fluid control",
+      "display": { "zh-CN": "工业流体控制", "en": "Industrial fluid control" },
+      "status": "client_confirmed",
+      "sources": [
+        { "type": "client", "ref": "公司介绍.pdf p.2", "quote": "流体控制核心能力" }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "company.expertise.valve_engineering",
+      "category": "company",
+      "label": "Expertise — valve engineering",
+      "value": "Valve engineering and material selection",
+      "display": { "zh-CN": "阀门工程与材料选型", "en": "Valve engineering and material selection" },
+      "status": "client_confirmed",
+      "sources": [
+        { "type": "client", "ref": "公司介绍.pdf p.2", "quote": "具备阀门工程与材料选型能力" }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "contact.sales_email",
+      "category": "contact",
+      "label": "Sales email",
+      "value": "sales@acme-industrial.example",
+      "display": "sales@acme-industrial.example",
+      "status": "client_confirmed",
+      "sources": [
+        { "type": "client", "ref": "Email from 张经理 2026-12-06", "quote": "询价邮箱用 sales@..." }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "contact.phone",
+      "category": "contact",
+      "label": "Phone",
+      "value": "+86-574-0000-0000",
+      "display": "+86 574 0000 0000",
+      "status": "client_confirmed",
+      "sources": [
+        { "type": "client", "ref": "Email from 张经理 2026-12-06", "quote": "总机号码" }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "contact.address.street",
+      "category": "contact",
+      "label": "Street address",
+      "value": "北仑区示例路 88 号",
+      "display": "北仑区示例路 88 号",
+      "status": "verified",
+      "sources": [
+        { "type": "client", "ref": "公司介绍.pdf p.1", "quote": "北仑区示例路 88 号" },
+        { "type": "registry", "ref": "https://www.gsxt.gov.cn/", "accessedAt": "2026-12-07" }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "contact.address.city",
+      "category": "contact",
+      "label": "City",
+      "value": "宁波市",
+      "display": "宁波市",
+      "status": "verified",
+      "sources": [
+        { "type": "client", "ref": "公司介绍.pdf p.1", "quote": "宁波市" },
+        { "type": "registry", "ref": "https://www.gsxt.gov.cn/", "accessedAt": "2026-12-07" }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "contact.address.region",
+      "category": "contact",
+      "label": "Province",
+      "value": "浙江省",
+      "display": "浙江省",
+      "status": "verified",
+      "sources": [
+        { "type": "client", "ref": "公司介绍.pdf p.1", "quote": "浙江省" },
+        { "type": "registry", "ref": "https://www.gsxt.gov.cn/", "accessedAt": "2026-12-07" }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "contact.address.postal_code",
+      "category": "contact",
+      "label": "Postal code",
+      "value": "315800",
+      "display": "315800",
+      "status": "verified",
+      "sources": [
+        { "type": "client", "ref": "公司介绍.pdf p.1", "quote": "315800" },
+        { "type": "registry", "ref": "https://www.gsxt.gov.cn/", "accessedAt": "2026-12-07" }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "contact.address.country",
+      "category": "contact",
+      "label": "Country",
+      "value": "CN",
+      "display": { "zh-CN": "CN", "en": "CN" },
+      "status": "verified",
+      "sources": [
+        { "type": "client", "ref": "公司介绍.pdf p.1", "quote": "中国" },
+        { "type": "registry", "ref": "https://www.gsxt.gov.cn/", "accessedAt": "2026-12-07" }
+      ],
+      "notes": "Keep the ISO 3166-1 alpha-2 code for Schema.org addressCountry."
+    },
+    {
+      "id": "offer.valves",
+      "category": "offers",
+      "label": "Industrial valves",
+      "value": "Industrial valves",
+      "display": { "zh-CN": "工业阀门", "en": "Industrial valves" },
+      "status": "client_confirmed",
+      "sources": [
+        { "type": "client", "ref": "产品目录.pdf p.4", "quote": "工业阀门系列" }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "offer.actuators",
+      "category": "offers",
+      "label": "Valve actuators",
+      "value": "Valve actuators",
+      "display": { "zh-CN": "阀门执行机构", "en": "Valve actuators" },
+      "status": "client_confirmed",
+      "sources": [
+        { "type": "client", "ref": "产品目录.pdf p.12", "quote": "执行机构" }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "offer.regions_served.southeast_asia",
+      "category": "offers",
+      "label": "Export region — Southeast Asia",
+      "value": "Southeast Asia",
+      "display": { "zh-CN": "东南亚", "en": "Southeast Asia" },
+      "status": "client_confirmed",
+      "sources": [
+        { "type": "client", "ref": "公司介绍.pdf p.3", "quote": "出口东南亚" }
+      ],
+      "notes": ""
     },
     {
       "id": "proof.metric.countries_served",
@@ -62,23 +287,49 @@
       "display": "ISO 9001:2015 质量管理体系认证",
       "status": "verified",
       "sources": [
-        { "type": "client", "ref": "ISO9001-cert.pdf", "quote": "Certificate No. XXXX, valid until 2027-05" },
+        { "type": "client", "ref": "ISO9001-cert.pdf", "quote": "Certificate No. CN-2024-0001, valid until 2027-05" },
         { "type": "registry", "ref": "https://cx.cnca.cn/", "accessedAt": "2026-12-07" }
       ],
       "validUntil": "2027-05",
       "notes": ""
     },
     {
-      "id": "company.mission",
-      "category": "company",
-      "label": "Mission",
-      "value": "让工业流体控制更可靠",
-      "display": "让工业流体控制更可靠",
-      "status": "client_confirmed",
+      "id": "proof.cert.iso9001.number",
+      "category": "certifications",
+      "label": "ISO 9001 certificate number",
+      "value": "CN-2024-0001",
+      "display": "CN-2024-0001",
+      "status": "verified",
       "sources": [
-        { "type": "client", "ref": "Email from 张经理 2026-12-06", "quote": "使命就用这句" }
+        { "type": "client", "ref": "ISO9001-cert.pdf", "quote": "Certificate No. CN-2024-0001" },
+        { "type": "registry", "ref": "https://cx.cnca.cn/", "accessedAt": "2026-12-07" }
       ],
       "notes": ""
+    },
+    {
+      "id": "proof.cert.iso9001.issuer",
+      "category": "certifications",
+      "label": "ISO 9001 issuer",
+      "value": "示例认证机构",
+      "display": "示例认证机构",
+      "status": "verified",
+      "sources": [
+        { "type": "client", "ref": "ISO9001-cert.pdf", "quote": "Issued by 示例认证机构" },
+        { "type": "registry", "ref": "https://cx.cnca.cn/", "accessedAt": "2026-12-07" }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "legal.icp",
+      "category": "legal",
+      "label": "ICP filing",
+      "value": "京ICP备2026000000号-1",
+      "display": "京ICP备2026000000号-1",
+      "status": "client_confirmed",
+      "sources": [
+        { "type": "client", "ref": "Email from 张经理 2026-12-06", "quote": "备案号以最终备案为准" }
+      ],
+      "notes": "Replace with the real ICP filing before deploying to mainland China."
     }
   ]
 }

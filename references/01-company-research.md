@@ -32,6 +32,16 @@ Never use: AI-generated summaries, SEO content farms, unsourced wiki mirrors, co
 or a URL to a contract-free logo permission / cert lookup / award page). Client logos additionally
 need written permission to display (`permission: true`).
 
+**Relationship claims are never registry-verifiable.** A registry record proves legal identity, not
+that a company is your client, partner, award winner, or endorser. `clients`, `testimonials`,
+`awards`, and `partners` need a client/third-party source (or explicit written permission); a
+`verified` status backed only by `registry` is rejected by `check_facts.mjs`.
+
+**Official profile URLs** (`identity.profile.*`, used for Schema.org `sameAs`) must be confirmed by
+the client as accounts the company actually owns. Never infer a LinkedIn/YouTube/WeChat URL from a
+name search — a lookalike account poisons the entity graph. A client source is required; a
+placeholder domain is a warning at research time and a blocker at verification time.
+
 ## 3. Research procedure
 
 1. **Identity lock**: legal name (local + English), brand name, primary domain, registration
@@ -50,7 +60,7 @@ need written permission to display (`permission: true`).
 
 | ID prefix | Facts |
 |---|---|
-| `identity.*` | legal_name, brand_name, founded_year, headquarters, registration_no |
+| `identity.*` | legal_name, brand_name, founded_year, headquarters, registration_no, official profile URLs (`identity.profile.*` — client-confirmed only) |
 | `offer.*` | product/service lines (one fact each), industries served, regions served |
 | `proof.*` | metrics (with `asOf`), certifications (with number + validity), key clients (with permission), case studies |
 | `company.*` | positioning statement, mission (client_confirmed allowed), team/leadership (with permission) |

@@ -20,6 +20,8 @@ const PUBLISHABLE = new Set(['verified', 'client_confirmed']);
 const SOURCE_TYPES = ['registry', 'client', 'official_site', 'press', 'third_party'];
 const INDEPENDENT = new Set(['registry', 'press', 'third_party']);
 const HIGH_RISK = new Set(['metrics', 'clients', 'certifications', 'awards', 'partners', 'testimonials']);
+/** Categories a registry record alone cannot substantiate: they describe relationships/claims, not legal facts. */
+const REGISTRY_ONLY_INVALID = new Set(['clients', 'testimonials', 'awards', 'partners']);
 const PERMISSION_REQUIRED = new Set(['clients', 'testimonials', 'partners', 'team']);
 const ID_RE = /^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$/;
 const STALE_MONTHS = 24;
@@ -37,6 +39,12 @@ const warnings = [];
 const facts = Array.isArray(data.facts) ? data.facts : [];
 if (!Array.isArray(data.facts)) errors.push('Top-level "facts" must be an array.');
 if (!data.meta?.primaryDomain) warnings.push('meta.primaryDomain is missing (identity not locked).');
+else {
+  const domain = String(data.meta.primaryDomain).replace(/^https?:\/\//i, '').split('/')[0].replace(/\/$/, '');
+  if (/example\.(com|org|net)$|\.example$/i.test(domain)) {
+    warnings.push('meta.primaryDomain still uses a placeholder example domain — replace it before publishing.');
+  }
+}
 
 const seen = new Set();
 const now = new Date();
@@ -96,9 +104,21 @@ for (const [i, f] of facts.entries()) {
   }
   const types = new Set(sources.map((s) => s?.type));
 
+  if (f.id.startsWith('identity.profile.')) {
+    if (!types.has('client')) {
+      warnings.push(`${where}: official-profile URL should carry a client source confirming the account is owned by the company`);
+    }
+    if (typeof f.value === 'string' && /example\.(com|org|net)(?:\/|$)|\.example(?:\/|$)/i.test(f.value)) {
+      warnings.push(`${where}: profile URL still points at a placeholder domain`);
+    }
+  }
+
   if (f.status === 'verified') {
     const ok = types.has('registry') || ([...types].some((t) => INDEPENDENT.has(t)) && types.size >= 2);
     if (!ok) errors.push(`${where}: "verified" requires a registry source, or client/official + an independent (registry/press/third_party) source`);
+    if (REGISTRY_ONLY_INVALID.has(f.category) && types.size === 1 && types.has('registry')) {
+      errors.push(`${where}: "${f.category}" cannot be verified by a registry record alone — add client/third-party proof`);
+    }
   }
   if (f.status === 'client_confirmed') {
     if (!types.has('client')) errors.push(`${where}: "client_confirmed" requires a client source recording the confirmation`);

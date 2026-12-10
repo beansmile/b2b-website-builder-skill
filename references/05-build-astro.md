@@ -20,9 +20,11 @@ Then copy the starter files from [templates/astro/](../templates/astro/) into th
 `src/components/HeroFullBleed.astro`, `src/components/EditorialGallery.astro`,
 `src/components/ProjectCards.astro`, `src/components/RfqForm.astro`, `src/components/Footer.astro`,
 `src/components/Seo.astro`, `src/components/Fact.astro`,
-`src/lib/facts.ts`, `src/lib/llms.ts`, `src/pages/llms.txt.ts`,
-`src/pages/llms.[locale].txt.ts`, `src/pages/llms-full.txt.ts`, `public/robots.txt`,
-`wrangler.jsonc`), and replace the `@theme` + `:root` blocks in `global.css` with the frozen
+`src/lib/facts.ts`, `src/lib/llms.ts`, `src/lib/robots.ts`, `src/pages/llms.txt.ts`,
+`src/pages/llms.[locale].txt.ts`, `src/pages/llms-full.txt.ts`, `src/pages/robots.txt.ts`,
+`src/styles/fonts.css`, `public/logo.svg`, `public/favicon.svg`, `public/og-image.png`,
+`public/fonts/*` (self-hosted Latin faces + OFL), `public/_headers`, `wrangler.jsonc`), and replace the `@theme` +
+`:root` blocks in `global.css` with the frozen
 `.site-brief/tokens.css` (or `@import "../../.site-brief/tokens.css";`). Both files declare the
 same token names, so no utility class should lose its variable after the swap. Use the copied
 components as the visual baseline (adapting copy, SVG schematics, and props to the approved
@@ -42,8 +44,9 @@ Optionally copy `src/data/pages.template.json` to `src/data/pages.json` and fill
 page from `.site-brief/sitemap.md`. This is what gives `/llms.txt` a one-line description per
 page, per-locale URLs, and an explicit `noindex` opt-out.
 
-Set `site: 'https://<primary-domain>'` in `astro.config.mjs`, and replace `https://example.com` in
-`public/robots.txt` with the real domain.
+Set `site: 'https://<primary-domain>'` in `astro.config.mjs`. `/robots.txt` is generated from that
+origin by `src/pages/robots.txt.ts`; copy `src/data/robots.template.json` to `src/data/robots.json`
+only if the client wants a different AI-crawler policy.
 
 If the client has not supplied a `1200×630` Open Graph image, generate a brand-consistent
 `public/og-image.png` from `.site-brief/facts.json` + `.site-brief/tokens.css`:
@@ -68,12 +71,14 @@ node <skill>/scripts/check_facts.mjs .site-brief/facts.json --export src/data/co
 src/
   data/company.json        # generated, do not edit
   data/pages.json          # optional: per-page summaries / locale URLs / noindex for llms.txt
+  data/robots.json         # optional: AI-crawler policy; /robots.txt is generated from it
   lib/facts.ts
   lib/llms.ts              # route discovery + llms.txt / llms-full.txt builders
+  lib/robots.ts            # robots.txt policy builder
   layouts/BaseLayout.astro # html lang, skip link, header/footer, Seo, reveal script
   components/              # Header, Footer, Hero, ProofStrip, CardGrid, CTA, RfqForm, Fact, Seo
   pages/                   # one file per sitemap entry; slugs exactly as sitemap.md
-public/                    # logo.svg, favicon, og-image (1200x630), robots.txt
+public/                    # logo.svg, favicon.svg, og-image.png (1200x630), fonts/ (self-hosted Latin), _headers
 worker/rfq.ts              # only when the client has no backend (see 07-deploy-cloudflare.md §5)
 ```
 
@@ -86,9 +91,12 @@ worker/rfq.ts              # only when the client has no backend (see 07-deploy-
   if serving static files from `public/images/` (registered in `.site-brief/assets.json` and used by
   the starter components), pre-optimize them to WebP/JPEG (hero ≤ 200KB, gallery ≤ 120KB) so mobile
   Lighthouse and `check_assets.mjs` stay clean.
-- **Fonts**: system CJK stack by default; Latin webfont ≤ 2 weights, `font-display: swap`,
-  preloaded. A subsetted CJK display face is allowed only if it meets the budget in
-  `03-visual-direction.md` §7 (≤ 60KB per weight, self-hosted `woff2`).
+- **Fonts**: self-hosted Latin variable faces ship in `public/fonts/` (`inter-latin-var.woff2`,
+  `inter-tight-latin-var.woff2`, OFL licence) and are declared in `src/styles/fonts.css`; keep
+  them and preload both in `BaseLayout.astro`. CJK stays on the system stack. A subsetted CJK
+  display face is allowed only if it meets the budget in `03-visual-direction.md` §7
+  (≤ 60KB per weight, self-hosted `woff2`). Never reference a font family that is not either
+  self-hosted or present in the system stack — the fallback is a silent downgrade, not a variant.
 - **Icons**: one set only (Lucide by default), 1.5px stroke, `currentColor`, `aria-hidden="true"`
   when decorative. No emoji, no mixed sets, no raster icons.
 - **Layout rhythm**: follow the composition vocabulary in `03-visual-direction.md` §5 — never two
@@ -118,14 +126,20 @@ worker/rfq.ts              # only when the client has no backend (see 07-deploy-
     time by `src/lib/llms.ts` from `company.json`, the real route set (including every
     `getStaticPaths()` path on dynamic routes), and the optional `src/data/pages.json` manifest.
     `noindex` pages are excluded automatically.
-  - **`public/robots.txt`**: allow standard search bots and AI search/citation crawlers
-    (`OAI-SearchBot`, `GPTBot`, `ClaudeBot`, `PerplexityBot`, `Bytespider`, `Google-Extended`)
-    unless the client explicitly opts out; include `Sitemap:` and `llms.txt` reference.
+  - **`/robots.txt`**: generated at build time by `src/pages/robots.txt.ts` from the real site
+    origin + optional `src/data/robots.json` policy (copy `templates/astro/src/data/robots.template.json`).
+    Default policy: search engines and AI **search/citation** crawlers allowed; AI **training**
+    crawlers (`GPTBot`, `Google-Extended`, `ClaudeBot`, `CCBot`…) disallowed. Flip
+    `allowAiTraining` only with explicit client consent, and record that decision in `decisions.md`.
+    The starter never ships a placeholder domain.
 - **Multilingual routing & root `/` redirect**: On prefixed multilingual sites (`/zh/`, `/en/`, ...),
   **never** use `Astro.redirect()` inside a static `src/pages/index.astro` (Astro static mode cannot emit
   HTTP 301 and malformed frontmatter leaks source text into `/`). Use `public/_redirects` (`/ /zh/ 302`)
   plus a minimal HTML `<meta http-equiv="refresh" content="0;url=/zh/">` + canonical link fallback, and
   pass explicit `homeHref={`/${locale}/`}` (and `localeLinks` when ≥ 3 languages) to `<Header>`.
+  Workers Static Assets parses `_redirects` natively (301/302/303/307/308, splats, placeholders);
+  it does **not** support query-string matching, 404 rewrites, or redirects for Worker-served routes,
+  and caps at 2,000 static + 100 dynamic rules. See `07-deploy-cloudflare.md` §2.
 - **Visual assets & SVG surface contrast**: Physical-product / manufacturing sites must not ship
   photo-free pages (only logo + line SVGs); collect or fetch real client/factory/product photos in P1/P3
   and register them in `.site-brief/assets.json`. Any custom inline SVG placed in `<HeroSplit slot="visual">`
@@ -145,7 +159,7 @@ worker/rfq.ts              # only when the client has no backend (see 07-deploy-
 ## 5. Before handing to P5
 ```bash
 npm run build   # must pass with zero errors
-grep -rnE "TODO|Lorem|PENDING|待确认|\{\{" src/ public/robots.txt || echo "clean"
+grep -rnE "TODO|Lorem|PENDING|待确认|\{\{" src/ public/ || echo "clean"
 # Verify Gate 3 token freeze: no hard-coded hex colors outside global.css
 grep -rnE "#[0-9a-fA-F]{3,8}\b" src/ --exclude="global.css" || echo "tokens clean"
 # Verify no unresolved dynamic route leaked into llms.txt

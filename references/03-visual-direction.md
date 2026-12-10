@@ -160,6 +160,7 @@ directions into **one single self-contained HTML comparison viewer** at
 HTMLs may still be saved alongside it for reference/screenshotting).
 
 **Viewer requirements:**
+- Start from [templates/style-tile.template.html](../templates/style-tile.template.html): three pre-built directions, isolated `<iframe srcdoc>` panes, live WCAG contrast computation, and desktop/mobile scaling are already wired. Replace the `{{PLACEHOLDER}}` tokens and sample copy — do not hand-roll the toolbar.
 - Render each direction inside an isolated `<iframe srcdoc="...">` so palettes and CSS resets never
   leak across directions and `@media` breakpoints remain authentic.
 - Top toolbar with: (a) tab buttons for each direction (`Direction A`, `Direction B`, `Direction C`),

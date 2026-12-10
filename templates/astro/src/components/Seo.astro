@@ -71,6 +71,19 @@ const canonical = new URL(Astro.url.pathname, siteBase);
 const ogImage = new URL(image, siteBase);
 const logoUrl = new URL(logo, siteBase).toString();
 
+/**
+ * Serialize JSON-LD for an inline <script> block.
+ * JSON.stringify alone is unsafe: a fact value containing `</script>` would close the tag early.
+ * Escaping `<`, `>` and `&` (plus JS line separators) keeps the payload inert while remaining valid JSON.
+ */
+const serializeJsonLd = (value: unknown): string =>
+  JSON.stringify(value)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+
 const toOgLocale = (l: string) => {
   const norm = l.replace('-', '_');
   if (norm.includes('_')) {
@@ -84,6 +97,7 @@ const toOgLocale = (l: string) => {
 const org: Record<string, unknown> = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
+  '@id': `${siteBase.toString().replace(/\/$/, '')}#organization`,
   url: siteBase.toString(),
   logo: logoUrl,
 };
@@ -94,8 +108,12 @@ const desc = factDisplay('company.positioning', lang); if (desc) org.description
 const founded = fact('identity.founded_year')?.value; if (founded) org.foundingDate = String(founded);
 const email = factDisplay('contact.sales_email', lang); if (email) org.email = email;
 const phone = factDisplay('contact.phone', lang); if (phone) org.telephone = phone;
-const sameAs = facts('identity.profile.').map((f) => String(f.value)).filter((v) => /^https?:\/\//.test(v));
-if (sameAs.length) org.sameAs = sameAs;
+const sameAs = facts('identity.profile.')
+  .map((f) => String(f.value))
+  .filter((v) => /^https?:\/\//.test(v))
+  // Never publish placeholder domains from the starter fact sheet (example.com or reserved .example).
+  .filter((v) => !/^https?:\/\/(?:[\w-]+\.)*(?:example\.(?:com|org|net)|[\w-]+\.example)(?:\/|$)/i.test(v));
+if (sameAs.length) org.sameAs = [...new Set(sameAs)];
 
 // --- GEO entity signals (all from published facts; localized displays, never raw Chinese metadata labels) ---
 const POLICY_ID_RE = /(?:^|\.)(moq|lead_time|policy|pricing|terms|response|hours|regions_served)(?:\.|$)/i;
@@ -158,9 +176,11 @@ const schemas: Record<string, unknown>[] = [
   {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
+    '@id': `${siteBase.toString().replace(/\/$/, '')}#website`,
     name: siteName || title,
     url: siteBase.toString(),
     inLanguage: lang,
+    publisher: { '@id': `${siteBase.toString().replace(/\/$/, '')}#organization` },
   },
 ];
 
@@ -244,8 +264,24 @@ if (service) {
 }
 schemas.push(...extraSchemas);
 
+// hreflang: callers describe the other locales; the current page is always the authoritative
+// alternate for its own language (Google requires a self-reference), and x-default is preserved.
+const alternateMap = new Map<string, { lang: string; path: string }>();
+const altKey = (l: string) => l.trim().toLowerCase();
+for (const a of alternates) {
+  if (!a?.lang || !a?.path) continue;
+  const key = altKey(a.lang);
+  // First occurrence wins on duplicate input; never let a typo override the canonical mapping.
+  if (!alternateMap.has(key)) alternateMap.set(key, { lang: a.lang.trim(), path: a.path });
+}
+if (alternateMap.size > 0) {
+  // Force the self-reference even if the caller passed a different path for this language.
+  alternateMap.set(altKey(lang), { lang, path: Astro.url.pathname });
+}
+const resolvedAlternates = [...alternateMap.values()];
+
 const ogLocale = toOgLocale(lang);
-const altLocales = alternates
+const altLocales = resolvedAlternates
   .map((a) => a.lang)
   .filter((l) => l && l.toLowerCase() !== 'x-default' && toOgLocale(l) !== ogLocale)
   .map(toOgLocale);
@@ -253,7 +289,7 @@ const altLocales = alternates
 <title>{title}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
-{alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={new URL(a.path, siteBase)} />)}
+{!noindex && resolvedAlternates.map((a) => <link rel="alternate" hreflang={a.lang} href={new URL(a.path, siteBase)} />)}
 {noindex && <meta name="robots" content="noindex" />}
 <meta property="og:type" content={article ? 'article' : 'website'} />
 {siteName && <meta property="og:site_name" content={siteName} />}
@@ -269,5 +305,5 @@ const altLocales = alternates
 <meta name="twitter:image" content={ogImage} />
 {article?.datePublished && <meta property="article:published_time" content={article.datePublished} />}
 {article?.dateModified && <meta property="article:modified_time" content={article.dateModified} />}
-{schemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+{schemas.map((s) => <script type="application/ld+json" set:html={serializeJsonLd(s)} />)}
 {meta?.project && <meta name="generator-project" content={meta.project} />}

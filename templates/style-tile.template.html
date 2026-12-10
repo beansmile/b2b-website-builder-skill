@@ -1,0 +1,956 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Style Tiles — {{PROJECT_NAME}}</title>
+<!--
+  SINGLE-FILE STYLE-TILE COMPARISON VIEWER (references/03-visual-direction.md §8)
+  ---------------------------------------------------------------------------
+  How to use:
+  1. Copy this file to .site-brief/style-tiles/index.html BEFORE Gate 3.
+  2. Replace every {{PLACEHOLDER}} and the sample copy inside each <template>.
+  3. Keep exactly 3 directions (A/B/C), or delete one <template> + one pane + one tab.
+  4. Open it in a browser; JS injects each <template> into an isolated iframe,
+     computes real WCAG contrast ratios, and wires the toolbar.
+
+  Rules:
+  - Zero build step, zero external assets. All CSS is inline per direction.
+  - Never put a raw </script> inside a JS string in this file.
+  - Each direction must show: palette + contrast, full type specimen, hero with
+    real copy + a real SVG schematic (never an empty grey box), proof metrics,
+    one card + buttons, two different adjacent compositions, one motion sample.
+-->
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0a0c10;
+    --bar: #11141b;
+    --bar-2: #171b24;
+    --line: #262c38;
+    --ink: #e8edf5;
+    --muted: #98a3b3;
+    --accent: #7fb2e5;
+    --ok: #4ade80;
+    --bad: #f87171;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; display: flex; flex-direction: column; overflow: hidden;
+    background: var(--bg); color: var(--ink);
+    font: 13px/1.45 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  .toolbar {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    padding: 10px 16px; background: var(--bar); border-bottom: 1px solid var(--line);
+    position: relative; z-index: 20;
+  }
+  .brand { font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
+  .brand span { color: var(--muted); font-weight: 500; margin-left: 8px; }
+  .group { display: flex; align-items: center; gap: 4px; padding: 3px; background: var(--bar-2); border: 1px solid var(--line); border-radius: 9px; }
+  .group.right { margin-left: auto; }
+  button {
+    appearance: none; border: 0; background: transparent; color: var(--muted);
+    font: inherit; padding: 6px 10px; border-radius: 6px; cursor: pointer; white-space: nowrap;
+  }
+  button:hover { color: var(--ink); background: #202632; }
+  button.is-active { background: var(--ink); color: #0a0c10; font-weight: 650; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .hint { color: var(--muted); font-size: 12px; }
+
+  #stage {
+    flex: 1; overflow: auto; padding: 18px; display: flex; gap: 16px;
+    align-items: flex-start; justify-content: center;
+  }
+  .pane { position: relative; flex: none; }
+  .pane-label {
+    position: absolute; top: -9px; left: 10px; z-index: 2;
+    padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--bar); color: var(--muted); font-size: 11px; letter-spacing: .04em;
+  }
+  .frame {
+    transform-origin: top left; overflow: hidden; background: #fff;
+    border: 1px solid var(--line); border-radius: 8px;
+    box-shadow: 0 24px 70px rgb(0 0 0 / .5);
+  }
+  iframe { display: block; border: 0; background: #fff; }
+  #stage[data-mode="single"] .pane:not(.is-active) { display: none; }
+  #stage[data-mode="compare"] .pane { display: block; }
+
+  .status {
+    position: fixed; right: 16px; bottom: 14px; z-index: 30;
+    padding: 6px 10px; border-radius: 7px; background: var(--bar); border: 1px solid var(--line);
+    color: var(--muted); font-size: 12px;
+  }
+  .status b { color: var(--ink); font-weight: 600; }
+
+  @media (max-width: 900px) {
+    .brand span { display: none; }
+    .toolbar { gap: 8px; }
+    .group.right { margin-left: 0; }
+  }
+  @media print {
+    .toolbar, .status, .pane-label { display: none !important; }
+    body { overflow: visible; background: #fff; }
+    #stage { display: block; overflow: visible; padding: 0; }
+    .pane { display: block !important; margin: 0 0 24px; }
+  }
+</style>
+</head>
+<body>
+  <header class="toolbar">
+    <div class="brand">Style Tiles<span>{{PROJECT_NAME}} · Gate 3</span></div>
+
+    <div class="group" role="tablist" aria-label="Direction">
+      <button type="button" class="tab is-active" data-tab="a" role="tab" aria-selected="true">A · Engineering Precision</button>
+      <button type="button" class="tab" data-tab="b" role="tab" aria-selected="false">B · Editorial Authority</button>
+      <button type="button" class="tab" data-tab="c" role="tab" aria-selected="false">C · Kinetic Dark Tech</button>
+    </div>
+
+    <div class="group right">
+      <button type="button" data-mode="single" class="is-active">单屏 Single</button>
+      <button type="button" data-mode="compare">并排 Side-by-side</button>
+    </div>
+    <div class="group">
+      <button type="button" data-size="1440" class="is-active">Desktop 1440</button>
+      <button type="button" data-size="390">Mobile 390</button>
+    </div>
+    <div class="hint">Contrast is computed live from the swatch hex values.</div>
+  </header>
+
+  <main id="stage" data-mode="single" data-size="1440">
+    <section class="pane is-active" data-dir="a" aria-label="Direction A">
+      <span class="pane-label">A · Engineering Precision</span>
+      <div class="frame"><iframe title="Direction A preview"></iframe></div>
+    </section>
+    <section class="pane" data-dir="b" aria-label="Direction B">
+      <span class="pane-label">B · Editorial Authority</span>
+      <div class="frame"><iframe title="Direction B preview"></iframe></div>
+    </section>
+    <section class="pane" data-dir="c" aria-label="Direction C">
+      <span class="pane-label">C · Kinetic Dark Tech</span>
+      <div class="frame"><iframe title="Direction C preview"></iframe></div>
+    </section>
+  </main>
+
+  <div class="status" id="status">Loading previews…</div>
+
+<!-- ======================================================================
+     DIRECTION A — Engineering Precision
+     Replace {{...}} tokens and the sample copy with the approved P2 copy.
+     ====================================================================== -->
+<template id="tpl-a">
+  <!doctype html>
+  <html lang="en">
+  <head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --ink: #111418; --muted: #4a525c; --canvas: #ffffff; --alt: #f4f5f7;
+      --line: #dde1e6; --line-strong: #c3c9d1;
+      --dark: #0f1318; --dark-alt: #171d26; --dark-line: #28313e;
+      --on-dark: #f2f4f7; --on-dark-muted: #a7b0bd;
+      --brand: #0b4f8a; --brand-dark: #7fb2e5; --accent: #c2410c;
+      --display: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+      --sans: "Inter", "Helvetica Neue", Arial, "PingFang SC", sans-serif;
+      --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--canvas); font-family: var(--sans); font-size: 16px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 48px; }
+    .eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 650; color: var(--muted); }
+    h1, h2, h3 { font-family: var(--display); margin: 0; letter-spacing: -.03em; line-height: 1.05; }
+    h1 { font-size: 64px; font-weight: 600; }
+    h2 { font-size: 40px; font-weight: 600; }
+    h3 { font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
+    p { margin: 0; }
+    .rationale { display: grid; grid-template-columns: 1.2fr .8fr; gap: 48px; padding: 56px 0 40px; border-bottom: 1px solid var(--line); }
+    .rationale h1 { font-size: 40px; max-width: 20ch; }
+    .rationale p { color: var(--muted); max-width: 46ch; margin-top: 14px; }
+    .swatches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-content: start; }
+    .swatch { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; font-family: var(--mono); font-size: 11px; }
+    .chip { width: 26px; height: 26px; border-radius: 4px; border: 1px solid rgb(0 0 0 / .12); flex: none; }
+    .swatch b { display: block; font-weight: 650; color: var(--ink); }
+    .swatch .ratio { color: var(--muted); }
+    .swatch .ratio.pass { color: #15803d; }
+    .swatch .ratio.fail { color: #b91c1c; font-weight: 700; }
+
+    .hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; padding: 72px 0; background: linear-gradient(180deg, #fff, #f7f9fb); }
+    .hero p.lead { color: var(--muted); font-size: 18px; max-width: 46ch; margin: 18px 0 26px; }
+    .hero h1 { max-width: 14ch; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 7px; font-weight: 650; font-size: 14px; text-decoration: none; cursor: pointer; transition: background-color .16s, transform .16s, box-shadow .16s; }
+    .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 1px 2px rgb(17 20 24 / .18); }
+    .btn-primary:hover { background: #9a3412; transform: translateY(-1px); box-shadow: 0 10px 24px rgb(194 65 12 / .22); }
+    .btn-secondary { background: #fff; color: var(--ink); border: 1px solid var(--line-strong); }
+    .btn-secondary:hover { background: var(--alt); }
+    .btn:focus-visible, a:focus-visible { outline: 3px solid #1a73e8; outline-offset: 2px; }
+    .hud { background: var(--dark); color: var(--on-dark); border-radius: 12px; padding: 18px; box-shadow: 0 24px 60px rgb(15 19 24 / .22); }
+    .hud-top { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--dark-line); }
+    .hud-top span { font-family: var(--mono); font-size: 11px; color: var(--brand-dark); }
+    .hud-top em { font-style: normal; font-family: var(--mono); font-size: 10px; color: var(--on-dark-muted); border: 1px solid var(--dark-line); border-radius: 999px; padding: 3px 8px; }
+    .hud svg { display: block; width: 100%; height: auto; margin: 16px 0; }
+    .specs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .spec { background: #1e2632; border-radius: 6px; padding: 9px 11px; }
+    .spec dt { font-size: 10px; color: var(--on-dark-muted); text-transform: uppercase; letter-spacing: .1em; }
+    .spec dd { margin: 2px 0 0; font-family: var(--mono); font-size: 13px; font-weight: 600; }
+
+    .metrics { background: var(--dark); color: var(--on-dark); padding: 40px 0; }
+    .metrics .grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+    .metric { padding: 4px 24px; border-left: 1px solid var(--dark-line); }
+    .metric:first-child { border-left: 0; padding-left: 0; }
+    .metric b { display: block; font-family: var(--display); font-size: 38px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .metric span { font-size: 12px; color: var(--on-dark-muted); }
+
+    .typespec { padding: 56px 0; border-bottom: 1px solid var(--line); }
+    .typespec .row { display: grid; grid-template-columns: 150px 1fr; gap: 24px; padding: 12px 0; border-top: 1px solid var(--line); align-items: baseline; }
+    .typespec .tag { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+    .t-display { font-family: var(--display); font-size: 58px; line-height: 1.02; letter-spacing: -.035em; font-weight: 600; }
+    .t-h1 { font-family: var(--display); font-size: 40px; line-height: 1.05; letter-spacing: -.03em; font-weight: 600; }
+    .t-h2 { font-family: var(--display); font-size: 30px; line-height: 1.12; letter-spacing: -.02em; font-weight: 600; }
+    .t-h3 { font-family: var(--display); font-size: 20px; font-weight: 600; }
+    .t-body { font-size: 16px; color: var(--muted); max-width: 58ch; }
+    .t-eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 650; }
+    .t-caption { font-size: 12px; color: var(--muted); }
+
+    .split { display: grid; grid-template-columns: 1.35fr 1fr; gap: 48px; align-items: start; padding: 72px 0; }
+    .plate { position: relative; overflow: hidden; border-radius: 8px; background: var(--dark); aspect-ratio: 16 / 11; }
+    .plate svg { display: block; width: 100%; height: 100%; }
+    .split-copy { padding-top: 20px; }
+    .split-copy h2 { max-width: 16ch; }
+    .split-copy p { color: var(--muted); margin: 16px 0 22px; max-width: 42ch; }
+    .rule { border-top: 1px solid var(--line); padding-top: 20px; display: grid; gap: 8px; }
+    .rule div { display: flex; justify-content: space-between; font-size: 13px; }
+    .rule b { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+    .cards { padding: 72px 0; background: var(--alt); }
+    .cards-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 32px; }
+    .cards-head p { color: var(--muted); max-width: 40ch; }
+    .card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; box-shadow: 0 1px 3px rgb(17 20 24 / .06); transition: transform .2s, box-shadow .2s, border-color .2s; }
+    .card:hover { transform: translateY(-3px); border-color: #9fb6cd; box-shadow: 0 18px 40px rgb(17 20 24 / .12); }
+    .card .media { aspect-ratio: 4 / 3; background: var(--dark); }
+    .card .media svg { display: block; width: 100%; height: 100%; }
+    .card .body { padding: 18px 18px 20px; }
+    .card h3 { margin-bottom: 6px; }
+    .card p { color: var(--muted); font-size: 13px; }
+    .card .meta { margin-top: 14px; display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+    .motion { padding: 56px 0 80px; }
+    .motion-stage { margin-top: 18px; height: 120px; border: 1px solid var(--line); border-radius: 8px; background: #fff; overflow: hidden; position: relative; }
+    .motion-stage .sweep { position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgb(11 79 138 / .14), transparent); transform: translateX(-100%); animation: sweep 3.2s cubic-bezier(.22,1,.36,1) infinite; }
+    .motion-stage .node { position: absolute; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgb(194 65 12 / .14); animation: travel 3.2s cubic-bezier(.22,1,.36,1) infinite; }
+    @keyframes sweep { 0% { transform: translateX(-100%); } 55%, 100% { transform: translateX(100%); } }
+    @keyframes travel { 0% { left: 8%; } 55%, 100% { left: 88%; } }
+    @media (prefers-reduced-motion: reduce) { .motion-stage .sweep, .motion-stage .node { animation: none; } }
+    @media (max-width: 900px) {
+      .wrap { padding: 0 22px; }
+      .rationale, .hero, .split { grid-template-columns: 1fr; gap: 28px; }
+      h1 { font-size: 42px; } .hero h1 { font-size: 44px; }
+      .metrics .grid { grid-template-columns: 1fr 1fr; gap: 18px; }
+      .metric { border-left: 0; padding: 0; }
+      .card-grid { grid-template-columns: 1fr; }
+      .typespec .row { grid-template-columns: 1fr; gap: 4px; }
+      .t-display { font-size: 40px; }
+    }
+  </style>
+  </head>
+  <body>
+    <section class="wrap rationale">
+      <div>
+        <div class="eyebrow">Direction A · 01</div>
+        <h1>Engineering Precision</h1>
+        <p>{{ONE_LINE_RATIONALE_A}} — ties scale, material contrast, and verified specs to the buyer's “can they hold tolerance at volume?” question.</p>
+      </div>
+      <div class="swatches" aria-label="Palette contrast">
+        <div class="swatch" data-swatch data-fg="#111418" data-bg="#ffffff"><span class="chip" style="background:#111418"></span><span><b>#111418</b><span class="ratio">…</span></span></div>
+        <div class="swatch" data-swatch data-fg="#4a525c" data-bg="#ffffff"><span class="chip" style="background:#4a525c"></span><span><b>#4a525c</b><span class="ratio">…</span></span></div>
+        <div class="swatch" data-swatch data-fg="#0b4f8a" data-bg="#ffffff"><span class="chip" style="background:#0b4f8a"></span><span><b>#0b4f8a</b><span class="ratio">…</span></span></div>
+        <div class="swatch" data-swatch data-fg="#c2410c" data-bg="#ffffff"><span class="chip" style="background:#c2410c"></span><span><b>#c2410c</b><span class="ratio">…</span></span></div>
+        <div class="swatch" data-swatch data-fg="#f2f4f7" data-bg="#0f1318"><span class="chip" style="background:#0f1318"></span><span><b>#f2f4f7 / #0f1318</b><span class="ratio">…</span></span></div>
+        <div class="swatch" data-swatch data-fg="#a7b0bd" data-bg="#171d26"><span class="chip" style="background:#171d26"></span><span><b>#a7b0bd / #171d26</b><span class="ratio">…</span></span></div>
+        <div class="swatch" data-swatch data-fg="#7fb2e5" data-bg="#0f1318"><span class="chip" style="background:#0f1318"></span><span><b>#7fb2e5 / #0f1318</b><span class="ratio">…</span></span></div>
+        <div class="swatch" data-swatch data-fg="#ffffff" data-bg="#c2410c"><span class="chip" style="background:#c2410c"></span><span><b>#ffffff / #c2410c</b><span class="ratio">…</span></span></div>
+      </div>
+    </section>
+
+    <section class="wrap hero">
+      <div>
+        <div class="eyebrow">Fluid control · {{CITY}}</div>
+        <h1>Valves engineered for 24/7 chemical duty.</h1>
+        <p class="lead">{{LEAD_A}} Replace with the approved 1–2 sentence value proposition: process, material, certification, and the buyer outcome.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#rfq">Request a quote →</a>
+          <a class="btn btn-secondary" href="#products">Explore specifications</a>
+        </div>
+      </div>
+      <div class="hud" aria-label="Specification panel">
+        <div class="hud-top"><span>MODEL V-200 / DN80</span><em>VERIFIED</em></div>
+        <svg viewBox="0 0 360 150" role="img" aria-label="Valve body schematic">
+          <g fill="none" stroke="#28313e" stroke-width="1.5">
+            <line x1="16" y1="75" x2="344" y2="75" stroke-dasharray="4 5" />
+            <rect x="34" y="46" width="82" height="58" rx="8" />
+            <rect x="244" y="46" width="82" height="58" rx="8" />
+          </g>
+          <g fill="none" stroke="#7fb2e5" stroke-width="2">
+            <circle cx="180" cy="75" r="34" />
+            <path d="M180 41v68M146 75h68" />
+          </g>
+          <circle cx="180" cy="75" r="6" fill="#c2410c" />
+        </svg>
+        <dl class="specs">
+          <div class="spec"><dt>Pressure</dt><dd>PN40</dd></div>
+          <div class="spec"><dt>Size</dt><dd>DN80</dd></div>
+          <div class="spec"><dt>Body</dt><dd>CF8M</dd></div>
+          <div class="spec"><dt>Standard</dt><dd>ISO 9001</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="metrics">
+      <div class="wrap grid">
+        <div class="metric"><b>46</b><span>countries served</span></div>
+        <div class="metric"><b>12,000 m²</b><span>manufacturing floor</span></div>
+        <div class="metric"><b>99.2%</b><span>on-time delivery</span></div>
+        <div class="metric"><b>ISO 9001</b><span>quality system</span></div>
+      </div>
+    </section>
+
+    <section class="wrap typespec">
+      <div class="row"><span class="tag">Display / 64</span><span class="t-display">Pressure, held.</span></div>
+      <div class="row"><span class="tag">H1 / 40</span><span class="t-h1">Built for continuous duty</span></div>
+      <div class="row"><span class="tag">H2 / 30</span><span class="t-h2">Material traceability</span></div>
+      <div class="row"><span class="tag">H3 / 20</span><span class="t-h3">Series V-200 control valve</span></div>
+      <div class="row"><span class="tag">Body / 16</span><span class="t-body">Body copy stays at 16px minimum with a 60–66ch measure. Long specifications move into real tables, never paragraphs.</span></div>
+      <div class="row"><span class="tag">Eyebrow / 12</span><span class="t-eyebrow">Specification / 01</span></div>
+      <div class="row"><span class="tag">Caption / 12</span><span class="t-caption">Numbers verified 2026-06 · source on file</span></div>
+    </section>
+
+    <section class="wrap split">
+      <div class="plate">
+        <svg viewBox="0 0 640 440" role="img" aria-label="Frameless material plate">
+          <rect width="640" height="440" fill="#0f1318" />
+          <g stroke="#28313e" stroke-width="1">
+            <path d="M0 110h640M0 220h640M0 330h640M160 0v440M320 0v440M480 0v440" />
+          </g>
+          <circle cx="320" cy="220" r="118" fill="none" stroke="#7fb2e5" stroke-width="2" />
+          <circle cx="320" cy="220" r="64" fill="none" stroke="#c2410c" stroke-width="2" />
+          <path d="M202 220h236M320 102v236" stroke="#a7b0bd" stroke-width="1.5" stroke-dasharray="6 8" />
+        </svg>
+      </div>
+      <div class="split-copy">
+        <div class="eyebrow">Composition one · frameless plate</div>
+        <h2>Material evidence, not stock photography.</h2>
+        <p>When the client cannot supply plant photos, a measured technical plate carries more trust than a generic factory image. Swap the plate for a real photo as soon as assets arrive.</p>
+        <div class="rule">
+          <div><span>Body material</span><b>CF8M</b></div>
+          <div><span>Test pressure</span><b>6.0 MPa</b></div>
+          <div><span>Traceability</span><b>Heat no. on file</b></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cards">
+      <div class="wrap">
+        <div class="cards-head">
+          <div><div class="eyebrow">Composition two · editorial cards</div><h2>Product families</h2></div>
+          <p>Only one card grid per page. Cards stay frameless on hover; the image plate, not a border, carries the edge.</p>
+        </div>
+        <div class="card-grid">
+          <article class="card">
+            <div class="media"><svg viewBox="0 0 400 300"><rect width="400" height="300" fill="#0f1318"/><circle cx="200" cy="150" r="76" fill="none" stroke="#7fb2e5" stroke-width="2"/><path d="M124 150h152M200 74v152" stroke="#28313e"/></svg></div>
+            <div class="body"><h3>Control valves</h3><p>Modulating duty for aggressive media and cyclic service.</p><div class="meta"><span>DN15–DN300</span><span>PN16–PN40</span></div></div>
+          </article>
+          <article class="card">
+            <div class="media"><svg viewBox="0 0 400 300"><rect width="400" height="300" fill="#171d26"/><rect x="120" y="90" width="160" height="120" rx="10" fill="none" stroke="#7fb2e5" stroke-width="2"/><path d="M120 150h160" stroke="#c2410c" stroke-width="2"/></svg></div>
+            <div class="body"><h3>Actuators</h3><p>Pneumatic and electric actuation with position feedback.</p><div class="meta"><span>Torque to 2,400 Nm</span><span>IP67</span></div></div>
+          </article>
+          <article class="card">
+            <div class="media"><svg viewBox="0 0 400 300"><rect width="400" height="300" fill="#0f1318"/><path d="M60 220 200 70l140 150" fill="none" stroke="#7fb2e5" stroke-width="2"/><path d="M120 220h160" stroke="#c2410c" stroke-width="2"/></svg></div>
+            <div class="body"><h3>Custom skids</h3><p>Engineered assemblies with documented test records.</p><div class="meta"><span>FAT / SAT</span><span>Project scope</span></div></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap motion">
+      <div class="eyebrow">Motion sample · 3.2s ease-out loop</div>
+      <p style="color:var(--muted);max-width:52ch;margin-top:8px">One restrained signal: a verification sweep across the spec line. Reduced-motion users see the final state with no animation.</p>
+      <div class="motion-stage" aria-hidden="true"><div class="sweep"></div><div class="node"></div></div>
+    </section>
+  </body>
+  </html>
+</template>
+
+<!-- ======================================================================
+     DIRECTION B — Editorial Authority
+     ====================================================================== -->
+<template id="tpl-b">
+  <!doctype html>
+  <html lang="en">
+  <head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --ink: #1c1917; --muted: #57534e; --canvas: #faf6f0; --alt: #f2eae0;
+      --line: #e3d8c8; --line-strong: #cbbda7;
+      --dark: #14100d; --dark-alt: #1e1814; --dark-line: #352c24;
+      --on-dark: #f7f1e8; --on-dark-muted: #b7a99a;
+      --brand: #1e4d3b; --brand-dark: #9cc9b4; --accent: #b45309;
+      --display: "Iowan Old Style", "Palatino Linotype", Georgia, "Songti SC", serif;
+      --sans: "Inter", "Helvetica Neue", Arial, "PingFang SC", sans-serif;
+      --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--canvas); font-family: var(--sans); font-size: 17px; line-height: 1.78; -webkit-font-smoothing: antialiased; }
+    .wrap { max-width: 1140px; margin: 0 auto; padding: 0 52px; }
+    .eyebrow { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; font-weight: 650; color: var(--muted); }
+    h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -.015em; }
+    h1 { font-size: 60px; line-height: 1.14; }
+    h2 { font-size: 40px; line-height: 1.2; }
+    h3 { font-size: 22px; }
+    p { margin: 0; }
+    .top { padding: 56px 0 34px; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 1.15fr .85fr; gap: 48px; }
+    .top h1 { font-size: 38px; max-width: 20ch; }
+    .top p { color: var(--muted); margin-top: 14px; max-width: 46ch; }
+    .swatches { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; }
+    .swatch { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 3px; font-family: var(--mono); font-size: 11px; background: rgb(255 255 255 / .5); }
+    .chip { width: 26px; height: 26px; border-radius: 2px; border: 1px solid rgb(0 0 0 / .12); flex: none; }
+    .swatch b { display: block; color: var(--ink); }
+    .swatch .ratio { color: var(--muted); }
+    .swatch .ratio.pass { color: #166534; }
+    .swatch .ratio.fail { color: #b91c1c; font-weight: 700; }
+
+    .hero { padding: 86px 0 78px; border-bottom: 1px solid var(--line); }
+    .hero .kicker { display: flex; align-items: center; gap: 14px; }
+    .hero .kicker::after { content: ""; height: 1px; width: 96px; background: var(--line-strong); }
+    .hero h1 { font-size: 66px; max-width: 17ch; margin: 20px 0 22px; }
+    .hero p { color: var(--muted); max-width: 52ch; font-size: 19px; }
+    .hero .row { margin-top: 30px; display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+    .link { color: var(--brand); font-weight: 650; text-decoration: none; border-bottom: 1px solid var(--brand); padding-bottom: 2px; }
+    .link:hover { color: #123326; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 3px; font-size: 14px; font-weight: 650; text-decoration: none; cursor: pointer; transition: background-color .16s, transform .16s; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #92400e; transform: translateY(-1px); }
+    .btn-secondary { background: transparent; color: var(--ink); border: 1px solid var(--line-strong); }
+    .btn-secondary:hover { background: var(--alt); }
+    .btn:focus-visible, a:focus-visible { outline: 3px solid #1a73e8; outline-offset: 3px; }
+
+    .proof { background: var(--dark); color: var(--on-dark); padding: 44px 0; }
+    .proof .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+    .proof b { display: block; font-family: var(--display); font-size: 44px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .proof span { color: var(--on-dark-muted); font-size: 13px; }
+    .proof .note { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--dark-line); color: var(--on-dark-muted); font-size: 12px; }
+
+    .typespec { padding: 58px 0; border-bottom: 1px solid var(--line); }
+    .typespec .row { display: grid; grid-template-columns: 160px 1fr; gap: 24px; padding: 12px 0; border-top: 1px solid var(--line); align-items: baseline; }
+    .typespec .tag { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+    .t-display { font-family: var(--display); font-size: 58px; line-height: 1.08; }
+    .t-h1 { font-family: var(--display); font-size: 40px; line-height: 1.14; }
+    .t-h2 { font-family: var(--display); font-size: 30px; }
+    .t-h3 { font-family: var(--display); font-size: 22px; }
+    .t-body { font-size: 17px; color: var(--muted); max-width: 56ch; }
+    .t-eyebrow { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; font-weight: 650; }
+    .t-caption { font-size: 12px; color: var(--muted); }
+
+    .split { display: grid; grid-template-columns: .9fr 1.1fr; gap: 54px; align-items: center; padding: 84px 0; border-bottom: 1px solid var(--line); }
+    .split h2 { max-width: 15ch; }
+    .split p { color: var(--muted); margin: 18px 0 24px; max-width: 44ch; }
+    .plate { background: var(--alt); border: 1px solid var(--line); padding: 10px; }
+    .plate svg { display: block; width: 100%; height: auto; }
+    .plate figcaption { font-size: 12px; color: var(--muted); padding: 10px 4px 2px; display: flex; justify-content: space-between; }
+
+    .index { padding: 84px 0; }
+    .index-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 10px; }
+    .row-item { display: grid; grid-template-columns: 70px 1fr 1fr auto; gap: 28px; align-items: baseline; padding: 20px 0; border-top: 1px solid var(--line); text-decoration: none; color: inherit; transition: background-color .16s; }
+    .row-item:last-child { border-bottom: 1px solid var(--line); }
+    .row-item:hover { background: rgb(30 77 59 / .05); }
+    .row-item .num { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+    .row-item h3 { font-size: 21px; }
+    .row-item p { color: var(--muted); font-size: 14px; }
+    .row-item .arrow { font-size: 18px; color: var(--brand); }
+    .card { background: #fff; border: 1px solid var(--line); padding: 26px; }
+    .card h3 { margin-bottom: 8px; }
+    .card p { color: var(--muted); font-size: 14px; }
+    .card .meta { margin-top: 18px; display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+    .motion { padding: 64px 0 88px; }
+    .motion-stage { margin-top: 18px; height: 120px; border: 1px solid var(--line); background: #fff; position: relative; overflow: hidden; }
+    .motion-stage .line { position: absolute; left: 8%; right: 8%; top: 50%; height: 1px; background: var(--line-strong); }
+    .motion-stage .dot { position: absolute; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: var(--brand); animation: drift 4s ease-in-out infinite; }
+    .motion-stage .label { position: absolute; right: 12%; top: 50%; transform: translateY(-50%); font-family: var(--mono); font-size: 11px; color: var(--muted); }
+    @keyframes drift { 0%, 100% { left: 8%; } 50% { left: 86%; } }
+    @media (prefers-reduced-motion: reduce) { .motion-stage .dot { animation: none; left: 50%; } }
+    @media (max-width: 900px) {
+      .wrap { padding: 0 22px; }
+      .top, .split { grid-template-columns: 1fr; gap: 28px; }
+      .hero h1 { font-size: 44px; }
+      .proof .grid { grid-template-columns: 1fr 1fr; gap: 20px; }
+      .typespec .row { grid-template-columns: 1fr; gap: 4px; }
+      .row-item { grid-template-columns: 44px 1fr; }
+      .row-item p, .row-item .arrow { display: none; }
+      .t-display { font-size: 40px; }
+    }
+  </style>
+  </head>
+  <body>
+    <section class="wrap top">
+      <div>
+        <div class="eyebrow">Direction B · 02</div>
+        <h1>Editorial Authority</h1>
+        <p>{{ONE_LINE_RATIONALE_B}} — a warm publication canvas that makes specifications read like a technical monograph instead of a SaaS landing page.</p>
+      </div>
+      <div class="swatches" aria-label="Palette contrast">
+        <div class="swatch" data-swatch data-fg="#1c1917" data-bg="#faf6f0"><span class="chip" style="background:#1c1917"></span><span><b>#1c1917</b><span class="ratio">…</span></span></div>
+        <div class="swatch" data-swatch data-fg="#57534e" data-bg="#faf6f0"><span class="chip" style="background:#57534e"></span><span><b>#57534e</b><span class="ratio">…</span></span></div>
+        <div class="swatch" data-swatch data-fg="#1e4d3b" data-bg="#faf6f0"><span class="chip" style="background:#1e4d3b"></span><span><b>#1e4d3b</b><span class="ratio">…</span></span></div>
+        <div class="swatch" data-swatch data-fg="#b45309" data-bg="#faf6f0"><span class="chip" style="background:#b45309"></span><span><b>#b45309</b><span class="ratio">…</span></span></div>
+        <div class="swatch" data-swatch data-fg="#f7f1e8" data-bg="#14100d"><span class="chip" style="background:#14100d"></span><span><b>#f7f1e8 / #14100d</b><span class="ratio">…</span></span></div>
+        <div class="swatch" data-swatch data-fg="#b7a99a" data-bg="#1e1814"><span class="chip" style="background:#1e1814"></span><span><b>#b7a99a / #1e1814</b><span class="ratio">…</span></span></div>
+        <div class="swatch" data-swatch data-fg="#9cc9b4" data-bg="#14100d"><span class="chip" style="background:#14100d"></span><span><b>#9cc9b4 / #14100d</b><span class="ratio">…</span></span></div>
+        <div class="swatch" data-swatch data-fg="#ffffff" data-bg="#b45309"><span class="chip" style="background:#b45309"></span><span><b>#ffffff / #b45309</b><span class="ratio">…</span></span></div>
+      </div>
+    </section>
+
+    <section class="wrap hero">
+      <div class="kicker"><span class="eyebrow">Material systems · {{CITY}}</span></div>
+      <h1>Built to hold. Specified to last.</h1>
+      <p>{{LEAD_B}} Replace with the approved value proposition. Keep the measure at 50–60 characters and let the serif carry authority.</p>
+      <div class="row">
+        <a class="btn btn-primary" href="#rfq">Request a quote →</a>
+        <a class="btn btn-secondary" href="#catalogue">Download catalogue</a>
+        <a class="link" href="#talk">Talk to an engineer</a>
+      </div>
+    </section>
+
+    <section class="proof">
+      <div class="wrap">
+        <div class="grid">
+          <div><b>46</b><span>countries and regions served</span></div>
+          <div><b>17 yrs</b><span>continuous process experience</span></div>
+          <div><b>ISO 9001</b><span>certified quality system</span></div>
+        </div>
+        <div class="note">Metrics shown only when a source is on file. Replace with the client's verified facts from company.json.</div>
+      </div>
+    </section>
+
+    <section class="wrap typespec">
+      <div class="row"><span class="tag">Display / 58</span><span class="t-display">The quiet authority of a measured page.</span></div>
+      <div class="row"><span class="tag">H1 / 40</span><span class="t-h1">Engineering as material craft</span></div>
+      <div class="row"><span class="tag">H2 / 30</span><span class="t-h2">Documented, not asserted</span></div>
+      <div class="row"><span class="tag">H3 / 22</span><span class="t-h3">Series V-200 control valve</span></div>
+      <div class="row"><span class="tag">Body / 17</span><span class="t-body">Body copy runs at 17px with a 1.78 line height. Generous leading is the point: it signals that the page expects to be read, not scanned.</span></div>
+      <div class="row"><span class="tag">Eyebrow / 12</span><span class="t-eyebrow">Case study / 04</span></div>
+      <div class="row"><span class="tag">Caption / 12</span><span class="t-caption">Certificate no. CN-2024-0001 · valid to 2027-05</span></div>
+    </section>
+
+    <section class="wrap split">
+      <div>
+        <div class="eyebrow">Composition one · editorial split</div>
+        <h2>The plate as evidence.</h2>
+        <p>A single large plate, a factual caption, and a short argument. No card border, no shadow — the content is the frame.</p>
+        <a class="link" href="#detail">Read the specification →</a>
+      </div>
+      <figure class="plate" style="margin:0">
+        <svg viewBox="0 0 640 430" role="img" aria-label="Technical elevation plate">
+          <rect width="640" height="430" fill="#f2eae0" />
+          <g stroke="#cbbda7" stroke-width="1"><path d="M0 86h640M0 172h640M0 258h640M0 344h640M128 0v430M256 0v430M384 0v430M512 0v430"/></g>
+          <g fill="none" stroke="#1e4d3b" stroke-width="2"><rect x="196" y="120" width="248" height="190" rx="4"/><circle cx="320" cy="215" r="58"/><path d="M320 157v116M262 215h116"/></g>
+          <path d="M196 310h248" stroke="#b45309" stroke-width="3"/>
+        </svg>
+        <figcaption><span>Fig. 01 — valve body, elevation</span><span>Scale 1:5</span></figcaption>
+      </figure>
+    </section>
+
+    <section class="wrap index">
+      <div class="index-head">
+        <div><div class="eyebrow">Composition two · index rows</div><h2>Product families</h2></div>
+        <a class="link" href="#all">View all products →</a>
+      </div>
+      <a class="row-item" href="#v200"><span class="num">01</span><h3>Control valves</h3><p>Modulating duty for aggressive media.</p><span class="arrow">→</span></a>
+      <a class="row-item" href="#a100"><span class="num">02</span><h3>Actuators</h3><p>Pneumatic and electric, IP67.</p><span class="arrow">→</span></a>
+      <a class="row-item" href="#skid"><span class="num">03</span><h3>Engineered skids</h3><p>Documented FAT / SAT records.</p><span class="arrow">→</span></a>
+      <div class="card" style="margin-top:26px">
+        <h3>Need a material recommendation?</h3>
+        <p>Send the media, pressure, and temperature envelope. An engineer replies with a documented selection.</p>
+        <div class="meta"><span>Response within 2 business days</span><span>RFQ / 01</span></div>
+      </div>
+    </section>
+
+    <section class="wrap motion">
+      <div class="eyebrow">Motion sample · 4s ease-in-out</div>
+      <p style="color:var(--muted);max-width:52ch;margin-top:8px">A slow positional drift, nothing else. The page is allowed to be calm; motion should feel like a pointer, not a performance.</p>
+      <div class="motion-stage" aria-hidden="true"><div class="line"></div><div class="dot"></div><span class="label">FLOW / 0.6 m/s</span></div>
+    </section>
+  </body>
+  </html>
+</template>
+
+<!-- ======================================================================
+     DIRECTION C — Kinetic Dark Tech
+     ====================================================================== -->
+<template id="tpl-c">
+  <!doctype html>
+  <html lang="en">
+  <head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --ink: #f4f6fb; --muted: #9aa4b2; --canvas: #0d0f12; --alt: #141820;
+      --line: #232a36; --line-strong: #354052;
+      --dark: #0a0c0f; --dark-alt: #11151b;
+      --brand: #34d399; --brand-soft: #6ee7b7; --accent: #f59e0b;
+      --display: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+      --sans: "Inter", "Helvetica Neue", Arial, "PingFang SC", sans-serif;
+      --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--canvas); font-family: var(--sans); font-size: 16px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 48px; }
+    .eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--brand); }
+    h1, h2, h3 { font-family: var(--display); margin: 0; letter-spacing: -.03em; line-height: 1.04; }
+    h1 { font-size: 62px; font-weight: 650; }
+    h2 { font-size: 40px; font-weight: 650; }
+    h3 { font-size: 20px; font-weight: 600; }
+    p { margin: 0; }
+    .top { padding: 54px 0 34px; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; }
+    .top h1 { font-size: 38px; }
+    .top p { color: var(--muted); margin-top: 14px; max-width: 46ch; }
+    .swatches { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; }
+    .swatch { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--alt); font-family: var(--mono); font-size: 11px; }
+    .chip { width: 26px; height: 26px; border-radius: 5px; border: 1px solid rgb(255 255 255 / .12); flex: none; }
+    .swatch b { display: block; color: var(--ink); }
+    .swatch .ratio { color: var(--muted); }
+    .swatch .ratio.pass { color: var(--brand-soft); }
+    .swatch .ratio.fail { color: #fca5a5; font-weight: 700; }
+
+    .hero { position: relative; padding: 84px 0 76px; overflow: hidden; border-bottom: 1px solid var(--line); background: radial-gradient(60% 55% at 82% 8%, rgb(52 211 153 / .12), transparent 70%); }
+    .hero::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(to right, rgb(255 255 255 / .035) 1px, transparent 1px), linear-gradient(to bottom, rgb(255 255 255 / .035) 1px, transparent 1px); background-size: 40px 40px; mask-image: linear-gradient(to bottom, #000, transparent 80%); pointer-events: none; }
+    .hero .wrap { position: relative; display: grid; grid-template-columns: 1.05fr .95fr; gap: 52px; align-items: center; }
+    .hero h1 { max-width: 13ch; margin: 14px 0 18px; }
+    .hero p { color: var(--muted); max-width: 46ch; font-size: 18px; }
+    .actions { margin-top: 28px; display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 7px; font-size: 14px; font-weight: 650; text-decoration: none; cursor: pointer; transition: transform .16s, box-shadow .16s, background-color .16s; }
+    .btn-primary { background: var(--brand); color: #052e1f; box-shadow: 0 0 0 1px rgb(52 211 153 / .4), 0 12px 34px rgb(52 211 153 / .18); }
+    .btn-primary:hover { background: var(--brand-soft); transform: translateY(-1px); }
+    .btn-secondary { background: rgb(255 255 255 / .04); color: var(--ink); border: 1px solid var(--line-strong); }
+    .btn-secondary:hover { background: rgb(255 255 255 / .08); }
+    .btn:focus-visible, a:focus-visible { outline: 3px solid #60a5fa; outline-offset: 3px; }
+    .console { background: linear-gradient(180deg, #11151b, #0b0e12); border: 1px solid var(--line-strong); border-radius: 12px; padding: 16px; box-shadow: 0 30px 80px rgb(0 0 0 / .5); }
+    .console-top { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 11px; color: var(--muted); }
+    .console-top em { font-style: normal; color: var(--brand); }
+    .console svg { display: block; width: 100%; height: auto; margin: 14px 0; }
+    .bars { display: grid; gap: 8px; }
+    .bar { display: grid; grid-template-columns: 76px 1fr 52px; align-items: center; gap: 10px; font-family: var(--mono); font-size: 10px; color: var(--muted); }
+    .bar i { height: 5px; border-radius: 999px; background: #1f2633; overflow: hidden; }
+    .bar i::after { content: ""; display: block; height: 100%; width: var(--w); background: linear-gradient(90deg, #34d399, #6ee7b7); }
+    .bar b { color: var(--ink); text-align: right; font-weight: 600; }
+
+    .metrics { border-bottom: 1px solid var(--line); background: var(--dark); }
+    .metrics .grid { display: grid; grid-template-columns: repeat(4, 1fr); padding: 34px 0; }
+    .metric { padding: 0 22px; border-left: 1px solid var(--line); }
+    .metric:first-child { border-left: 0; padding-left: 0; }
+    .metric b { display: block; font-family: var(--display); font-size: 36px; font-variant-numeric: tabular-nums; }
+    .metric span { color: var(--muted); font-size: 12px; }
+
+    .typespec { padding: 56px 0; border-bottom: 1px solid var(--line); }
+    .typespec .row { display: grid; grid-template-columns: 160px 1fr; gap: 24px; padding: 12px 0; border-top: 1px solid var(--line); align-items: baseline; }
+    .typespec .tag { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+    .t-display { font-family: var(--display); font-size: 56px; line-height: 1.02; letter-spacing: -.035em; font-weight: 650; }
+    .t-h1 { font-family: var(--display); font-size: 40px; line-height: 1.05; font-weight: 650; }
+    .t-h2 { font-family: var(--display); font-size: 30px; font-weight: 650; }
+    .t-h3 { font-family: var(--display); font-size: 20px; font-weight: 600; }
+    .t-body { font-size: 16px; color: var(--muted); max-width: 58ch; }
+    .t-eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--brand); }
+    .t-caption { font-size: 12px; color: var(--muted); }
+
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 76px 0; border-bottom: 1px solid var(--line); }
+    .panel { border: 1px solid var(--line); border-radius: 12px; padding: 28px; background: var(--alt); }
+    .panel.dark { background: var(--dark); }
+    .panel h2 { max-width: 16ch; }
+    .panel p { color: var(--muted); margin: 14px 0 20px; max-width: 40ch; }
+    .panel svg { display: block; width: 100%; height: auto; border-radius: 8px; }
+    .kv { display: grid; gap: 8px; margin-top: 18px; }
+    .kv div { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; }
+    .kv b { color: var(--ink); }
+
+    .cards { padding: 76px 0; }
+    .cards-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 28px; }
+    .cards-head p { color: var(--muted); max-width: 40ch; }
+    .card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .card { border: 1px solid var(--line); border-radius: 10px; background: var(--alt); padding: 20px; transition: border-color .16s, transform .16s, box-shadow .16s; }
+    .card:hover { border-color: rgb(52 211 153 / .5); transform: translateY(-3px); box-shadow: 0 20px 50px rgb(0 0 0 / .35); }
+    .card .tag { font-family: var(--mono); font-size: 10px; color: var(--brand); letter-spacing: .1em; }
+    .card h3 { margin: 10px 0 6px; }
+    .card p { color: var(--muted); font-size: 13px; }
+    .card .foot { margin-top: 16px; display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10px; color: var(--muted); }
+
+    .motion { padding: 56px 0 84px; }
+    .motion-stage { margin-top: 18px; height: 120px; border: 1px solid var(--line); border-radius: 10px; background: var(--dark); position: relative; overflow: hidden; }
+    .motion-stage .pulse { position: absolute; left: 0; top: 50%; width: 100%; height: 1px; background: linear-gradient(90deg, transparent, #34d399, transparent); animation: pulse 2.6s ease-in-out infinite; opacity: .7; }
+    .motion-stage .pulse:nth-child(2) { animation-delay: .35s; top: 40%; }
+    .motion-stage .pulse:nth-child(3) { animation-delay: .7s; top: 60%; }
+    @keyframes pulse { 0% { transform: scaleX(.1); opacity: 0; } 40% { opacity: .8; } 100% { transform: scaleX(1); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .motion-stage .pulse { animation: none; opacity: .5; transform: scaleX(1); } }
+    @media (max-width: 900px) {
+      .wrap { padding: 0 22px; }
+      .top, .hero .wrap, .split { grid-template-columns: 1fr; gap: 28px; }
+      .hero h1 { font-size: 44px; }
+      .metrics .grid { grid-template-columns: 1fr 1fr; gap: 18px; }
+      .metric { border-left: 0; padding: 0; }
+      .card-grid { grid-template-columns: 1fr; }
+      .typespec .row { grid-template-columns: 1fr; gap: 4px; }
+      .t-display { font-size: 40px; }
+    }
+  </style>
+  </head>
+  <body>
+    <section class="wrap top">
+      <div>
+        <div class="eyebrow">Direction C · 03</div>
+        <h1>Kinetic Dark Tech</h1>
+        <p>{{ONE_LINE_RATIONALE_C}} — a control-room aesthetic for instrumentation and automation buyers who read telemetry, not marketing copy.</p>
+      </div>
+      <div class="swatches" aria-label="Palette contrast">
+        <div class="swatch" data-swatch data-fg="#f4f6fb" data-bg="#0d0f12"><span class="chip" style="background:#0d0f12"></span><span><b>#f4f6fb / #0d0f12</b><span class="ratio">…</span></span></div>
+        <div class="swatch" data-swatch data-fg="#9aa4b2" data-bg="#0d0f12"><span class="chip" style="background:#0d0f12"></span><span><b>#9aa4b2 / #0d0f12</b><span class="ratio">…</span></span></div>
+        <div class="swatch" data-swatch data-fg="#34d399" data-bg="#0d0f12"><span class="chip" style="background:#0d0f12"></span><span><b>#34d399 / #0d0f12</b><span class="ratio">…</span></span></div>
+        <div class="swatch" data-swatch data-fg="#f59e0b" data-bg="#0d0f12"><span class="chip" style="background:#0d0f12"></span><span><b>#f59e0b / #0d0f12</b><span class="ratio">…</span></span></div>
+        <div class="swatch" data-swatch data-fg="#052e1f" data-bg="#34d399"><span class="chip" style="background:#34d399"></span><span><b>#052e1f / #34d399</b><span class="ratio">…</span></span></div>
+        <div class="swatch" data-swatch data-fg="#f4f6fb" data-bg="#141820"><span class="chip" style="background:#141820"></span><span><b>#f4f6fb / #141820</b><span class="ratio">…</span></span></div>
+        <div class="swatch" data-swatch data-fg="#9aa4b2" data-bg="#141820"><span class="chip" style="background:#141820"></span><span><b>#9aa4b2 / #141820</b><span class="ratio">…</span></span></div>
+        <div class="swatch" data-swatch data-fg="#f4f6fb" data-bg="#354052"><span class="chip" style="background:#354052"></span><span><b>#f4f6fb / #354052</b><span class="ratio">…</span></span></div>
+      </div>
+    </section>
+
+    <section class="hero">
+      <div class="wrap">
+        <div>
+          <div class="eyebrow">Telemetry / {{CITY}}</div>
+          <h1>One control layer for every process line.</h1>
+          <p>{{LEAD_C}} Replace with the approved value proposition. Lead with the operational outcome: uptime, traceability, response time.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="#rfq">Start an RFQ →</a>
+            <a class="btn btn-secondary" href="#dashboard">See the spec dashboard</a>
+          </div>
+        </div>
+        <div class="console" aria-label="Live specification console">
+          <div class="console-top"><span>PLANT / LINE 04</span><em>● nominal</em></div>
+          <svg viewBox="0 0 360 150" role="img" aria-label="Process line schematic">
+            <g fill="none" stroke="#354052" stroke-width="1.5"><path d="M18 105h324" /><path d="M18 45h96l28 22h172" /></g>
+            <g fill="none" stroke="#34d399" stroke-width="2"><circle cx="118" cy="105" r="16" /><circle cx="236" cy="105" r="16" /></g>
+            <rect x="86" y="28" width="64" height="34" rx="5" fill="none" stroke="#f59e0b" stroke-width="2" />
+          </svg>
+          <div class="bars">
+            <div class="bar"><span>FLOW</span><i style="--w:78%"></i><b>78%</b></div>
+            <div class="bar"><span>PRESSURE</span><i style="--w:62%"></i><b>62%</b></div>
+            <div class="bar"><span>UPTIME</span><i style="--w:99%"></i><b>99.2%</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="metrics">
+      <div class="wrap grid">
+        <div class="metric"><b>24/7</b><span>continuous operation</span></div>
+        <div class="metric"><b>&lt; 2s</b><span>control loop response</span></div>
+        <div class="metric"><b>46</b><span>countries served</span></div>
+        <div class="metric"><b>ISO 9001</b><span>quality system</span></div>
+      </div>
+    </section>
+
+    <section class="wrap typespec">
+      <div class="row"><span class="tag">Display / 56</span><span class="t-display">Read the line.</span></div>
+      <div class="row"><span class="tag">H1 / 40</span><span class="t-h1">Telemetry, not adjectives</span></div>
+      <div class="row"><span class="tag">H2 / 30</span><span class="t-h2">Control loop integrity</span></div>
+      <div class="row"><span class="tag">H3 / 20</span><span class="t-h3">Series V-200 control valve</span></div>
+      <div class="row"><span class="tag">Body / 16</span><span class="t-body">Dark surfaces need their own contrast pass. Body copy never drops below 16px; muted text must clear 4.5:1 against the panel it sits on.</span></div>
+      <div class="row"><span class="tag">Eyebrow / 11</span><span class="t-eyebrow">TELEMETRY / 07</span></div>
+      <div class="row"><span class="tag">Caption / 12</span><span class="t-caption">Sampled 2026-06 · calibration on file</span></div>
+    </section>
+
+    <section class="wrap split">
+      <div class="panel dark">
+        <div class="eyebrow">Composition one · live panel</div>
+        <h2>State, not story.</h2>
+        <p>Show the operating envelope as a panel an engineer can read at a glance. The chart is the trust object; the copy stays out of its way.</p>
+        <svg viewBox="0 0 420 220" role="img" aria-label="Operating envelope chart">
+          <rect width="420" height="220" fill="#0a0c0f" />
+          <g stroke="#232a36" stroke-width="1"><path d="M40 20v170M40 190h350M40 148h350M40 106h350M40 64h350"/></g>
+          <path d="M40 160 90 138 140 146 190 96 240 108 290 62 340 74 390 40" fill="none" stroke="#34d399" stroke-width="2.5" />
+          <path d="M40 160 90 138 140 146 190 96 240 108 290 62 340 74 390 40V190H40Z" fill="rgb(52 211 153 / .08)" />
+          <circle cx="290" cy="62" r="4" fill="#f59e0b" />
+        </svg>
+        <div class="kv"><div><span>Envelope</span><b>PN16 – PN40</b></div><div><span>Media</span><b>Corrosive / slurry</b></div></div>
+      </div>
+      <div class="panel">
+        <div class="eyebrow">Composition two · spec cards</div>
+        <h2>Every claim carries a source.</h2>
+        <p>Cards are compact because the buyer is comparing, not browsing. Each one exposes the three specs that decide the shortlist.</p>
+        <div class="card-grid" style="grid-template-columns:1fr;margin-top:18px">
+          <article class="card"><span class="tag">SERIES V-200</span><h3>Control valve</h3><p>DN15–DN300 · PN16–PN40</p><div class="foot"><span>CF8M body</span><span>→</span></div></article>
+          <article class="card"><span class="tag">SERIES A-100</span><h3>Actuator</h3><p>Pneumatic / electric · IP67</p><div class="foot"><span>2,400 Nm</span><span>→</span></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="cards">
+      <div class="wrap">
+        <div class="cards-head"><div><div class="eyebrow">Product families</div><h2>Built for the line</h2></div><p>One card grid per page, then return to tables, plates, and telemetry.</p></div>
+        <div class="card-grid">
+          <article class="card"><span class="tag">01 / VALVES</span><h3>Control valves</h3><p>Modulating duty for aggressive media.</p><div class="foot"><span>DN15–DN300</span><span>→</span></div></article>
+          <article class="card"><span class="tag">02 / ACTUATION</span><h3>Actuators</h3><p>Position feedback and fail-safe options.</p><div class="foot"><span>IP67</span><span>→</span></div></article>
+          <article class="card"><span class="tag">03 / SKIDS</span><h3>Engineered skids</h3><p>Documented FAT / SAT records.</p><div class="foot"><span>Project scope</span><span>→</span></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap motion">
+      <div class="eyebrow">Motion sample · 2.6s staggered pulse</div>
+      <p style="color:var(--muted);max-width:52ch;margin-top:8px">Three telemetry traces, staggered. Reduced-motion users get a static, fully visible state.</p>
+      <div class="motion-stage" aria-hidden="true"><div class="pulse"></div><div class="pulse"></div><div class="pulse"></div></div>
+    </section>
+  </body>
+  </html>
+</template>
+
+<script>
+  // Viewer shell. No external deps; all preview documents are injected from <template>.
+  (function () {
+    const stage = document.getElementById('stage');
+    const status = document.getElementById('status');
+    const panes = Array.from(document.querySelectorAll('.pane'));
+    const tabs = Array.from(document.querySelectorAll('.tab'));
+    const modeButtons = Array.from(document.querySelectorAll('[data-mode]'));
+    const sizeButtons = Array.from(document.querySelectorAll('[data-size]'));
+
+    let active = 'a';
+    let mode = 'single';
+    let width = 1440;
+
+    function hexToRgb(hex) {
+      const h = hex.replace('#', '').trim();
+      const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
+      const n = parseInt(full, 16);
+      return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+    }
+    function luminance(hex) {
+      const { r, g, b } = hexToRgb(hex);
+      const channel = (v) => {
+        const c = v / 255;
+        return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+      };
+      return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+    }
+    function contrast(a, b) {
+      const l1 = luminance(a);
+      const l2 = luminance(b);
+      const hi = Math.max(l1, l2);
+      const lo = Math.min(l1, l2);
+      return (hi + 0.05) / (lo + 0.05);
+    }
+
+    function annotate(frame) {
+      const doc = frame.contentDocument;
+      if (!doc) return;
+      doc.querySelectorAll('[data-swatch]').forEach((el) => {
+        const fg = el.getAttribute('data-fg');
+        const bg = el.getAttribute('data-bg');
+        const out = el.querySelector('.ratio');
+        if (!fg || !bg || !out) return;
+        const ratio = contrast(fg, bg);
+        const pass = ratio >= 4.5;
+        out.textContent = ratio.toFixed(2) + ':1 ' + (ratio >= 7 ? 'AAA' : pass ? 'AA' : ratio >= 3 ? 'AA-large' : 'FAIL');
+        out.classList.toggle('pass', pass);
+        out.classList.toggle('fail', !pass);
+      });
+    }
+
+    function layout() {
+      const frameW = width;
+      const frameH = width === 390 ? 844 : 900;
+      const visible = mode === 'compare' ? panes : panes.filter((p) => p.dataset.dir === active);
+      const gap = 16;
+      const padding = 36;
+      const avail = Math.max(320, stage.clientWidth - padding - gap * (visible.length - 1));
+      const per = avail / visible.length;
+      const scale = Math.min(1, per / frameW);
+
+      panes.forEach((pane) => {
+        const frame = pane.querySelector('.frame');
+        const iframe = pane.querySelector('iframe');
+        iframe.style.width = frameW + 'px';
+        iframe.style.height = frameH + 'px';
+        frame.style.width = frameW + 'px';
+        frame.style.height = frameH + 'px';
+        frame.style.transform = 'scale(' + scale + ')';
+        pane.style.width = Math.floor(frameW * scale) + 'px';
+        pane.style.height = Math.floor(frameH * scale) + 'px';
+        pane.style.marginBottom = '0px';
+      });
+
+      stage.style.justifyContent = mode === 'compare' ? 'flex-start' : 'center';
+      status.innerHTML = '<b>' + visible.length + '</b> direction(s) · ' + frameW + 'px · ' + Math.round(scale * 100) + '% zoom';
+    }
+
+    function setActive(dir) {
+      active = dir;
+      tabs.forEach((t) => {
+        const on = t.dataset.tab === dir;
+        t.classList.toggle('is-active', on);
+        t.setAttribute('aria-selected', String(on));
+      });
+      panes.forEach((p) => p.classList.toggle('is-active', p.dataset.dir === dir));
+      layout();
+    }
+
+    function setMode(next) {
+      mode = next;
+      stage.dataset.mode = next;
+      modeButtons.forEach((b) => b.classList.toggle('is-active', b.dataset.mode === next));
+      layout();
+    }
+
+    function setWidth(next) {
+      width = Number(next);
+      stage.dataset.size = String(width);
+      sizeButtons.forEach((b) => b.classList.toggle('is-active', Number(b.dataset.size) === width));
+      layout();
+    }
+
+    tabs.forEach((t) => t.addEventListener('click', () => setActive(t.dataset.tab)));
+    modeButtons.forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
+    sizeButtons.forEach((b) => b.addEventListener('click', () => setWidth(b.dataset.size)));
+    window.addEventListener('resize', layout);
+
+    // Inject each <template> into its iframe and annotate contrast after load.
+    panes.forEach((pane) => {
+      const dir = pane.dataset.dir;
+      const tpl = document.getElementById('tpl-' + dir);
+      const iframe = pane.querySelector('iframe');
+      if (!tpl || !iframe) return;
+      iframe.addEventListener('load', () => annotate(iframe));
+      // <template> strips html/head/body wrappers, so rebuild the document envelope here.
+      // (Never interpolate untrusted strings into srcdoc — all content is authored in this file.)
+      iframe.srcdoc = '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
+        '<meta name="viewport" content="width=device-width, initial-scale=1"></head><body>' +
+        tpl.innerHTML + '</body></html>';
+    });
+
+    // Restore view state from the hash (shareable review link).
+    const hash = new URLSearchParams(location.hash.replace(/^#/, ''));
+    if (hash.get('dir')) setActive(hash.get('dir'));
+    if (hash.get('mode') === 'compare') setMode('compare');
+    if (hash.get('width') === '390') setWidth(390);
+
+    setActive(active);
+    setMode(mode);
+    setWidth(width);
+  })();
+</script>
+</body>
+</html>
