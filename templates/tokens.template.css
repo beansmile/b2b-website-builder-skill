@@ -4,73 +4,86 @@
    no hard-coded hex colors or extra fonts elsewhere.
 
    The block structure here is IDENTICAL to templates/astro/src/styles/global.css, so
-   replacing global.css's @theme/:root with this file cannot silently drop a token. */
+   replacing global.css's @theme/:root with this file cannot silently drop a token.
+
+   Baseline palette = engineering-precision. Every other preset overrides color + font role,
+   never the token names. */
 
 @theme {
   /* ---- Color: light surfaces (3-layer elevation: canvas → elevated → alt/recessed) ---- */
-  --color-ink: #111418;            /* body text      | contrast vs surface: 18.4:1 */
-  --color-ink-muted: #4a525c;      /* secondary text | contrast vs surface: 7.7:1 (≥4.5) */
-  --color-surface: #ffffff;
-  --color-surface-elevated: #ffffff;
-  --color-surface-alt: #f4f5f7;
-  --color-line: #dde1e6;
-  --color-line-strong: #c3c9d1;    /* table borders, dividers that must survive low contrast */
+  --color-ink: #14181b;              /* body text      | contrast vs surface: 14.8:1 */
+  --color-ink-muted: #596269;        /* secondary text | contrast vs surface: 5.6:1 (≥4.5) */
+  --color-surface: #f2f1ec;          /* warm stone canvas, never pure #fff */
+  --color-surface-elevated: #f8f7f3;
+  --color-surface-alt: #e9e8e2;
+  --color-line: #d5d3cb;             /* whisper-quiet hairline */
+  --color-line-strong: #b7b5ac;      /* table rules that must survive low contrast */
 
   /* ---- Color: dark surfaces (hero / proof band / footer — 3-layer dark elevation) ---- */
-  --color-ink-on-dark: #f2f4f7;       /* body text on dark | contrast vs surface-dark: 16.5:1 */
-  --color-ink-on-dark-muted: #a7b0bd; /* secondary on dark | contrast vs surface-dark: 7.8:1 */
-  --color-surface-dark: #0f1318;
-  --color-surface-dark-alt: #171d26;
-  --color-surface-dark-elevated: #1e2632;
-  --color-line-dark: #28313e;
-  --color-brand-on-dark: #7fb2e5;     /* brand accent legible on dark | contrast: 7.5:1 */
+  --color-ink-on-dark: #eef0ee;        /* body text on dark | contrast vs surface-dark: 16.1:1 */
+  --color-ink-on-dark-muted: #98a4a6;  /* secondary on dark | contrast vs surface-dark: 7.1:1 */
+  --color-surface-dark: #0e1215;
+  --color-surface-dark-alt: #171d22;
+  --color-surface-dark-elevated: #1f262c;
+  --color-line-dark: #293238;
+  --color-brand-on-dark: #7fb9ae;      /* brand accent legible on dark | contrast: 8.2:1 */
 
   /* ---- Color: brand & action ---- */
-  --color-brand: #0b4f8a;          /* logo / headings accent */
-  --color-brand-tint: #eef5fc;     /* subtle pill / active filter background */
-  --color-accent: #c2410c;         /* CTA only       | white text contrast: 5.1:1 (≥4.5) */
-  --color-accent-hover: #9a3412;
-  --color-focus: #1a73e8;          /* focus ring, ≥3:1 vs adjacent colors */
+  --color-brand: #1c4a44;            /* logo / headings accent */
+  --color-brand-tint: #dfe8e4;       /* subtle tag / active filter background */
+  --color-accent: #b34e28;           /* CTA only       | white text contrast: 5.5:1 (≥4.5) */
+  --color-accent-hover: #963d1f;
+  --color-focus: #1f6f63;            /* focus ring, ≥3:1 vs adjacent colors */
 
   /* ---- Typography ---- */
   --font-display: "Inter Tight", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --font-serif: "Instrument Serif", "Songti SC", "Noto Serif SC", Georgia, serif;
   --font-sans: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 
   /* ---- Type scale (fluid, clamp-based) ----
-     Mobile floor → desktop ceiling. Headings tighten tracking as they grow. */
-  --text-display: clamp(2.5rem, 1.8rem + 3.5vw, 4.25rem);   /* hero headline, 1 per page */
-  --text-h1: clamp(2rem, 1.5rem + 2.5vw, 3.25rem);
-  --text-h2: clamp(1.625rem, 1.35rem + 1.4vw, 2.5rem);
-  --text-h3: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
-  --text-h4: 1.125rem;
-  --text-body-lg: 1.125rem;        /* lead paragraphs, hero subline */
-  --text-body: 1rem;               /* ≥16px, never smaller */
-  --text-small: 0.875rem;          /* captions, table notes */
-  --text-eyebrow: 0.8125rem;       /* kicker above a heading */
+     Mobile floor → desktop ceiling. Headings tighten tracking as they grow.
+     The mobile floor is 2.5rem so an 8-character CJK headline never orphans. */
+  --text-display: clamp(2.5rem, 6.2vw, 5.1rem);   /* hero headline, 1 per page */
+  --text-h1: clamp(2.1rem, 4vw, 3.4rem);
+  --text-h2: clamp(1.8rem, 3.4vw, 3rem);
+  --text-h3: 1.0625rem;
+  --text-h4: 1rem;
+  --text-body-lg: 1.0625rem;        /* lead paragraphs, hero subline */
+  --text-body: 1rem;                /* ≥16px, never smaller */
+  --text-small: 0.875rem;           /* captions, table notes */
+  --text-eyebrow: 0.6875rem;        /* 11px mono kicker */
 
-  --tracking-tight: -0.025em;      /* display + h1 */
-  --tracking-snug: -0.015em;       /* h2/h3 */
-  --tracking-eyebrow: 0.08em;      /* uppercase eyebrow; CJK needs less than Latin */
-  --leading-tight: 1.15;           /* display/h1 */
-  --leading-snug: 1.3;             /* h2/h3 */
-  --leading-body: 1.7;             /* CJK body; use 1.55 for Latin-only sites */
+  --tracking-display: -0.04em;      /* oversized display headlines */
+  --tracking-tight: -0.03em;        /* h1 */
+  --tracking-snug: -0.015em;        /* h2/h3 */
+  --tracking-eyebrow: 0.14em;       /* uppercase mono label */
+  --leading-display: 1.0;           /* display headline */
+  --leading-tight: 1.05;            /* h1 */
+  --leading-snug: 1.3;              /* h2/h3 */
+  --leading-body: 1.7;              /* CJK body; use 1.6 for Latin-only sites */
+
+  /* ---- Measure / layout ---- */
+  --measure: 62ch;                  /* body copy line length */
+  --grid-cols: 12;
 
   /* ---- Spacing / radius / shadow ---- */
-  --spacing: 0.25rem;              /* Tailwind v4 base unit (4px) */
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 14px;
-  --radius-pill: 9999px;           /* eyebrow chips, filter tags */
-  --shadow-card: 0 1px 2px rgb(17 20 24 / 0.05), 0 4px 12px rgb(17 20 24 / 0.05);
-  --shadow-raised: 0 2px 6px rgb(17 20 24 / 0.07), 0 14px 32px rgb(17 20 24 / 0.09);
-  --shadow-on-dark: 0 1px 2px rgb(0 0 0 / 0.45), 0 12px 28px rgb(0 0 0 / 0.40);
+  --spacing: 0.25rem;               /* Tailwind v4 base unit (4px) */
+  --radius-xs: 1px;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 6px;
+  --radius-pill: 9999px;
+  --shadow-card: 0 1px 2px rgb(20 24 27 / 0.04);
+  --shadow-raised: 0 10px 28px rgb(20 24 27 / 0.07);
+  --shadow-plate: none;             /* hierarchy comes from hairlines + surface shifts */
+  --shadow-on-dark: 0 1px 2px rgb(0 0 0 / 0.35);
 
   /* ---- Layout ---- */
-  --container-max: 80rem;          /* 1280px content width */
-  --container-pad: clamp(1rem, 4vw, 2.5rem);
-  --section-pad-y: clamp(3rem, 6vw, 6rem);  /* ≥48px mobile, ≥64px desktop */
-  --grid-gap: clamp(1rem, 2.5vw, 1.75rem);
+  --container-max: 77.5rem;         /* 1240px content width */
+  --container-pad: clamp(1.25rem, 4vw, 3.5rem);
+  --section-pad-y: clamp(4.5rem, 9vw, 8rem);  /* ≥72px mobile, ≥128px desktop */
+  --grid-gap: clamp(1rem, 3vw, 2.75rem);
 }
 
 /* Motion budget (see references/04-motion.md) — kept in :root so Tailwind v4 never tree-shakes them. */
@@ -79,5 +92,5 @@
   --dur-base: 240ms;
   --dur-reveal: 520ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --reveal-distance: 12px;
+  --reveal-distance: 14px;
 }

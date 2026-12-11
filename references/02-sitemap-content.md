@@ -94,7 +94,7 @@ section into **UI-ready copy**:
   (e.g., Hero spec card and the immediately following Metrics band must carry distinct signals: Hero
   for positioning/core credentials, Metrics band for quantitative scale/capacity; on Contact pages,
   show phone/email/address in **one** primary block instead of repeating them 3–4 times).
-- **Chronological process steps**: Process/delivery timelines (`ProcessSticky`) must follow real
+- **Chronological process steps**: Process/delivery timelines (`ProcessRail`) must follow real
   buyer chronology from first touch to delivery (e.g., Inquiry/Assessment → Sampling → Sign-off →
   Mass Production), never putting initial assessment after production.
 - **Strict P2 boundary**: Do **not** decide layout grids, visual styles, colors, motion, or HTML

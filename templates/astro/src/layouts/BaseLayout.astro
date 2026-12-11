@@ -5,6 +5,8 @@ import Seo, { type Props as SeoProps } from '../components/Seo.astro';
 interface Props extends Omit<SeoProps, 'lang'> {
   lang?: string;
   skipLabel?: string;
+  /** Extra self-hosted faces to preload above the fold. Inter + Inter Tight are always preloaded. */
+  preloadFonts?: Array<'serif' | 'mono'>;
 }
 
 const {
@@ -22,6 +24,7 @@ const {
   article,
   product,
   service,
+  preloadFonts = [],
 } = Astro.props;
 
 const skipText = skipLabel ?? (lang.toLowerCase().startsWith('zh') ? '跳到主要内容' : 'Skip to main content');
@@ -35,6 +38,12 @@ const skipText = skipLabel ?? (lang.toLowerCase().startsWith('zh') ? '跳到主�
     <!-- Self-hosted Latin variable faces; preloaded because both are used above the fold. -->
     <link rel="preload" href="/fonts/inter-tight-latin-var.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin />
+    {preloadFonts.includes('serif') && (
+      <link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin />
+    )}
+    {preloadFonts.includes('mono') && (
+      <link rel="preload" href="/fonts/jetbrains-mono-var.woff2" as="font" type="font/woff2" crossorigin />
+    )}
     <!-- Mark JS availability before paint so reveal's hidden state never applies without JS. -->
     <script is:inline>document.documentElement.classList.add('js')</script>
     <Seo

@@ -97,5 +97,7 @@ Exit code `1` if any blocker exists.
      browser screenshot/DOM evidence.
 
 ## 4. Deliver
-Attach `verification/report.md` and key screenshots. State remaining warnings and why they are
-accepted, plus the hidden sections caused by pending facts.
+Attach `verification/report.md`, `design-review/record.md`, and key screenshots. The verification
+report includes the aesthetic score and any remaining advisories (unless `--no-aesthetics` was
+passed). State remaining warnings and why they are accepted, plus the hidden sections caused by
+pending facts.

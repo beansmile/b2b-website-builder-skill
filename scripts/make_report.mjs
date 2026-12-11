@@ -10,6 +10,8 @@ const OUT = path.resolve(i >= 0 ? argv[i + 1] : '.site-brief/verification');
 const site = JSON.parse(fs.readFileSync(path.join(OUT, 'site.json'), 'utf8'));
 const lhFile = path.join(OUT, 'lighthouse.json');
 const lh = fs.existsSync(lhFile) ? JSON.parse(fs.readFileSync(lhFile, 'utf8')) : null;
+const designFile = path.join(OUT, 'design-review', 'report.json');
+const design = fs.existsSync(designFile) ? JSON.parse(fs.readFileSync(designFile, 'utf8')) : null;
 
 // Warning floor and hard-block floor. Performance is intentionally hard-gated at 75:
 // a site that scores 60 is not "premium" no matter how clean its markup is.
@@ -25,6 +27,14 @@ if (lh) {
       else if (s < min) issues.push({ severity: 'warning', area: 'lighthouse', page: r.path, message: `${k} ${s} < ${min}` });
     }
   }
+}
+
+if (design) {
+  for (const r of design.pages) {
+    for (const b of r.blockers) issues.push({ severity: 'blocker', area: 'aesthetics', page: r.page, message: b });
+    for (const a of r.advisories) issues.push({ severity: 'warning', area: 'aesthetics', page: r.page, message: a });
+  }
+  if (design.overallScore < 85) issues.push({ severity: 'warning', area: 'aesthetics', page: '/', message: `aesthetic score ${design.overallScore} < 85` });
 }
 
 const blockers = issues.filter((x) => x.severity === 'blocker');
@@ -43,6 +53,15 @@ const section = (title, list) => {
 let md = `# Browser verification report\n\n`;
 md += `- Base URL: ${site.base}\n- Generated: ${site.generatedAt}\n- Pages checked: ${site.pages.length}\n- Facts file: ${site.factsFile ?? '(none — content checks limited)'}\n`;
 md += `- **Result: ${blockers.length === 0 ? '✅ PASS (0 blockers)' : `❌ FAIL (${blockers.length} blockers)`}**, ${warnings.length} warnings\n\n`;
+
+if (design) {
+  md += `## Aesthetic review\n\n- Overall score: **${design.overallScore}/100** · hard blockers: ${design.hardBlockers}\n- Full report: [design-review/report.md](design-review/report.md)\n\n`;
+  md += `| Page | Score | Blockers | Advisories | H1/body | Compositions | Eyebrows | Cards |\n|---|---|---|---|---|---|---|---|\n`;
+  for (const r of design.pages) {
+    md += `| ${r.page} | ${r.score} | ${r.blockers.length} | ${r.advisories.length} | ${r.metrics.typeRatio.toFixed(2)}× | ${r.metrics.distinctCompositions} | ${r.metrics.eyebrows} | ${r.metrics.cards} |\n`;
+  }
+  md += '\n';
+} else md += `## Aesthetic review\n\nSkipped.\n\n`;
 
 if (lh) {
   md += `## Lighthouse (mobile)\n\n| Page | Perf | A11y | Best | SEO | LCP | CLS | TBT |\n|---|---|---|---|---|---|---|---|\n`;

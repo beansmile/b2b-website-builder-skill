@@ -1,0 +1,76 @@
+---
+/**
+ * HeroEditorial — full-bleed editorial hero for spatial / material / luxury product brands.
+ * Uses a real photograph when supplied; otherwise an abstract branded material plate.
+ */
+import ArtPlate, { type ArtTone } from './ArtPlate.astro';
+
+export interface Cta {
+  label: string;
+  href: string;
+}
+
+export interface Props {
+  eyebrow?: string;
+  /** Plain-text fallback. Pages may pass a richer <Fragment slot="headline"> instead. */
+  headline: string;
+  lede: string;
+  primaryCta: Cta;
+  secondaryLink?: Cta;
+  src?: string;
+  alt: string;
+  tone?: ArtTone;
+  /** Bottom-right mono overlay, e.g. "Material study 04<br/>Travertine · smoked oak". */
+  label?: string;
+  priority?: boolean;
+}
+
+const {
+  eyebrow,
+  headline,
+  lede,
+  primaryCta,
+  secondaryLink,
+  src,
+  alt,
+  tone = 'stone',
+  label,
+  priority = true,
+} = Astro.props;
+---
+
+<section class="hero-editorial" data-composition="hero-editorial" data-surface="dark">
+  <div class="absolute inset-0">
+    <ArtPlate
+      src={src}
+      alt={alt}
+      tone={tone}
+      scrim={true}
+      class="h-full w-full"
+      priority={priority}
+    />
+  </div>
+
+  <div class="container hero-editorial-content">
+    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    <slot name="headline">
+      <h1>{headline}</h1>
+    </slot>
+    <p class="lede measure">{lede}</p>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:1.75rem;margin-top:1.875rem;">
+      <a href={primaryCta.href} class="btn-primary" data-primary-cta>
+        {primaryCta.label}
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </a>
+      {secondaryLink && (
+        <a href={secondaryLink.href} class="link-underline">
+          {secondaryLink.label}<span class="arw" aria-hidden="true">→</span>
+        </a>
+      )}
+    </div>
+  </div>
+
+  {label && <div class="art-plate-label" aria-hidden="true" set:html={label} />}
+</section>

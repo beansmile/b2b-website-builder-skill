@@ -15,7 +15,7 @@ A gated, phase-by-phase workflow. Each phase writes a file into the project's
 `.site-brief/` folder; later phases read **only** from those files, never from memory.
 
 ```
-P1 Facts ─[Gate 1]─▶ P2 Sitemap & SEO/GEO ─[Gate 2]─▶ P3 Visual & Motion ─[Gate 3]─▶ P4 Build ─▶ P5 Verify ─[Gate 4: CF Auth]─▶ P6 Deploy
+P1 Facts ─[Gate 1]─▶ P2 Sitemap & SEO/GEO ─[Gate 2]─▶ P3 Visual & Motion ─[Gate 3]─▶ P4 Build ─▶ P4.5 Design review ─▶ P5 Verify ─[Gate 4: CF Auth]─▶ P6 Deploy
 ```
 
 ## Non-negotiable rules
@@ -36,6 +36,7 @@ P1 Facts ─[Gate 1]─▶ P2 Sitemap & SEO/GEO ─[Gate 2]─▶ P3 Visual & Mo
 | P2 Sitemap, SEO & GEO | [references/02-sitemap-content.md](references/02-sitemap-content.md) | `sitemap.md`, `content/<page>.md` |
 | P3 Visual direction, UI architecture & motion | [references/03-visual-direction.md](references/03-visual-direction.md), [references/03b-aesthetic-craft.md](references/03b-aesthetic-craft.md), [references/04-motion.md](references/04-motion.md), `templates/designs/*.md` | `visual-reference-brief.md` (opt.), `DESIGN.md`, `visual-direction.md`, `tokens.css`, `style-tiles/index.html`, `ui-architecture/<page>.md` |
 | P4 Build | [references/05-build-astro.md](references/05-build-astro.md) | the Astro site (`wrangler.jsonc`, `llms.txt`, `llms-full.txt`, JSON-LD) |
+| P4.5 Design review | [references/04b-design-review.md](references/04b-design-review.md) | `design-review/report.md` + screenshots + `record.md` |
 | P5 Browser verification | [references/06-browser-verification.md](references/06-browser-verification.md) | `verification/` report + screenshots |
 | P6 Cloudflare deploy | [references/07-deploy-cloudflare.md](references/07-deploy-cloudflare.md) | live / preview URL + smoke check |
 
@@ -76,20 +77,36 @@ HTML/CSS) to lock each flagship page's visual throughline, section compositions,
 and Motion Intent before P4 code starts.
 
 ### P4 Build
-Scaffold Astro + Tailwind, export publishable facts into the site data layer:
+Scaffold Astro + Tailwind, copy the closest page recipe from `templates/pages/` (industrial,
+atelier, or export; `product-detail` / `about` for inner pages), and change at least three things
+(brand colour, font role, visual anchor). Replace every `DEMO_COPY` block. Export publishable
+facts into the site data layer:
 ```bash
 node <skill>/scripts/check_facts.mjs .site-brief/facts.json --export src/data/company.json
 ```
 Components read company data **only** from `src/data/company.json`. Implement motion only from the
-approved budget.
+approved budget. Copy `templates/astro/src/sections/*` and `src/components/*`; do not write bare
+wireframe HTML or reintroduce rounded card grids as the default hierarchy.
+
+### P4.5 Design review (no gate)
+Build, preview, and run the aesthetic gate:
+```bash
+node <skill>/scripts/check_aesthetics.mjs --url http://localhost:4321 \
+  --start "npm run preview" --out .site-brief/design-review --pages /
+```
+Open the desktop/mobile screenshots, answer the 10 visual questions in
+`templates/design-review.template.md`, fix every hard blocker (pure black, eyebrow spam, timid type
+scale, card flood, <3 compositions, consecutive repeats), then re-run. Two rounds maximum. Record
+the final score and accepted advisories in `.site-brief/design-review/record.md`. Only then proceed
+to P5.
 
 ### P5 Browser verification → Gate 4 (Cloudflare authorization)
-Build and run the full verification suite (pass `--start "npm run preview"` so the script starts and stops the preview server cleanly):
+Run the full verification suite (pass `--start "npm run preview"` so the script starts and stops the preview server cleanly). It re-runs the aesthetic review and merges the score into the report:
 ```bash
 npm run build && bash <skill>/scripts/run_verification.sh --project . --url http://localhost:4321 --start "npm run preview"
 ```
-Fix every **blocker**, re-run until clean, then present `verification/report.md` with screenshots
-and **pause at Gate 4** to request Cloudflare deployment authorization (account, target domain vs.
+Fix every **blocker** (including aesthetic hard blockers), re-run until clean, then present
+`verification/report.md` with screenshots, the aesthetic score, and **pause at Gate 4** to request Cloudflare deployment authorization (account, target domain vs.
 preview URL, overwrite impact, DNS ownership). Never run `wrangler deploy` before explicit approval.
 
 ### P6 Cloudflare deployment & delivery

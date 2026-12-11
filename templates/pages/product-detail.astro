@@ -1,0 +1,149 @@
+---
+/**
+ * REFERENCE IMPLEMENTATION — product detail page.
+ * Copy to src/pages/products/[slug].astro (or a static page) and change at least three things.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import HeroSpec from '../sections/HeroSpec.astro';
+import SpecTable from '../sections/SpecTable.astro';
+import ProcessRail from '../sections/ProcessRail.astro';
+import GalleryStagger from '../sections/GalleryStagger.astro';
+import DarkStatement from '../sections/DarkStatement.astro';
+import FaqSection from '../components/FaqSection.astro';
+import RfqForm from '../components/RfqForm.astro';
+import CtaClose from '../sections/CtaClose.astro';
+
+const navItems = [
+  { label: 'Capabilities', href: '/capabilities/' },
+  { label: 'Materials', href: '/materials/' },
+  { label: 'Projects', href: '/projects/' },
+  { label: 'Company', href: '/about/' },
+];
+
+const footerColumns = [
+  { heading: 'Product', links: [
+    { label: 'Specifications', href: '#specifications' },
+    { label: 'Materials', href: '/materials/' },
+    { label: 'Inquiry', href: '#rfq' },
+  ]},
+  { heading: 'Company', links: [
+    { label: 'About', href: '/about/' },
+    { label: 'Certifications', href: '/certifications/' },
+    { label: 'Contact', href: '/contact/' },
+  ]},
+];
+
+const faqs = [
+  { question: '最小起订量是多少？', answer: '单件打样与年度框架订单均可承接，具体 MOQ 取决于材料与工艺。' },
+  { question: '能否提供首件检测报告？', answer: '可以。首件确认阶段提供全尺寸 CMM 报告与材质证明。' },
+  { question: '交期通常多久？', answer: '标准件 10–15 天，复杂五轴件以 DFM 评审后的排期为准。' },
+];
+---
+<!-- DEMO_COPY: replace all sample copy, specs and FAQs with client-verified content. -->
+<BaseLayout
+  title="MX-240 精密阀体 — Northline Precision"
+  description="五轴加工精密阀体，适用于航空液压与能源设备，提供批次级 CMM 报告与材质追溯。"
+  lang="zh-CN"
+  preloadFonts={['mono']}
+  faq={faqs}
+>
+  <Header slot="header" lang="zh-CN" navItems={navItems} ctaLabel="获取报价" ctaHref="#rfq" />
+
+  <HeroSpec
+    eyebrow="Product / MX-240"
+    headline="一只阀体，决定整条液压回路的稳定性。"
+    lede="17-4 PH 不锈钢阀体，五轴一次装夹完成。关键配合面公差 ±0.005 mm，批次级 CMM 报告随货交付。"
+    primaryCta={{ label: '获取报价', href: '#rfq' }}
+    secondaryLink={{ label: '下载图纸', href: '/resources/drawings/mx-240/' }}
+    specs={[
+      { label: 'Material', value: '17-4 PH stainless' },
+      { label: 'Tolerance', value: '±0.005 mm' },
+      { label: 'Pressure', value: '35 MPa working' },
+      { label: 'Traceability', value: 'Heat-lot · CMM' },
+    ]}
+  >
+    <Fragment slot="headline">
+      <h1 class="display" style="margin-bottom:1.5rem">一只阀体，<br />决定整条回路的稳定性。</h1>
+    </Fragment>
+  </HeroSpec>
+
+  <SpecTable
+    tone="alt"
+    eyebrow="Specifications"
+    heading="先看参数，再看价格。"
+    note="以下为常用配置。非标接口与特殊表面处理可单独评审。"
+    caption="Sample data · replace with verified product specs"
+    columns={[
+      { label: 'Parameter' },
+      { label: 'Value', numeric: true },
+      { label: 'Unit' },
+      { label: 'Test method' },
+    ]}
+    rows={[
+      { cells: ['Bore diameter', '12.000', 'mm', 'CMM'] },
+      { cells: ['Surface roughness', '0.4', 'Ra', 'Profilometer'] },
+      { cells: ['Working pressure', '35', 'MPa', 'Hydrostatic'] },
+      { cells: ['Leak rate', '≤ 1×10⁻⁶', 'mbar·L/s', 'Helium leak'] },
+      { cells: ['Operating temp.', '−40 to 120', '°C', 'Cycle test'] },
+    ]}
+  />
+
+  <ProcessRail
+    eyebrow="How it is made"
+    heading="四道工序，一道都不能省。"
+    note="每道工序都有可追溯记录；任何返工都会重新触发首件确认。"
+    steps={[
+      { title: '材料入库', description: '材质证明、硬度与光谱复检，按炉批号建档。', meta: 'Lot trace' },
+      { title: '五轴加工', description: '一次装夹完成主配合面，减少二次定位误差。', meta: '±0.005 mm' },
+      { title: '表面与清洗', description: '钝化、超声清洗与洁净度检测。', meta: 'Ra 0.4' },
+      { title: '全检与包装', description: 'CMM 全尺寸报告、氦检与定制包装。', meta: '100% CMM' },
+    ]}
+  />
+
+  <GalleryStagger
+    heading="细节不是装饰，是配合。"
+    note="图版为设计占位，正式站点替换为客户实拍或经确认的技术渲染。"
+    items={[
+      { alt: '阀体主配合面示意', tone: 'steel', title: 'Main bore', meta: 'Detail 01' },
+      { alt: '阀体接口细节示意', tone: 'ink', title: 'Threaded port', meta: 'Detail 02' },
+    ]}
+  />
+
+  <DarkStatement
+    headline="每一只阀体，都要能追溯到炉批号。"
+    link={{ label: '查看质量体系', href: '/certifications/' }}
+    note="Heat-lot traceability · CMM report · helium leak test"
+  />
+
+  <section class="section" id="rfq" data-composition="rfq-form" data-surface="alt" style="background:var(--color-surface-alt);border-block:1px solid var(--color-line)">
+    <div class="container rfq-layout">
+      <div>
+        <h2 style="max-width:16ch;margin-bottom:1rem">把图纸与数量发过来。</h2>
+        <p style="font-size:var(--text-small);line-height:1.7;color:var(--color-ink-muted);max-width:36ch;margin:0">我们会在 48 小时内回复 DFM 问题、交期与 FOB 参考价。所有文件仅用于报价评估。</p>
+      </div>
+      <RfqForm lang="zh-CN" privacyHref="/legal/privacy/" />
+    </div>
+  </section>
+
+  <FaqSection
+    heading="采购常问。"
+    lead="以下回答与页面 FAQPage 结构化数据保持一致。"
+    items={faqs}
+  />
+
+  <CtaClose
+    headline="需要替代材料或更紧公差？"
+    note="把工况、介质与寿命要求一起发过来，我们会给出材料与工艺建议。"
+    primaryCta={{ label: '联系工程团队', href: '/contact/' }}
+    secondaryLink={{ label: '查看全部产品', href: '/products/' }}
+  />
+
+  <Footer slot="footer" lang="zh-CN" columns={footerColumns} />
+</BaseLayout>
+
+<style>
+  .rfq-layout { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+  @media (max-width: 860px) { .rfq-layout { grid-template-columns: 1fr; } }
+</style>
