@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>b2b-website-builder · 视觉升级原型</title>
+<style>
+/* ============ self-hosted faces (OFL) ============ */
+@font-face{font-family:"Inter";font-style:normal;font-weight:400 700;font-display:swap;src:url("./fonts/inter-latin-var.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:"Inter Tight";font-style:normal;font-weight:400 700;font-display:swap;src:url("./fonts/inter-tight-latin-var.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:"Instrument Serif";font-style:normal;font-weight:400;font-display:swap;src:url("./fonts/instrument-serif.woff2") format("woff2");}
+@font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-display:swap;src:url("./fonts/instrument-serif-italic.woff2") format("woff2");}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400 700;font-display:swap;src:url("./fonts/jetbrains-mono-var.woff2") format("woff2");}
+
+/* ============ prototype chrome ============ */
+:root{
+  --proto-bg:#e6e4de; --proto-ink:#16191c; --proto-muted:#6a6f73; --proto-line:#cfccc4;
+  --sans:"Inter","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --serif:"Instrument Serif","Songti SC","Noto Serif SC",Georgia,serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --display:"Inter Tight","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--proto-bg);color:var(--proto-ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+img,svg{display:block;max-width:100%}
+a{color:inherit}
+.mono{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase}
+
+.proto-bar{position:sticky;top:0;z-index:120;display:flex;align-items:center;gap:28px;height:50px;padding:0 24px;background:#141719;color:#eceee9;border-bottom:1px solid #2a2f33}
+.proto-bar .tag{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:#9fb6ae;border:1px solid #3a4a46;padding:5px 9px;border-radius:2px;white-space:nowrap}
+.proto-bar nav{display:flex;gap:22px;margin-left:auto}
+.proto-bar nav a{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-decoration:none;color:#c9cec9;opacity:.8}
+.proto-bar nav a:hover{opacity:1;color:#fff}
+.proto-bar .meta{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;color:#7f8789;white-space:nowrap}
+@media (max-width:900px){.proto-bar .meta{display:none}.proto-bar nav{gap:14px}}
+@media (max-width:700px){
+  .proto-bar{height:auto;min-height:46px;padding:10px 14px;gap:12px}
+  .proto-bar .tag{display:none}
+  .proto-bar nav{margin-left:0;gap:16px}
+  .proto-bar nav a{font-size:9.5px;white-space:nowrap}
+}
+
+.proto-intro{max-width:1240px;margin:0 auto;padding:clamp(56px,7vw,96px) clamp(20px,4vw,56px) clamp(40px,5vw,64px)}
+.proto-intro .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#6b7174;margin:0 0 24px}
+.proto-intro h1{font-family:var(--serif);font-weight:400;font-size:clamp(2.8rem,6vw,5.2rem);line-height:.98;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.proto-intro h1 em{font-style:normal;color:#7a5a34}
+.proto-intro .lead{max-width:62ch;margin:28px 0 0;font-size:1.0625rem;line-height:1.75;color:#4f5559;text-wrap:pretty}
+.proto-notes{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-top:44px;background:#cfccc4;border-top:1px solid #cfccc4;border-bottom:1px solid #cfccc4}
+.proto-notes div{background:var(--proto-bg);padding:20px 20px 24px}
+.proto-notes b{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:#7a5a34;margin-bottom:8px}
+.proto-notes span{font-size:.875rem;line-height:1.55;color:#464b4f}
+@media (max-width:860px){.proto-notes{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.proto-notes{grid-template-columns:1fr}}
+
+/* ============ shared design language ============ */
+[data-theme]{--measure:62ch;--ease:cubic-bezier(.22,1,.36,1);--r:3px;--r-lg:6px}
+[data-theme="industrial"]{
+  --bg:#f2f1ec;--bg-alt:#e9e8e2;--bg-deep:#e2e0d9;
+  --ink:#14181b;--muted:#596269;--line:#d5d3cb;--line-strong:#b7b5ac;
+  --dark:#0e1215;--dark-alt:#171d22;--dark-ink:#eef0ee;--dark-muted:#98a4a6;--dark-line:#293238;
+  --brand:#1c4a44;--brand-soft:#dfe8e4;--accent:#b34e28;--accent-ink:#fff;
+  --sans-stack:"Inter","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --display-stack:"Inter Tight","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --serif-stack:"Instrument Serif","Songti SC","Noto Serif SC",Georgia,serif;
+  --faint:rgba(20,24,27,.045);--glow:rgba(179,78,40,.10);
+}
+[data-theme="atelier"]{
+  --bg:#f8f4ec;--bg-alt:#efe7da;--bg-deep:#e6dccd;
+  --ink:#1b1612;--muted:#6a5d51;--line:#e0d4c3;--line-strong:#c7b5a0;
+  --dark:#16110e;--dark-alt:#221a15;--dark-ink:#f7f1e8;--dark-muted:#bfb0a1;--dark-line:#342820;
+  --brand:#8a6838;--brand-soft:#eee3d2;--accent:#731f24;--accent-ink:#fff;
+  --sans-stack:"Inter","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --display-stack:"Instrument Serif","Songti SC","Noto Serif SC",Georgia,serif;
+  --serif-stack:"Instrument Serif","Songti SC","Noto Serif SC",Georgia,serif;
+  --faint:rgba(27,22,18,.04);--glow:rgba(138,104,56,.10);
+  --r:1px;--r-lg:2px;
+}
+[data-theme="trade"]{
+  --bg:#f4f6f3;--bg-alt:#e9ede8;--bg-deep:#dfe5df;
+  --ink:#0f242b;--muted:#52666b;--line:#d2dad5;--line-strong:#aebcb6;
+  --dark:#0b2027;--dark-alt:#112b33;--dark-ink:#edf3f1;--dark-muted:#9db1b2;--dark-line:#224049;
+  --brand:#0e3a44;--brand-soft:#dfeae8;--accent:#b9741f;--accent-ink:#fff;
+  --sans-stack:"Inter","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --display-stack:"Inter Tight","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --serif-stack:"Instrument Serif","Songti SC","Noto Serif SC",Georgia,serif;
+  --faint:rgba(15,36,43,.04);--glow:rgba(185,116,31,.10);
+  --r:2px;--r-lg:4px;
+}
+
+/* direction meta (outside the site canvas) */
+.dir{padding-top:8px;scroll-margin-top:60px}
+.dir-meta{max-width:1240px;margin:0 auto;padding:clamp(48px,6vw,80px) clamp(20px,4vw,56px) clamp(28px,4vw,44px)}
+.dir-meta-top{display:flex;justify-content:space-between;gap:20px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#6b7174;border-top:1px solid #c9c6be;padding-top:14px}
+.dir-title{font-family:var(--serif);font-weight:400;font-size:clamp(2rem,3.6vw,3.2rem);line-height:1.06;letter-spacing:-.015em;margin:22px 0 12px;max-width:22ch;text-wrap:balance}
+.dir-desc{max-width:66ch;margin:0;color:#4e5357;font-size:.9375rem;line-height:1.7;text-wrap:pretty}
+.dir-specs{display:flex;flex-wrap:wrap;gap:32px;margin-top:26px;align-items:flex-end}
+.swatches{display:flex;gap:8px}
+.sw{width:46px}
+.sw i{display:block;height:34px;border:1px solid rgba(0,0,0,.12);border-radius:2px}
+.sw b{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.04em;font-weight:400;color:#6b7174;margin-top:5px}
+.type-spec{font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;color:#6b7174;line-height:1.8;text-transform:uppercase}
+.type-spec strong{display:block;color:#2c3134;font-weight:500}
+
+/* site canvas */
+.site{background:var(--bg);color:var(--ink);font-family:var(--sans-stack);border-top:1px solid var(--line-strong);border-bottom:1px solid var(--line-strong);overflow:hidden}
+.site ::selection{background:var(--brand);color:#fff}
+.wrap{max-width:1240px;margin-inline:auto;padding-inline:clamp(20px,4vw,56px)}
+.site-nav{height:76px;display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;gap:28px;width:100%}
+.wordmark{font-family:var(--display-stack);font-weight:650;font-size:1.0625rem;letter-spacing:.02em;text-decoration:none;white-space:nowrap}
+.wordmark sup{font-family:var(--mono);font-size:8px;font-weight:400;vertical-align:super;margin-left:2px;color:var(--muted)}
+.nav-links{display:flex;gap:28px;margin-left:auto;font-size:.8125rem;color:var(--muted)}
+.nav-links a{text-decoration:none}
+.nav-links a:hover{color:var(--ink)}
+.nav-cta{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;display:inline-flex;align-items:center;gap:8px;border-bottom:1px solid var(--line-strong);padding-bottom:4px;white-space:nowrap}
+.nav-cta:hover{border-color:var(--ink)}
+@media (max-width:820px){.nav-links{display:none}}
+
+.eyebrow{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 18px}
+.lede{font-size:1.0625rem;line-height:1.72;color:var(--muted);max-width:var(--measure);margin:0;text-wrap:pretty}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 20px;border-radius:var(--r);background:var(--accent);color:var(--accent-ink);font-size:.875rem;font-weight:600;text-decoration:none;letter-spacing:.01em;transition:transform .25s var(--ease),background .25s var(--ease)}
+.btn:hover{transform:translateY(-1px);background:color-mix(in srgb,var(--accent) 86%,#000)}
+.link{display:inline-flex;align-items:center;gap:8px;font-size:.875rem;font-weight:500;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line-strong);padding-bottom:3px;transition:border-color .25s var(--ease),color .25s var(--ease)}
+.link:hover{border-color:var(--ink)}
+.link .arw{transition:transform .25s var(--ease)}
+.link:hover .arw{transform:translateX(3px)}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:26px;margin-top:34px}
+
+h1,h2,h3{margin:0;text-wrap:balance}
+h1{font-family:var(--display-stack);font-size:clamp(3rem,6.2vw,5.1rem);font-weight:600;line-height:.98;letter-spacing:-.04em}
+h2{font-family:var(--display-stack);font-size:clamp(1.9rem,3.4vw,3rem);font-weight:600;line-height:1.04;letter-spacing:-.03em}
+h3{font-size:1.0625rem;font-weight:600;line-height:1.35;letter-spacing:-.01em}
+.tnum{font-variant-numeric:tabular-nums}
+
+/* hero */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(20px,3vw,44px);align-items:end;padding-block:clamp(64px,8vw,104px) clamp(56px,7vw,88px);position:relative;z-index:2}
+.hero-copy{grid-column:span 7}
+.hero-visual{grid-column:span 5;align-self:end}
+.hero h1{margin-bottom:26px}
+@media (max-width:900px){.hero-copy,.hero-visual{grid-column:1/-1}.hero-visual{margin-top:28px}}
+.hero-ind::before{content:"";position:absolute;inset:0;background-image:linear-gradient(to right,var(--faint) 1px,transparent 1px),linear-gradient(to bottom,var(--faint) 1px,transparent 1px);background-size:52px 52px;mask-image:radial-gradient(120% 95% at 70% 30%,#000 20%,transparent 78%);pointer-events:none}
+.hero-ind::after{content:"";position:absolute;inset:0;background:radial-gradient(48% 60% at 82% 18%,var(--glow),transparent 70%);pointer-events:none}
+.hero-trade::before{content:"";position:absolute;inset:0;background-image:linear-gradient(to right,var(--faint) 1px,transparent 1px),linear-gradient(to bottom,var(--faint) 1px,transparent 1px);background-size:64px 64px;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 30%,#000 100%)}
+
+/* spec rail */
+.spec-rail{margin:26px 0 0;border-top:1px solid var(--line-strong)}
+.spec-rail>div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:13px 0;border-bottom:1px solid var(--line)}
+.spec-rail dt{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0}
+.spec-rail dd{font-family:var(--mono);font-size:.8125rem;font-weight:500;margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.tech-drawing{width:100%;max-width:420px;margin-inline:auto;color:var(--ink)}
+.tech-drawing .ln{stroke:var(--line-strong)}
+.tech-drawing .dim{stroke:var(--muted);opacity:.65}
+.tech-drawing .key{stroke:var(--accent)}
+.tech-drawing text{font-family:var(--mono);font-size:8px;letter-spacing:.06em;fill:var(--muted)}
+.tech-drawing .key-t{fill:var(--accent)}
+
+/* proof band */
+.proof{border-bottom:1px solid var(--line);background:var(--bg)}
+.proof-grid{display:grid;grid-template-columns:repeat(4,1fr)}
+.proof-cell{padding:34px 26px 36px;border-left:1px solid var(--line)}
+.proof-cell:first-child{border-left:0;padding-left:0}
+.proof-num{display:block;font-family:var(--display-stack);font-weight:600;font-size:clamp(2rem,3.2vw,2.9rem);letter-spacing:-.035em;line-height:1;font-variant-numeric:tabular-nums}
+.proof-num .unit{font-size:.5em;font-weight:500;margin-left:2px;color:var(--muted);letter-spacing:0}
+.proof-label{display:block;margin-top:12px;font-family:var(--mono);font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+@media (max-width:760px){.proof-grid{grid-template-columns:1fr 1fr}.proof-cell:nth-child(3){border-left:0;padding-left:0}.proof-cell{border-top:1px solid var(--line)}.proof-cell:nth-child(-n+2){border-top:0}}
+
+/* section headers */
+.band{padding-block:clamp(72px,9vw,128px);border-bottom:1px solid var(--line)}
+.band-tint{background:var(--bg-alt)}
+.sec-head{display:grid;grid-template-columns:7fr 5fr;gap:32px;align-items:end;margin-bottom:clamp(36px,5vw,64px)}
+.sec-head h2{max-width:18ch}
+.sec-note{font-size:.875rem;line-height:1.7;color:var(--muted);max-width:40ch;margin:0 0 4px;text-wrap:pretty}
+@media (max-width:820px){.sec-head{grid-template-columns:1fr}}
+
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+.bento-cell{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:24px;min-height:250px;padding:26px 26px 28px;background:var(--bg-alt);border-top:1px solid var(--line-strong);transition:background .3s var(--ease),transform .3s var(--ease)}
+.bento-cell:hover{background:var(--bg-deep);transform:translateY(-2px)}
+.span-7{grid-column:span 7}.span-5{grid-column:span 5}.span-4{grid-column:span 4}.span-8{grid-column:span 8}
+.bento-idx{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--muted)}
+.bento-cell h3{font-family:var(--display-stack);font-size:clamp(1.2rem,1.6vw,1.55rem);letter-spacing:-.02em;margin-bottom:8px}
+.bento-cell p{font-size:.8125rem;line-height:1.65;color:var(--muted);margin:0;max-width:34ch}
+.bento-cell .mini{position:absolute;right:24px;top:22px;width:92px;opacity:.9}
+@media (max-width:760px){.span-7,.span-5,.span-4,.span-8{grid-column:1/-1}.bento-cell{min-height:0}}
+
+/* split / sticky */
+.split-sticky{display:grid;grid-template-columns:5fr 7fr;gap:clamp(32px,5vw,72px);align-items:start}
+.sticky-head{position:sticky;top:90px}
+.split-sticky h2{margin-bottom:16px}
+@media (max-width:860px){.split-sticky{grid-template-columns:1fr}.sticky-head{position:static}}
+
+/* tables */
+.spec-table{width:100%;border-collapse:collapse;font-size:.875rem}
+.spec-table caption{text-align:left;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-bottom:14px}
+.spec-table th{font-family:var(--mono);font-size:9.5px;font-weight:500;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);text-align:left;padding:0 0 12px 18px;border-bottom:1px solid var(--line-strong);white-space:nowrap}
+.spec-table th:first-child{padding-left:0}
+.spec-table td{padding:15px 0 15px 18px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;vertical-align:top}
+.spec-table td:first-child{padding-left:0}
+.spec-table td:first-child{font-weight:500}
+.spec-table th.num,.spec-table td.num{text-align:right;padding-right:0}
+.spec-table tbody tr:hover td{background:color-mix(in srgb,var(--brand) 4%,transparent)}
+.table-note{margin-top:14px;font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+
+/* dark statement */
+.statement{background:var(--dark);color:var(--dark-ink);position:relative;overflow:hidden}
+.statement::before{content:"";position:absolute;inset:0;background:radial-gradient(50% 70% at 85% 15%,var(--glow),transparent 70%);opacity:.55;pointer-events:none}
+.statement-inner{padding-block:clamp(84px,11vw,152px);position:relative;z-index:1}
+.statement .eyebrow{color:var(--dark-muted)}
+.statement h2{font-family:var(--display-stack);font-size:clamp(2.4rem,4.6vw,4.3rem);font-weight:600;line-height:1.02;letter-spacing:-.04em;max-width:18ch;margin-bottom:34px}
+.statement .link{color:var(--dark-ink);border-color:var(--dark-line)}
+.statement .link:hover{border-color:var(--dark-ink)}
+
+/* footer */
+.site-foot{background:var(--bg);padding-block:44px 52px}
+.foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px;align-items:start}
+.foot-grid p,.foot-grid a{font-size:.8125rem;line-height:1.8;color:var(--muted);text-decoration:none;margin:0}
+.foot-col b{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);margin-bottom:10px;font-weight:500}
+.foot-note{grid-column:1/-1;margin-top:26px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+@media (max-width:760px){.foot-grid{grid-template-columns:1fr 1fr}}
+
+/* ============ atelier specific ============ */
+.site-atelier .site-nav{position:absolute;inset-inline:0;top:0;z-index:10;border-bottom:1px solid rgba(247,241,232,.18);color:#f7f1e8}
+.site-atelier .site-nav .wordmark sup{color:rgba(247,241,232,.7)}
+.site-atelier .nav-links{color:rgba(247,241,232,.72)}
+.site-atelier .nav-links a:hover{color:#fff}
+.site-atelier .nav-cta{border-color:rgba(247,241,232,.4)}
+.site-atelier .nav-cta:hover{border-color:#fff}
+.hero-atelier{position:relative;height:min(760px,88svh);min-height:600px;display:flex;align-items:flex-end;color:#f7f1e8;border-bottom:1px solid var(--line)}
+.art-plate{position:absolute;inset:0;overflow:hidden}
+.art-plate .plate-bg{position:absolute;inset:0;transform:scale(1.02)}
+.plate-bg.plate-stone{background:
+  radial-gradient(70% 55% at 22% 8%,rgba(255,248,236,.85),transparent 55%),
+  linear-gradient(102deg,transparent 42%,rgba(255,244,226,.30) 44%,transparent 47%),
+  radial-gradient(120% 95% at 76% 22%,#cdb695 0%,#b29574 34%,#7d6147 64%,#3b2a1e 100%);}
+.plate-bg.plate-walnut{background:
+  radial-gradient(80% 60% at 18% 10%,rgba(255,229,196,.28),transparent 60%),
+  repeating-linear-gradient(96deg,rgba(255,255,255,.035) 0 2px,transparent 2px 11px),
+  radial-gradient(130% 100% at 80% 30%,#8c5f3b 0%,#5d3d27 45%,#2b1c13 100%);}
+.plate-bg.plate-plaster{background:
+  radial-gradient(70% 60% at 30% 15%,rgba(255,255,255,.9),transparent 60%),
+  linear-gradient(150deg,#efe6d8 0%,#dccfbc 45%,#b9a68d 100%);}
+.art-plate::after{content:"";position:absolute;inset:0;opacity:.5;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='180' height='180' filter='url(%23n)' opacity='0.5'/></svg>")}
+.art-plate::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to top,rgba(18,13,10,.82) 0%,rgba(18,13,10,.30) 38%,rgba(18,13,10,.04) 66%),linear-gradient(to right,rgba(18,13,10,.30),transparent 45%);}
+.hero-atelier .wrap{position:relative;z-index:3;padding-bottom:clamp(44px,6vw,72px);width:100%}
+.hero-atelier .eyebrow{color:rgba(247,241,232,.72)}
+.hero-atelier h1{font-family:var(--serif-stack);font-weight:400;font-size:clamp(3.2rem,7vw,6rem);line-height:.98;letter-spacing:-.015em;max-width:20ch;margin-bottom:22px}
+.hero-atelier h1 em{font-style:normal;color:#e3cba8}
+.hero-atelier .lede{color:rgba(247,241,232,.8);max-width:48ch}
+.hero-caption{position:absolute;right:clamp(20px,4vw,56px);bottom:clamp(48px,6vw,74px);z-index:3;text-align:right;font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:rgba(247,241,232,.62);line-height:1.9}
+.hero-atelier .actions{margin-top:30px}
+@media (max-width:900px){.hero-caption{display:none}}
+.hero-atelier .btn{background:#f7f1e8;color:#1b1612}
+.hero-atelier .btn:hover{background:#fff}
+.hero-atelier .link{color:#f7f1e8;border-color:rgba(247,241,232,.4)}
+.hero-atelier .link:hover{border-color:#f7f1e8}
+.settle{animation:settle 1.3s var(--ease) both}
+@keyframes settle{from{transform:scale(1.055)}to{transform:scale(1.02)}}
+
+.gallery{display:grid;grid-template-columns:1.35fr 1fr;gap:clamp(20px,3vw,44px)}
+.gallery figure{margin:0;position:relative}
+.gallery .g1{grid-column:1}
+.gallery .g2{grid-column:2;margin-top:clamp(48px,8vw,110px)}
+.gallery .g3{grid-column:1;margin-top:clamp(8px,2vw,24px);width:82%}
+.frame{position:relative;overflow:hidden;background:var(--bg-alt)}
+.frame .plate-bg{position:absolute;inset:0;transition:transform .9s var(--ease)}
+.frame:hover .plate-bg{transform:scale(1.035)}
+.g1 .frame{aspect-ratio:4/5}
+.g2 .frame{aspect-ratio:3/4}
+.g3 .frame{aspect-ratio:16/10}
+.placard{display:flex;justify-content:space-between;gap:18px;padding-top:12px;margin-top:14px;border-top:1px solid var(--line-strong);font-size:.8125rem}
+.placard b{font-weight:500}
+.placard span{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;padding-top:2px}
+@media (max-width:760px){.gallery{grid-template-columns:1fr}.gallery .g2{margin-top:0}.gallery .g3{width:100%}}
+
+.editorial{display:grid;grid-template-columns:5fr 7fr;gap:clamp(32px,6vw,88px);align-items:start}
+.pull{font-family:var(--serif-stack);font-weight:400;font-size:clamp(2rem,3.4vw,3rem);line-height:1.12;letter-spacing:-.01em;margin:0;max-width:16ch;text-wrap:balance}
+.pull em{font-style:italic;color:var(--brand)}
+.pull-note{margin:22px 0 0;font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.prose p{font-size:.9375rem;line-height:1.8;color:var(--muted);margin:0 0 18px;max-width:58ch}
+.prose p:last-child{margin-bottom:0}
+.mat-list{margin:32px 0 0;border-top:1px solid var(--line-strong)}
+.mat-list>div{display:flex;justify-content:space-between;gap:18px;padding:12px 0;border-bottom:1px solid var(--line);font-size:.8125rem}
+.mat-list dt{color:var(--muted)}
+.mat-list dd{margin:0;font-family:var(--mono);font-size:.75rem;text-align:right}
+@media (max-width:820px){.editorial{grid-template-columns:1fr}}
+
+.index-list{border-top:1px solid var(--line-strong)}
+.index-row{display:grid;grid-template-columns:64px 1fr auto auto;gap:24px;align-items:baseline;padding:22px 0;border-bottom:1px solid var(--line);text-decoration:none;transition:padding .3s var(--ease),color .3s var(--ease)}
+.index-row:hover{padding-left:10px;color:var(--brand)}
+.index-row .no{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:var(--muted)}
+.index-row .nm{font-family:var(--serif-stack);font-size:clamp(1.3rem,2.2vw,1.9rem);line-height:1.1}
+.index-row .loc,.index-row .yr{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+@media (max-width:700px){.index-row{grid-template-columns:44px 1fr auto}.index-row .loc{display:none}}
+
+/* trade specific */
+.route-wrap{position:relative}
+.route{width:100%;color:var(--ink)}
+.route .grid{stroke:var(--line);stroke-width:1}
+.route .arc{fill:none;stroke:var(--brand);stroke-width:1.2;opacity:.8}
+.route .arc-live{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-dasharray:3 7;animation:dash 9s linear infinite}
+.route .node{fill:var(--bg);stroke:var(--brand);stroke-width:1.2}
+.route .node-fill{fill:var(--accent);stroke:none}
+.route .lbl{font-family:var(--mono);font-size:7.5px;letter-spacing:.06em;fill:var(--muted)}
+.route .lbl-key{font-family:var(--mono);font-size:7.5px;letter-spacing:.06em;fill:var(--accent)}
+@keyframes dash{to{stroke-dashoffset:-200}}
+.route-legend{display:flex;flex-wrap:wrap;gap:18px;margin-top:18px;font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.route-legend b{color:var(--accent);font-weight:500}
+.proof-dark{background:var(--dark);color:var(--dark-ink);border-bottom:0}
+.proof-dark .proof-cell{border-color:var(--dark-line)}
+.proof-dark .proof-label{color:var(--dark-muted)}
+.proof-dark .proof-num .unit{color:var(--dark-muted)}
+.logo-wall{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line-strong);border-left:1px solid var(--line)}
+.logo-cell{display:flex;align-items:center;justify-content:center;height:104px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--muted);transition:color .3s var(--ease),background .3s var(--ease)}
+.logo-cell:hover{color:var(--ink);background:var(--bg-alt)}
+.logo-cell .lg{font-family:var(--display-stack);font-weight:600;font-size:.9375rem;letter-spacing:.14em;text-transform:uppercase}
+.logo-cell .lg.serif{font-family:var(--serif-stack);font-weight:400;font-size:1.15rem;letter-spacing:.02em;text-transform:none}
+.logo-cell .lg.mono{font-family:var(--mono);font-weight:500;font-size:.75rem;letter-spacing:.2em}
+@media (max-width:700px){.logo-wall{grid-template-columns:1fr 1fr}}
+
+/* reveal */
+.reveal{opacity:1}
+@media (max-width:520px){
+  .site h1{font-size:2.5rem}
+  .hero-atelier h1{font-size:2.5rem}
+  .proto-intro h1{font-size:2.35rem}
+}
+
+@media (prefers-reduced-motion:no-preference){
+  .reveal{opacity:0;transform:translateY(14px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+  .reveal.in{opacity:1;transform:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
+}
+
+/* prototype footer */
+.proto-end{max-width:1240px;margin:0 auto;padding:clamp(56px,7vw,90px) clamp(20px,4vw,56px) 110px}
+.proto-end h2{font-family:var(--serif);font-weight:400;font-size:clamp(2rem,3.6vw,3rem);margin:0 0 18px;letter-spacing:-.01em}
+.proto-end p{max-width:64ch;color:#4e5357;line-height:1.75;font-size:.9375rem}
+.proto-end ul{margin:24px 0 0;padding:0;list-style:none;border-top:1px solid #cfccc4;max-width:760px}
+.proto-end li{display:flex;justify-content:space-between;gap:24px;padding:14px 0;border-bottom:1px solid #cfccc4;font-size:.875rem}
+.proto-end li span{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:#6b7174}
+</style>
+</head>
+<body>
+
+<div class="proto-bar">
+  <span class="tag">VISUAL PROTOTYPE · 2026-12</span>
+  <nav>
+    <a href="#d1">01 工业</a>
+    <a href="#d2">02 空间</a>
+    <a href="#d3">03 外贸</a>
+    <a href="#notes">说明</a>
+  </nav>
+  <span class="meta">INSTRUMENT SERIF · INTER TIGHT · JETBRAINS MONO</span>
+</div>
+
+<header class="proto-intro">
+  <p class="kicker">b2b-website-builder / P3 + P4 aesthetic upgrade</p>
+  <h1>不是更花，<br/>是更像<em>被设计过</em>。</h1>
+  <p class="lead">下面三个方向用同一套工程标准：真实落地的字体、发丝线层级、非对称构图、克制的强调色。每一版都是一个完整首页的节奏，不是组件清单。示例品牌与文案仅用于判断版式与气质。</p>
+  <div class="proto-notes">
+    <div><b>01 / 字体</b><span>Instrument Serif 做展示层，Inter Tight 做结构层，JetBrains Mono 做参数层。中文走宋体/苹方回退，不再静默掉回系统无衬线。</span></div>
+    <div><b>02 / 构图</b><span>非对称 Hero、发丝数据带、混合跨度 Bento、编辑双栏、错位画廊、索引行。首页至少四种不同构图。</span></div>
+    <div><b>03 / 层级</b><span>卡片几乎退场。用 1px 发丝线、表面色阶差和留白建立层级，圆角降到 1–6px。</span></div>
+    <div><b>04 / 动作</b><span>一个实心主 CTA + 一条下划线文字链接。去掉胶囊徽章、双并排按钮和满屏 eyebrow。</span></div>
+  </div>
+</header>
+
+<!-- ============================================================ 01 INDUSTRIAL -->
+<section class="dir" id="d1" data-theme="industrial">
+  <div class="dir-meta">
+    <div class="dir-meta-top"><span>Direction 01</span><span>Engineering Precision · 工业制造 / 精密零部件</span></div>
+    <h2 class="dir-title">精密，是可以被看见的。</h2>
+    <p class="dir-desc">用技术制图、参数栏和发丝线代替“深色 HUD 卡片”。标题用 Inter Tight 收紧字距，参数全部等宽对齐。气质来自秩序，不来自装饰。</p>
+    <div class="dir-specs">
+      <div class="swatches">
+        <div class="sw"><i style="background:#f2f1ec"></i><b>#F2F1EC</b></div>
+        <div class="sw"><i style="background:#14181b"></i><b>#14181B</b></div>
+        <div class="sw"><i style="background:#1c4a44"></i><b>#1C4A44</b></div>
+        <div class="sw"><i style="background:#b34e28"></i><b>#B34E28</b></div>
+        <div class="sw"><i style="background:#0e1215"></i><b>#0E1215</b></div>
+      </div>
+      <div class="type-spec"><strong>Inter Tight / Inter / JetBrains Mono</strong>display 82 · h2 48 · body 16 · mono 10</div>
+    </div>
+  </div>
+
+  <div class="site">
+    <header class="site-nav"><div class="wrap nav-inner">
+      <a class="wordmark" href="#">NORTHLINE<sup>®</sup></a>
+      <nav class="nav-links"><a href="#">Capabilities</a><a href="#">Materials</a><a href="#">Projects</a><a href="#">Company</a></nav>
+      <a class="nav-cta" href="#">Request a quote <span>↗</span></a>
+    </div></header>
+
+    <section class="hero hero-ind">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Precision components · Since 1998</p>
+          <h1>微米级公差，<br/>零妥协。</h1>
+          <p class="lede">五轴加工、精密装配与全流程检测。为航空、医疗与能源设备提供可追溯的关键零部件，从首件到量产保持同一条质量曲线。</p>
+          <div class="actions">
+            <a class="btn" href="#">获取报价 <span>↗</span></a>
+            <a class="link" href="#">下载能力手册 <span class="arw">→</span></a>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <svg class="tech-drawing" viewBox="0 0 420 310" role="img" aria-label="精密零件剖面示意图">
+            <defs>
+              <pattern id="hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+                <line x1="0" y1="0" x2="0" y2="6" stroke="currentColor" stroke-width=".6" opacity=".28"/>
+              </pattern>
+            </defs>
+            <g fill="none">
+              <line class="dim" x1="10" y1="150" x2="410" y2="150" stroke-dasharray="14 4 2 4" stroke-width=".7"/>
+              <line class="dim" x1="210" y1="12" x2="210" y2="288" stroke-dasharray="14 4 2 4" stroke-width=".7"/>
+              <circle class="ln" cx="210" cy="150" r="112" stroke-width="1"/>
+              <circle class="ln" cx="210" cy="150" r="98" stroke-width=".7" opacity=".7"/>
+              <path d="M210 38 A112 112 0 0 1 306 94 L294 108 A98 98 0 0 0 210 52 Z" fill="url(#hatch)" stroke="none"/>
+              <path d="M210 262 A112 112 0 0 1 114 206 L126 192 A98 98 0 0 0 210 248 Z" fill="url(#hatch)" stroke="none"/>
+              <circle class="ln" cx="210" cy="150" r="60" stroke-width=".9"/>
+              <circle class="key" cx="210" cy="150" r="26" stroke-width="1"/>
+              <g class="ln" stroke-width="1">
+                <circle cx="293" cy="150" r="9"/><circle cx="251.5" cy="222" r="9"/>
+                <circle cx="168.5" cy="222" r="9"/><circle cx="127" cy="150" r="9"/>
+                <circle cx="168.5" cy="78" r="9"/><circle cx="251.5" cy="78" r="9"/>
+              </g>
+              <g class="dim" stroke-width=".7">
+                <line x1="210" y1="150" x2="293" y2="150"/>
+                <line x1="210" y1="150" x2="251.5" y2="222"/>
+                <line x1="210" y1="150" x2="127" y2="150"/>
+              </g>
+              <g class="dim" stroke-width=".7">
+                <line x1="98" y1="286" x2="98" y2="296"/><line x1="322" y1="286" x2="322" y2="296"/>
+                <line x1="98" y1="291" x2="322" y2="291"/>
+                <path d="M104 288l-6 3 6 3M316 288l6 3-6 3" fill="none"/>
+              </g>
+              <line class="key" x1="236" y1="124" x2="330" y2="42" stroke-width=".8"/>
+              <circle class="key" cx="236" cy="124" r="1.8" fill="currentColor" stroke="none"/>
+            </g>
+            <text x="185" y="305">Ø 224.00</text>
+            <text class="key-t" x="336" y="40">Ra 0.4</text>
+            <text x="14" y="140">A—A</text>
+            <text x="300" y="172">Ø 52 H7</text>
+          </svg>
+          <dl class="spec-rail">
+            <div><dt>Material</dt><dd>17-4 PH / Ti-6Al-4V</dd></div>
+            <div><dt>Tolerance</dt><dd>±0.005 mm</dd></div>
+            <div><dt>Surface</dt><dd>Ra 0.4 · anodized</dd></div>
+            <div><dt>Traceability</dt><dd>Lot-level · CMM report</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="proof reveal">
+      <div class="wrap proof-grid">
+        <div class="proof-cell"><span class="proof-num">±0.005<span class="unit">mm</span></span><span class="proof-label">Achievable tolerance</span></div>
+        <div class="proof-cell"><span class="proof-num">5<span class="unit">轴</span></span><span class="proof-label">Simultaneous machining</span></div>
+        <div class="proof-cell"><span class="proof-num">12<span class="unit">天</span></span><span class="proof-label">Typical lead time</span></div>
+        <div class="proof-cell"><span class="proof-num">100<span class="unit">%</span></span><span class="proof-label">CMM inspection</span></div>
+      </div>
+    </section>
+
+    <section class="band reveal">
+      <div class="wrap">
+        <div class="sec-head">
+          <div><p class="eyebrow">Capabilities</p><h2>五条产线，<br/>一个质量体系。</h2></div>
+          <p class="sec-note">从单件打样到年度框架订单，工序不外包，检测数据随批次交付。</p>
+        </div>
+        <div class="bento">
+          <article class="bento-cell span-7">
+            <span class="bento-idx">01 / MILLING</span>
+            <svg class="mini" viewBox="0 0 150 92" fill="none" aria-hidden="true" style="width:158px;top:30px;right:30px">
+              <rect x="10" y="10" width="118" height="70" rx="2" stroke="currentColor" stroke-width="1" opacity=".28"/>
+              <rect x="24" y="23" width="90" height="46" rx="1" stroke="currentColor" stroke-width="1" opacity=".55"/>
+              <path d="M32 31h74v30H32zM40 39h58v14H40z" stroke="currentColor" stroke-width="1" opacity=".35"/>
+              <path d="M24 69 L114 23" stroke="currentColor" stroke-width="1" stroke-dasharray="2 5" opacity=".45"/>
+              <path d="M108 30 C 126 36, 126 56, 104 62" stroke="currentColor" stroke-width="1.4" stroke-dasharray="3 4" opacity=".9"/>
+              <circle cx="108" cy="30" r="3.2" fill="currentColor"/>
+            </svg>
+            <div><h3>五轴联动加工</h3><p>复杂曲面一次装夹完成，减少累积误差与二次定位。</p></div>
+          </article>
+          <article class="bento-cell span-5">
+            <span class="bento-idx">02 / TURNING</span>
+            <div><h3>精密车削</h3><p>细长轴与薄壁件的变形控制，圆度稳定在 3μm 以内。</p></div>
+          </article>
+          <article class="bento-cell span-5">
+            <span class="bento-idx">03 / INSPECTION</span>
+            <div><h3>全检与追溯</h3><p>三坐标、粗糙度仪与影像测量，逐件生成可追溯报告。</p></div>
+          </article>
+          <article class="bento-cell span-7">
+            <span class="bento-idx">04 / ASSEMBLY</span>
+            <div><h3>洁净装配</h3><p>恒温车间内的精密装配与泄漏测试，面向医疗与能源场景。</p></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-tint reveal">
+      <div class="wrap split-sticky">
+        <div class="sticky-head">
+          <p class="eyebrow">Specification</p>
+          <h2>先对齐参数，<br/>再谈价格。</h2>
+          <p class="lede" style="margin-top:16px">常用材料与工艺窗口如下。特殊合金与薄壁结构可单独评审。</p>
+        </div>
+        <div>
+          <table class="spec-table">
+            <caption>Sample data · layout only</caption>
+            <thead><tr><th>Alloy</th><th>Process</th><th class="num">Tolerance</th><th class="num">Max size</th></tr></thead>
+            <tbody>
+              <tr><td>17-4 PH</td><td>5-axis milling</td><td class="num">±0.005 mm</td><td class="num">Ø 420 mm</td></tr>
+              <tr><td>Ti-6Al-4V</td><td>Milling + EDM</td><td class="num">±0.008 mm</td><td class="num">Ø 360 mm</td></tr>
+              <tr><td>6061-T6</td><td>Turning</td><td class="num">±0.005 mm</td><td class="num">Ø 520 mm</td></tr>
+              <tr><td>Inconel 718</td><td>5-axis milling</td><td class="num">±0.010 mm</td><td class="num">Ø 300 mm</td></tr>
+              <tr><td>316L</td><td>Turning + passivation</td><td class="num">±0.006 mm</td><td class="num">Ø 480 mm</td></tr>
+            </tbody>
+          </table>
+          <p class="table-note">Tolerances are project-dependent · CMM report included</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="statement reveal">
+      <div class="wrap statement-inner">
+        <h2>公差不是数字，<br/>是承诺。</h2>
+        <a class="link" href="#">阅读质量手册 <span class="arw">→</span></a>
+      </div>
+    </section>
+
+    <footer class="site-foot"><div class="wrap foot-grid">
+      <div><a class="wordmark" href="#">NORTHLINE<sup>®</sup></a><p style="margin-top:14px;max-width:30ch">Precision components for aerospace, medical and energy systems.</p></div>
+      <div class="foot-col"><b>Capabilities</b><a href="#">Milling</a><br/><a href="#">Turning</a><br/><a href="#">Inspection</a></div>
+      <div class="foot-col"><b>Company</b><a href="#">About</a><br/><a href="#">Certifications</a><br/><a href="#">Careers</a></div>
+      <div class="foot-col"><b>Contact</b><a href="#">rfq@northline.example</a><br/><a href="#">+86 000 0000 0000</a></div>
+      <div class="foot-note"><span>Demo layout · content not factual</span><span>© 2026 Northline</span></div>
+    </div></footer>
+  </div>
+</section>
+
+<!-- ============================================================ 02 ATELIER -->
+<section class="dir" id="d2" data-theme="atelier">
+  <div class="dir-meta">
+    <div class="dir-meta-top"><span>Direction 02</span><span>Editorial Atelier · 家具 / 建材 / 空间产品</span></div>
+    <h2 class="dir-title">让材料自己说话。</h2>
+    <p class="dir-desc">全出血材质图版、错位画廊、宋体/Instrument Serif 大标题。没有卡片、没有阴影盒子，图注像博物馆藏品标签一样克制。</p>
+    <div class="dir-specs">
+      <div class="swatches">
+        <div class="sw"><i style="background:#f8f4ec"></i><b>#F8F4EC</b></div>
+        <div class="sw"><i style="background:#1b1612"></i><b>#1B1612</b></div>
+        <div class="sw"><i style="background:#8a6838"></i><b>#8A6838</b></div>
+        <div class="sw"><i style="background:#731f24"></i><b>#731F24</b></div>
+        <div class="sw"><i style="background:#16110e"></i><b>#16110E</b></div>
+      </div>
+      <div class="type-spec"><strong>Instrument Serif / Inter / JetBrains Mono</strong>display 96 · h2 44 · body 15 · mono 9</div>
+    </div>
+  </div>
+
+  <div class="site site-atelier">
+    <header class="site-nav"><div class="wrap nav-inner">
+      <a class="wordmark" href="#">ATELIER MÛR<sup>®</sup></a>
+      <nav class="nav-links"><a href="#">Collections</a><a href="#">Materials</a><a href="#">Projects</a><a href="#">Studio</a></nav>
+      <a class="nav-cta" href="#">Enquire <span>↗</span></a>
+    </div></header>
+
+    <section class="hero-atelier">
+      <div class="art-plate">
+        <div class="plate-bg plate-stone settle"></div>
+      </div>
+      <div class="wrap">
+        <p class="eyebrow">Whole-house joinery · Est. 2009</p>
+        <h1>让空间，<br/>只剩下<em>材料本身</em>。</h1>
+        <p class="lede">整宅木作、石材与金属收口。为建筑师与私宅业主提供从深化到安装的一体化定制。</p>
+        <div class="actions">
+          <a class="btn" href="#">预约工作室 <span>↗</span></a>
+          <a class="link" href="#">查看项目索引 <span class="arw">→</span></a>
+        </div>
+      </div>
+      <div class="hero-caption">Material study 04<br/>Travertine · smoked oak<br/>1:1 detail</div>
+    </section>
+
+    <section class="proof reveal" style="border-bottom:1px solid var(--line)">
+      <div class="wrap proof-grid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="proof-cell"><span class="proof-num">18<span class="unit">年</span></span><span class="proof-label">Joinery practice</span></div>
+        <div class="proof-cell"><span class="proof-num">240<span class="unit">+</span></span><span class="proof-label">Completed residences</span></div>
+        <div class="proof-cell"><span class="proof-num">6<span class="unit">类</span></span><span class="proof-label">In-house material systems</span></div>
+      </div>
+    </section>
+
+    <section class="band reveal" style="background:var(--bg)">
+      <div class="wrap">
+        <div class="sec-head">
+          <div><p class="eyebrow">Selected work</p><h2>光线落下之前，<br/>先决定收口。</h2></div>
+          <p class="sec-note">每个项目从一块真实材料开始。图版为设计占位，正式站点替换为客户实拍。</p>
+        </div>
+        <div class="gallery">
+          <figure class="g1">
+            <div class="frame"><div class="plate-bg plate-stone"></div></div>
+            <figcaption class="placard"><b>Hillside Residence · 整宅木作</b><span>Hangzhou / 2025</span></figcaption>
+          </figure>
+          <figure class="g2">
+            <div class="frame"><div class="plate-bg plate-walnut"></div></div>
+            <figcaption class="placard"><b>Smoked oak corridor</b><span>Detail 07</span></figcaption>
+          </figure>
+          <figure class="g3">
+            <div class="frame"><div class="plate-bg plate-plaster"></div></div>
+            <figcaption class="placard"><b>Travertine threshold</b><span>Material 02</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-tint reveal">
+      <div class="wrap editorial">
+        <div>
+          <p class="pull">“Detail is not decoration. It is the <em>last 5%</em> that decides how a room ages.”</p>
+          <p class="pull-note">Studio note · 2026</p>
+        </div>
+        <div class="prose">
+          <p>我们不按风格接单。先读空间、光线与使用方式，再决定材料。木饰面、石材、金属与涂装的交接方式在深化阶段全部 1:1 放样。</p>
+          <p>工厂自有 CNC 与恒温涂装线，现场只做安装与收口。这样能把误差留在车间，而不是留在客户家里。</p>
+          <dl class="mat-list">
+            <div><dt>Materials</dt><dd>Oak · walnut · travertine · bronze</dd></div>
+            <div><dt>Finish</dt><dd>Hand-oiled / 7-layer lacquer</dd></div>
+            <div><dt>Scope</dt><dd>Design · fabrication · install</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="band reveal">
+      <div class="wrap">
+        <div class="sec-head">
+          <div><p class="eyebrow">Project index</p><h2>按年份，<br/>而不是按风格。</h2></div>
+          <p class="sec-note">悬停查看细节。索引行让案例本身成为版式的一部分。</p>
+        </div>
+        <div class="index-list">
+          <a class="index-row" href="#"><span class="no">01</span><span class="nm">Hillside Residence</span><span class="loc">Hangzhou</span><span class="yr">2025</span></a>
+          <a class="index-row" href="#"><span class="no">02</span><span class="nm">Long Corridor House</span><span class="loc">Suzhou</span><span class="yr">2024</span></a>
+          <a class="index-row" href="#"><span class="no">03</span><span class="nm">Travertine Apartment</span><span class="loc">Shanghai</span><span class="yr">2024</span></a>
+          <a class="index-row" href="#"><span class="no">04</span><span class="nm">Tea Room, West Lake</span><span class="loc">Hangzhou</span><span class="yr">2023</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="statement reveal" style="background:var(--dark)">
+      <div class="wrap statement-inner">
+        <h2 style="font-family:var(--serif-stack);font-weight:400;letter-spacing:-.01em">We build rooms<br/><em>that outlive trends.</em></h2>
+        <a class="link" href="#">参观工作室 <span class="arw">→</span></a>
+      </div>
+    </section>
+
+    <footer class="site-foot" style="background:var(--dark);color:var(--dark-ink)">
+      <div class="wrap foot-grid">
+        <div><a class="wordmark" href="#">ATELIER MÛR<sup>®</sup></a><p style="margin-top:14px;max-width:28ch;color:var(--dark-muted)">Custom joinery and material systems for architects and private clients.</p></div>
+        <div class="foot-col"><b style="color:var(--dark-ink)">Work</b><a href="#" style="color:var(--dark-muted)">Collections</a><br/><a href="#" style="color:var(--dark-muted)">Projects</a></div>
+        <div class="foot-col"><b style="color:var(--dark-ink)">Studio</b><a href="#" style="color:var(--dark-muted)">About</a><br/><a href="#" style="color:var(--dark-muted)">Journal</a></div>
+        <div class="foot-col"><b style="color:var(--dark-ink)">Contact</b><a href="#" style="color:var(--dark-muted)">studio@atelier-mur.example</a></div>
+        <div class="foot-note" style="border-color:var(--dark-line);color:var(--dark-muted)"><span>Demo layout · content not factual</span><span>© 2026 Atelier Mûr</span></div>
+      </div>
+    </footer>
+  </div>
+</section>
+
+<!-- ============================================================ 03 GLOBAL TRADE -->
+<section class="dir" id="d3" data-theme="trade">
+  <div class="dir-meta">
+    <div class="dir-meta-top"><span>Direction 03</span><span>Global Trade · 外贸出口 / 物流 / OEM</span></div>
+    <h2 class="dir-title">把距离，画成一条线。</h2>
+    <p class="dir-desc">航线图、双语层级、参数表和认证墙建立跨境信任。主色是海事墨绿，信号色只出现在航线和 CTA 上。</p>
+    <div class="dir-specs">
+      <div class="swatches">
+        <div class="sw"><i style="background:#f4f6f3"></i><b>#F4F6F3</b></div>
+        <div class="sw"><i style="background:#0f242b"></i><b>#0F242B</b></div>
+        <div class="sw"><i style="background:#0e3a44"></i><b>#0E3A44</b></div>
+        <div class="sw"><i style="background:#b9741f"></i><b>#B9741F</b></div>
+        <div class="sw"><i style="background:#0b2027"></i><b>#0B2027</b></div>
+      </div>
+      <div class="type-spec"><strong>Inter Tight / Inter / JetBrains Mono</strong>display 80 · h2 46 · body 16 · mono 10</div>
+    </div>
+  </div>
+
+  <div class="site">
+    <header class="site-nav"><div class="wrap nav-inner">
+      <a class="wordmark" href="#">MERIDIAN<sup>®</sup></a>
+      <nav class="nav-links"><a href="#">Products</a><a href="#">Markets</a><a href="#">Compliance</a><a href="#">Company</a></nav>
+      <a class="nav-cta" href="#">Talk to sales <span>↗</span></a>
+    </div></header>
+
+    <section class="hero hero-trade">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Export · 46 markets</p>
+          <h1>从一台设备，<br/>到四十六个码头。</h1>
+          <p class="lede">工业制冷设备的 OEM/ODM 出口。欧盟能效、北美 UL 与中东 SASO 认证齐备，海运、清关与备件网络由同一支团队负责。</p>
+          <div class="actions">
+            <a class="btn" href="#">Get a quotation <span>↗</span></a>
+            <a class="link" href="#">Download catalogue <span class="arw">→</span></a>
+          </div>
+        </div>
+        <div class="hero-visual route-wrap">
+          <svg class="route" viewBox="0 0 440 300" role="img" aria-label="出口航线示意图">
+            <g class="grid">
+              <line x1="40" y1="40" x2="40" y2="260"/><line x1="120" y1="40" x2="120" y2="260"/>
+              <line x1="200" y1="40" x2="200" y2="260"/><line x1="280" y1="40" x2="280" y2="260"/>
+              <line x1="360" y1="40" x2="360" y2="260"/>
+              <line x1="40" y1="60" x2="400" y2="60"/><line x1="40" y1="120" x2="400" y2="120"/>
+              <line x1="40" y1="180" x2="400" y2="180"/><line x1="40" y1="240" x2="400" y2="240"/>
+            </g>
+            <path class="arc" d="M64 220 C 150 210, 180 120, 372 88"/>
+            <path class="arc" d="M64 220 C 170 230, 250 190, 384 158"/>
+            <path class="arc-live" d="M64 220 C 160 250, 290 235, 386 214"/>
+            <circle class="node" cx="64" cy="220" r="5"/>
+            <circle class="node-fill" cx="64" cy="220" r="2"/>
+            <circle class="node" cx="372" cy="88" r="4"/>
+            <circle class="node" cx="384" cy="158" r="4"/>
+            <circle class="node" cx="386" cy="214" r="4"/>
+            <text class="lbl-key" x="18" y="242">NINGBO · CN</text>
+            <text class="lbl" x="330" y="78">ROTTERDAM</text>
+            <text class="lbl" x="340" y="150">JEBEL ALI</text>
+            <text class="lbl" x="330" y="236">LONG BEACH</text>
+            <text class="lbl" x="286" y="122">22–28 DAYS</text>
+          </svg>
+          <div class="route-legend"><span><b>●</b> Active lane</span><span>FOB / CIF</span><span>UL · CE · SASO</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="proof proof-dark reveal">
+      <div class="wrap proof-grid">
+        <div class="proof-cell"><span class="proof-num">46<span class="unit">国</span></span><span class="proof-label">Export markets</span></div>
+        <div class="proof-cell"><span class="proof-num">22<span class="unit">天</span></span><span class="proof-label">Average sea transit</span></div>
+        <div class="proof-cell"><span class="proof-num">98.6<span class="unit">%</span></span><span class="proof-label">On-time shipment</span></div>
+        <div class="proof-cell"><span class="proof-num">3<span class="unit">地</span></span><span class="proof-label">Regional spare hubs</span></div>
+      </div>
+    </section>
+
+    <section class="band reveal">
+      <div class="wrap split-sticky">
+        <div class="sticky-head">
+          <p class="eyebrow">Product matrix</p>
+          <h2>同一套平台，<br/>适配不同电网。</h2>
+          <p class="lede" style="margin-top:16px">按目标市场的电压、能效与认证要求配置，不做二次改装。</p>
+        </div>
+        <div>
+          <table class="spec-table">
+            <caption>Sample data · layout only</caption>
+            <thead><tr><th>Model</th><th class="num">Capacity</th><th class="num">Voltage</th><th>Certification</th></tr></thead>
+            <tbody>
+              <tr><td>MX-120</td><td class="num">120 kW</td><td class="num">380–415 V</td><td>CE · UL</td></tr>
+              <tr><td>MX-240</td><td class="num">240 kW</td><td class="num">440–480 V</td><td>UL · SASO</td></tr>
+              <tr><td>MX-360</td><td class="num">360 kW</td><td class="num">380–415 V</td><td>CE · SASO</td></tr>
+              <tr><td>MX-480</td><td class="num">480 kW</td><td class="num">440–480 V</td><td>UL · CE</td></tr>
+            </tbody>
+          </table>
+          <p class="table-note">Configured per destination grid · spare parts in 3 hubs</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-tint reveal">
+      <div class="wrap">
+        <div class="sec-head">
+          <div><p class="eyebrow">Trusted by</p><h2>合规不是附件，<br/>是入场券。</h2></div>
+          <p class="sec-note">示例 wordmark 仅用于检验信任墙节奏，正式站点替换为已授权客户 Logo。</p>
+        </div>
+        <div class="logo-wall">
+          <div class="logo-cell"><span class="lg">NORDWERK</span></div>
+          <div class="logo-cell"><span class="lg serif">Atlas Foods</span></div>
+          <div class="logo-cell"><span class="lg mono">HELIOS</span></div>
+          <div class="logo-cell"><span class="lg">KAIROS</span></div>
+          <div class="logo-cell"><span class="lg mono">VANTA</span></div>
+          <div class="logo-cell"><span class="lg serif">Blue Harbour</span></div>
+          <div class="logo-cell"><span class="lg">OSTWIND</span></div>
+          <div class="logo-cell"><span class="lg mono">FJORD</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="statement reveal">
+      <div class="wrap statement-inner">
+        <h2>先有合规，<br/>再谈速度。</h2>
+        <a class="link" href="#">和出口工程师聊一次 <span class="arw">→</span></a>
+      </div>
+    </section>
+
+    <footer class="site-foot"><div class="wrap foot-grid">
+      <div><a class="wordmark" href="#">MERIDIAN<sup>®</sup></a><p style="margin-top:14px;max-width:30ch">Industrial refrigeration, configured for the destination grid.</p></div>
+      <div class="foot-col"><b>Products</b><a href="#">MX series</a><br/><a href="#">Custom OEM</a><br/><a href="#">Spare parts</a></div>
+      <div class="foot-col"><b>Markets</b><a href="#">Europe</a><br/><a href="#">Middle East</a><br/><a href="#">North America</a></div>
+      <div class="foot-col"><b>Contact</b><a href="#">sales@meridian.example</a><br/><a href="#">+86 000 0000 0000</a></div>
+      <div class="foot-note"><span>Demo layout · content not factual</span><span>© 2026 Meridian</span></div>
+    </div></footer>
+  </div>
+</section>
+
+<section class="proto-end" id="notes">
+  <h2>这版原型想验证什么</h2>
+  <p>如果这三个方向的气质是对的，下一步就把它们实现成 skill 里的真实资产：section 组件库、三套整页配方、自托管字体包、以及自动化的视觉质检。原型里的数字与 Logo 是版式占位，正式建站时仍然只使用 <code>facts.json</code> 中已核实的内容。</p>
+  <ul>
+    <li><span>字体</span>Instrument Serif + Inter Tight + JetBrains Mono，中文走宋体/苹方回退</li>
+    <li><span>构图</span>每页 ≥ 4 种不同构图，卡片网格最多 1 处</li>
+    <li><span>层级</span>发丝线 + 表面色阶，圆角 1–6px，无重阴影</li>
+    <li><span>动作</span>1 个实心 CTA + 1 条下划线文字链接，全页 ≤ 3 个 eyebrow</li>
+    <li><span>素材</span>无实拍时用 ArtPlate 抽象材质图版，不冒充工厂照</li>
+  </ul>
+</section>
+
+<script>
+const io = new IntersectionObserver((entries) => {
+  for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+</script>
+</body>
+</html>
