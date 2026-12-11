@@ -9,24 +9,24 @@ Always extract and preserve the client's real Brand VI colors (primary brand anc
 
 | Role | Token | Default Hex | Contrast check |
 |---|---|---|---|
-| Light canvas | `--color-surface` | `#faf6f0` | warm alabaster / travertine |
-| Light alt / recessed | `--color-surface-alt` | `#f2eae0` | warm stone |
-| Primary ink | `--color-ink` | `#1c1613` | 16.6:1 vs `#faf6f0` |
-| Muted ink | `--color-ink-muted` | `#5b4e47` | 7.3:1 vs `#faf6f0` |
-| Hairline border | `--color-line` / `--color-line-strong` | `#e4d9cc` / `#cbbba8` | — |
-| Dark canvas | `--color-surface-dark` | `#171210` | deep smoked walnut |
-| Dark card | `--color-surface-dark-alt` | `#231b17` | — |
-| Dark elevated | `--color-surface-dark-elevated` | `#302520` | — |
-| Dark primary ink | `--color-ink-on-dark` | `#faf6f0` | 16.9:1 vs `#171210` |
-| Dark muted ink | `--color-ink-on-dark-muted` | `#c8bbb0` | 9.3:1 vs `#171210` |
-| Brand / metallic accent | `--color-brand` / `--color-brand-on-dark` | `#8a6838` / `#d4b17a` | 5.0:1 light / 9.2:1 dark |
-| Brand tint | `--color-brand-tint` | `#f4ece1` | — |
-| Single CTA accent | `--color-accent` / `--color-accent-hover` | `#7a1c24` / `#5d141a` | 8.9:1 white text on accent |
+| Light canvas | `--color-surface` | `#f8f4ec` | warm alabaster / travertine |
+| Light alt / recessed | `--color-surface-alt` | `#efe7da` | warm stone |
+| Primary ink | `--color-ink` | `#1b1612` | 15.9:1 vs `#f8f4ec` |
+| Muted ink | `--color-ink-muted` | `#6a5d51` | 5.9:1 vs `#f8f4ec` |
+| Hairline border | `--color-line` / `--color-line-strong` | `#e0d4c3` / `#c7b5a0` | — |
+| Dark canvas | `--color-surface-dark` | `#16110e` | deep smoked walnut |
+| Dark card | `--color-surface-dark-alt` | `#221a15` | — |
+| Dark elevated | `--color-surface-dark-elevated` | `#2c211a` | — |
+| Dark primary ink | `--color-ink-on-dark` | `#f7f1e8` | 16.9:1 vs `#16110e` |
+| Dark muted ink | `--color-ink-on-dark-muted` | `#bfb0a1` | 8.9:1 vs `#16110e` |
+| Brand / metallic accent | `--color-brand` / `--color-brand-on-dark` | `#8a6838` / `#d8b784` | 4.6:1 light / 9.4:1 dark |
+| Brand tint | `--color-brand-tint` | `#eee3d2` | — |
+| Single CTA accent | `--color-accent` / `--color-accent-hover` | `#731f24` / `#5c171b` | 10.8:1 white text on accent |
 
 ## 2. Editorial Typography (Anti-Template Rules)
-- **Display / H1–H2**: High-contrast architectural serif (`"Cormorant Garamond", "Baskerville", "Didot", Georgia, serif`), **light-to-regular weight (`300` / `400`, never heavy bold blocks)**, `letter-spacing: -0.025em`, `line-height: 1.06`.
+- **Display / H1–H2**: High-contrast architectural serif (`"Instrument Serif", "Songti SC", "Noto Serif SC", Georgia, serif`), **weight `400` only (Instrument Serif has one weight), never heavy bold blocks**, `letter-spacing: -0.015em`, `line-height: 0.98`.
 - **Scale Jump (≥ 3.5x)**: Hero display headline `clamp(2.85rem, 2rem + 4.2vw, 5rem)` (`~80px` desktop) vs `16px` body. Strong scale contrast signals editorial luxury immediately.
-- **Body**: Clean humanist/geometric sans (`"Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif`), `16px`, `line-height: 1.65` (Latin) / `1.78` (CJK), measure capped at `54ch`.
+- **Body**: Clean humanist/geometric sans (`"Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif`), `16px`, `line-height: 1.65` (Latin) / `1.78` (CJK), measure capped at `58ch`.
 - **Zero Eyebrow Spam**: Never stack an ALL-CAPS eyebrow label above every section heading. Use generous whitespace, delicate section numerals (`01`), or sentence-case kickers sparingly (max 2–3 per page).
 - **Minimal Text Links**: Prefer crisp underlined editorial links (`Explore the Collection —`) alongside one primary brand CTA; never make every button all-caps.
 
@@ -42,4 +42,4 @@ Always extract and preserve the client's real Brand VI colors (primary brand anc
 3. **Progressive Scroll Parallax**: Under `@supports (animation-timeline: view())` and `prefers-reduced-motion: no-preference`, architectural imagery shifts subtly (`≤ 6%` vertical transform, zero JS, zero layout thrash).
 
 ## 5. Companion Astro Components
-Use `HeroFullBleed.astro`, `EditorialGallery.astro`, `ProjectCards.astro`, and `<Header overlay={true} />` from `templates/astro/src/components/`.
+Use `HeroEditorial.astro`, `GalleryStagger.astro`, `ProjectIndex.astro`, `EditorialSplit.astro`, and `<Header overlay={true} />`. Start from `templates/pages/home-atelier.astro`.

@@ -1,0 +1,94 @@
+---
+/**
+ * SpecTable — semantic comparison table with horizontal hairlines only.
+ * Numeric columns are right-aligned and tabular; the first column sticks on narrow screens.
+ * With a heading, it renders as a sticky 5/7 split (heading left, table right).
+ */
+export interface Column {
+  label: string;
+  numeric?: boolean;
+}
+
+export interface Row {
+  cells: string[];
+  href?: string;
+}
+
+export interface Props {
+  eyebrow?: string;
+  heading?: string;
+  note?: string;
+  caption?: string;
+  columns: Column[];
+  rows: Row[];
+  tone?: 'light' | 'alt';
+}
+
+const { eyebrow, heading, note, caption, columns, rows, tone = 'light' } = Astro.props;
+---
+
+<section
+  class:list={['section', tone === 'alt' && 'section-alt']}
+  data-composition="spec-table"
+  data-surface={tone === 'alt' ? 'alt' : 'light'}
+>
+  <div class:list={['container', heading && 'spec-layout']}>
+    {heading && (
+      <div class="spec-aside">
+        {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+        <h2>{heading}</h2>
+        {note && <p class="spec-aside-note">{note}</p>}
+      </div>
+    )}
+
+    <div class="spec-main">
+      <div class="spec-table-wrap">
+        <table class="spec-table">
+          {caption && <caption>{caption}</caption>}
+          <thead>
+            <tr>
+              {columns.map((column) => (
+                <th scope="col" class={column.numeric ? 'num' : undefined}>{column.label}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr>
+                {row.cells.map((cell, i) => (
+                  <td class={columns[i]?.numeric ? 'num' : undefined}>
+                    {i === 0 && row.href ? <a href={row.href} class="row-link">{cell}</a> : cell}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {!heading && note && <p class="table-note">{note}</p>}
+    </div>
+  </div>
+</section>
+
+<style>
+  .spec-layout { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
+  .spec-aside { position: sticky; top: 6rem; }
+  .spec-aside h2 { max-width: 16ch; margin-bottom: 1rem; }
+  .spec-aside-note { margin: 0; font-size: var(--text-small); line-height: 1.7; color: var(--color-ink-muted); max-width: 36ch; }
+  .row-link { color: inherit; text-decoration: none; border-bottom: 1px solid var(--color-line-strong); }
+  .row-link:hover { border-color: var(--color-ink); }
+  @media (max-width: 860px) {
+    .spec-layout { grid-template-columns: 1fr; }
+    .spec-aside { position: static; }
+  }
+  @media (max-width: 700px) {
+    .spec-table th:first-child,
+    .spec-table td:first-child {
+      position: sticky; left: 0; z-index: 1;
+      background: var(--color-surface);
+      box-shadow: 1px 0 0 var(--color-line);
+    }
+    .section-alt .spec-table th:first-child,
+    .section-alt .spec-table td:first-child { background: var(--color-surface-alt); }
+  }
+</style>

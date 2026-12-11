@@ -1,0 +1,78 @@
+---
+/**
+ * CapabilityBento — mixed-span, frameless plates. No border + radius + shadow triple.
+ * Spans must add up to a balanced 12-column grid (7+5 / 5+7 / 4+8).
+ */
+export interface BentoItem {
+  index?: string;
+  title: string;
+  description: string;
+  /** 12-column span. Defaults alternate 7/5/5/7. */
+  span?: number;
+  /** Trusted inline SVG markup supplied by the page template. */
+  drawingHtml?: string;
+}
+
+export interface Props {
+  eyebrow?: string;
+  heading: string;
+  note?: string;
+  items: BentoItem[];
+}
+
+const { eyebrow, heading, note, items } = Astro.props;
+const defaultSpans = [7, 5, 5, 7];
+---
+
+<section class="section section-alt" data-composition="bento" data-surface="alt" style="border-block:1px solid var(--color-line)">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+        <h2>{heading}</h2>
+      </div>
+      {note && <p class="note">{note}</p>}
+    </div>
+
+    <div class="bento-grid">
+      {items.map((item, i) => (
+        <article
+          class="bento-cell"
+          style={`grid-column:span ${item.span ?? defaultSpans[i % defaultSpans.length]};--reveal-index:${i}`}
+          data-reveal
+        >
+          <div class="bento-top">
+            <span class="bento-idx">{item.index ?? String(i + 1).padStart(2, '0')}</span>
+            {item.drawingHtml && (
+              <div class="bento-drawing" aria-hidden="true" set:html={item.drawingHtml} />
+            )}
+          </div>
+          <div>
+            <h3>{item.title}</h3>
+            <p>{item.description}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .bento-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0.75rem; }
+  .bento-cell {
+    display: flex; flex-direction: column; justify-content: space-between; gap: 2.5rem;
+    min-height: 15.625rem; padding: 1.625rem 1.625rem 1.75rem;
+    background: color-mix(in srgb, var(--color-surface) 55%, var(--color-surface-alt));
+    border-top: 1px solid var(--color-line-strong);
+    transition: background-color var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
+  }
+  .bento-cell:hover { background: color-mix(in srgb, var(--color-surface-alt) 55%, var(--color-surface)); transform: translateY(-2px); }
+  .bento-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+  .bento-idx { font-family: var(--font-mono); font-size: 0.59375rem; letter-spacing: 0.12em; color: var(--color-ink-muted); }
+  .bento-drawing { width: 9.875rem; max-width: 42%; color: var(--color-ink-muted); opacity: .9; }
+  .bento-cell h3 { font-family: var(--font-display); font-size: clamp(1.2rem, 1.6vw, 1.55rem); font-weight: 600; letter-spacing: -0.02em; margin: 0 0 0.5rem; }
+  .bento-cell p { font-size: var(--text-small); line-height: 1.65; color: var(--color-ink-muted); margin: 0; max-width: 34ch; }
+  @media (max-width: 760px) {
+    .bento-cell { grid-column: 1 / -1 !important; min-height: 0; }
+  }
+</style>

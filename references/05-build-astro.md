@@ -13,23 +13,38 @@ npm install -D wrangler           # for P6 Cloudflare deployment
 ```
 Then copy the starter files from [templates/astro/](../templates/astro/) into the project root
 (`src/styles/global.css`, `src/scripts/reveal.ts`, `src/scripts/rfq.ts`,
-`src/layouts/BaseLayout.astro`, `src/components/Header.astro`, `src/components/HeroSplit.astro`,
-`src/components/MetricsBand.astro`, `src/components/BentoCapabilities.astro`,
-`src/components/SpecSelector.astro`, `src/components/FaqSection.astro`,
-`src/components/ProcessSticky.astro`, `src/components/LogoWall.astro`,
-`src/components/HeroFullBleed.astro`, `src/components/EditorialGallery.astro`,
-`src/components/ProjectCards.astro`, `src/components/RfqForm.astro`, `src/components/Footer.astro`,
+`src/layouts/BaseLayout.astro`, `src/components/Header.astro`, `src/components/Footer.astro`,
+`src/components/RfqForm.astro`, `src/components/FaqSection.astro`, `src/components/SpecSelector.astro`,
 `src/components/Seo.astro`, `src/components/Fact.astro`,
+`src/sections/ArtPlate.astro`, `src/sections/HeroSpec.astro`, `src/sections/HeroEditorial.astro`,
+`src/sections/ProofBand.astro`, `src/sections/CapabilityBento.astro`, `src/sections/ProcessRail.astro`,
+`src/sections/SpecTable.astro`, `src/sections/DarkStatement.astro`, `src/sections/EditorialSplit.astro`,
+`src/sections/GalleryStagger.astro`, `src/sections/TrustWall.astro`, `src/sections/ProjectIndex.astro`,
+`src/sections/CtaClose.astro`,
 `src/lib/facts.ts`, `src/lib/llms.ts`, `src/lib/robots.ts`, `src/pages/llms.txt.ts`,
 `src/pages/llms.[locale].txt.ts`, `src/pages/llms-full.txt.ts`, `src/pages/robots.txt.ts`,
-`src/styles/fonts.css`, `public/logo.svg`, `public/favicon.svg`, `public/og-image.png`,
+`src/styles/fonts.css`, `public/logo.svg`, `public/logo-light.svg` (overlay header), `public/favicon.svg`, `public/og-image.png`,
 `public/fonts/*` (self-hosted Latin faces + OFL), `public/_headers`, `wrangler.jsonc`), and replace the `@theme` +
 `:root` blocks in `global.css` with the frozen
 `.site-brief/tokens.css` (or `@import "../../.site-brief/tokens.css";`). Both files declare the
 same token names, so no utility class should lose its variable after the swap. Use the copied
 components as the visual baseline (adapting copy, SVG schematics, and props to the approved
-direction; use `HeroFullBleed`, `EditorialGallery`, and `ProjectCards` for `editorial-atelier`
-spatial/product brands) instead of writing bare wireframe HTML.
+direction). Start from the matching page recipe in `templates/pages/` instead of writing bare
+wireframe HTML: `home-industrial`, `home-export`, or `home-atelier`; `product-detail` and `about`
+cover inner pages. Change at least three things in a recipe (brand colour, font role, visual
+anchor) before shipping it.
+
+### 1.5 Choose a page recipe (do not start from a blank page)
+Copy the closest file from [templates/pages/](../templates/pages/) to the project's `src/pages/`:
+`home-industrial` (precision manufacturing), `home-atelier` (furniture / materials / spatial),
+`home-export` (export / logistics / OEM), plus `product-detail` and `about` for inner pages.
+Keep the import paths (`../layouts/...`, `../sections/...`). Then:
+
+- Change at least three things: brand colour, font role, and the visual anchor (drawing / photo /
+  diagram). Never ship a recipe verbatim.
+- Replace every block marked `DEMO_COPY` with client copy and verified facts.
+- Keep the section order unless the approved `ui-architecture/<page>.md` says otherwise; it is the
+  composition rhythm that makes the page look designed.
 
 For **images**, register every file under `public/images/` in `.site-brief/assets.json` (from
 `templates/assets.template.json`) with `status`, `source`, `license`, `isRealClientAsset`,
@@ -76,8 +91,9 @@ src/
   lib/llms.ts              # route discovery + llms.txt / llms-full.txt builders
   lib/robots.ts            # robots.txt policy builder
   layouts/BaseLayout.astro # html lang, skip link, header/footer, Seo, reveal script
-  components/              # Header, Footer, Hero, ProofStrip, CardGrid, CTA, RfqForm, Fact, Seo
-  pages/                   # one file per sitemap entry; slugs exactly as sitemap.md
+  components/              # Header, Footer, RfqForm, FaqSection, SpecSelector, Seo, Fact
+  sections/                # 13 composition components (hero, proof, bento, table, gallery…)
+  pages/                   # one file per sitemap entry; start from templates/pages/
 public/                    # logo.svg, favicon.svg, og-image.png (1200x630), fonts/ (self-hosted Latin), _headers
 worker/rfq.ts              # only when the client has no backend (see 07-deploy-cloudflare.md §5)
 ```
@@ -142,7 +158,7 @@ worker/rfq.ts              # only when the client has no backend (see 07-deploy-
   and caps at 2,000 static + 100 dynamic rules. See `07-deploy-cloudflare.md` §2.
 - **Visual assets & SVG surface contrast**: Physical-product / manufacturing sites must not ship
   photo-free pages (only logo + line SVGs); collect or fetch real client/factory/product photos in P1/P3
-  and register them in `.site-brief/assets.json`. Any custom inline SVG placed in `<HeroSplit slot="visual">`
+  and register them in `.site-brief/assets.json`. Any custom inline SVG placed in `<HeroSpec slot="drawing">`
   must use `var(--panel-ink)`, `var(--panel-accent)`, and `var(--panel-line)` (never `--color-ink-on-dark`
   inside light `editorial`/`product` panels).
 - **Chinese site eyebrow restraint**: On `zh-CN` pages, never paste decorative ALL-CAPS English preset
@@ -160,8 +176,17 @@ worker/rfq.ts              # only when the client has no backend (see 07-deploy-
 ```bash
 npm run build   # must pass with zero errors
 grep -rnE "TODO|Lorem|PENDING|待确认|\{\{" src/ public/ || echo "clean"
+grep -rn "DEMO_COPY" src/ || echo "demo copy clean"
 # Verify Gate 3 token freeze: no hard-coded hex colors outside global.css
 grep -rnE "#[0-9a-fA-F]{3,8}\b" src/ --exclude="global.css" || echo "tokens clean"
 # Verify no unresolved dynamic route leaked into llms.txt
 grep -nE "\[(\.\.\.)?[a-z0-9_-]+\]" dist/llms.txt dist/llms-full.txt || echo "llms routes clean"
 ```
+
+Then run P4.5 (not P5 yet):
+```bash
+node <skill>/scripts/check_aesthetics.mjs --url http://localhost:4321 \
+  --start "npm run preview" --out .site-brief/design-review --pages /,/products/,/about/
+```
+Open the screenshots, fill `design-review/record.md`, fix hard blockers, and re-run. Do not hand a
+page with aesthetic blockers to P5.

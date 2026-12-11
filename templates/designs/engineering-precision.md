@@ -7,19 +7,19 @@
 
 | Role | Token | Hex | Contrast check |
 |---|---|---|---|
-| Light canvas | `--color-surface` | `#ffffff` | — |
-| Light alt / recessed | `--color-surface-alt` | `#f4f5f7` | — |
-| Primary ink | `--color-ink` | `#111418` | 18.4:1 vs `#ffffff` |
-| Muted ink | `--color-ink-muted` | `#4a525c` | 7.7:1 vs `#ffffff` |
-| Hairline border | `--color-line` / `--color-line-strong` | `#dde1e6` / `#c3c9d1` | — |
-| Dark canvas | `--color-surface-dark` | `#0f1318` | — |
-| Dark card | `--color-surface-dark-alt` | `#171d26` | — |
-| Dark elevated | `--color-surface-dark-elevated` | `#1e2632` | — |
-| Dark primary ink | `--color-ink-on-dark` | `#f2f4f7` | 16.5:1 vs `#0f1318` |
-| Dark muted ink | `--color-ink-on-dark-muted` | `#a7b0bd` | 7.8:1 vs `#0f1318` |
-| Brand primary | `--color-brand` / `--color-brand-on-dark` | `#0b4f8a` / `#7fb2e5` | 8.2:1 light / 7.5:1 dark |
-| Brand tint | `--color-brand-tint` | `#eef5fc` | — |
-| Single CTA accent | `--color-accent` / `--color-accent-hover` | `#c2410c` / `#9a3412` | 5.1:1 white text on accent |
+| Light canvas | `--color-surface` | `#f2f1ec` | warm stone, never pure #fff |
+| Light alt / recessed | `--color-surface-alt` | `#e9e8e2` | — |
+| Primary ink | `--color-ink` | `#14181b` | 14.8:1 vs `#f2f1ec` |
+| Muted ink | `--color-ink-muted` | `#596269` | 5.6:1 vs `#f2f1ec` |
+| Hairline border | `--color-line` / `--color-line-strong` | `#d5d3cb` / `#b7b5ac` | — |
+| Dark canvas | `--color-surface-dark` | `#0e1215` | — |
+| Dark card | `--color-surface-dark-alt` | `#171d22` | — |
+| Dark elevated | `--color-surface-dark-elevated` | `#1f262c` | — |
+| Dark primary ink | `--color-ink-on-dark` | `#eef0ee` | 16.1:1 vs `#0e1215` |
+| Dark muted ink | `--color-ink-on-dark-muted` | `#98a4a6` | 7.1:1 vs `#0e1215` |
+| Brand primary | `--color-brand` / `--color-brand-on-dark` | `#1c4a44` / `#7fb9ae` | 8.8:1 light / 8.2:1 dark |
+| Brand tint | `--color-brand-tint` | `#dfe8e4` | — |
+| Single CTA accent | `--color-accent` / `--color-accent-hover` | `#b34e28` / `#963d1f` | 5.2:1 white text on accent |
 
 If the client has an existing brand primary, replace `--color-brand` (and adjust `--color-brand-on-dark` + `--color-brand-tint` to pass ≥ 4.5:1) while keeping the neutral slate scale untouched.
 
@@ -33,24 +33,26 @@ If the client has an existing brand primary, replace `--color-brand` (and adjust
 - **Crisp geometry**: `--radius-sm: 4px`, `--radius-md: 6px`, `--radius-lg: 10px`. Avoid pillowy 20px+ corners.
 - **Hairline-first**: Prefer `1px solid var(--color-line)` dividers and `.hairline-grid` over heavy drop shadows.
 - **Atmosphere**: Apply `.bg-engineering-grid` (32px, 3.5% ink) + `.bg-ambient-glow` on the Hero section only.
-- **Dark HUD cards**: `.card-dark` with subtle `inset 0 1px 0 rgba(242,244,247,0.07)` top highlight.
-- **Buttons**: Sharp 6px–8px radius, top inner highlight on `.btn-primary`, 160ms `ease-out` hover lift (`-1px`).
+- **Hairline spec rail**: parameters sit in a `1px` rule stack (`.spec-rail`), never inside a rounded dark HUD card.
+- **Buttons**: 3px radius, no inner highlight, 160ms `ease-out` hover lift (`-1px`).
 
 ## 4. Art Direction (When Client Lacks Studio Photos)
-- **Hero right panel**: Use `HeroSplit.astro` with a **Dark Spec HUD** (`MODEL-CODE`, `VERIFIED` pill, 4 key parameters in `tabular-nums`, and an inline SVG cross-section / fluid-flow / tolerance schematic). Never use an empty grey box.
+- **Hero right panel**: Use `HeroSpec.astro` with a technical drawing (`slot="drawing"`) and a 4-row hairline spec rail (`tabular-nums`). Never use an empty grey box or a rounded dark HUD card.
 - **Capability / Process visuals**: Inline SVG technical schematics (`stroke-width: 1.5`, dashed flow lines, callout nodes) or clean `<table>` spec matrices.
 - **Icons**: Lucide 1.5px stroke (`currentColor`, `20px`), mono-colored.
 
 ## 5. Home Page Section Rhythm (Zero Consecutive Same-Composition)
 1. **Sticky Glass Header** (`Header.astro`) — Logo, ≤ 5 nav links, locale toggle, high-contrast RFQ CTA.
-2. **Asymmetric Split Hero (7/5)** (`HeroSplit.astro`) — `.bg-engineering-grid` + `.bg-ambient-glow`, `.badge-pill`, H1, answer-first GEO summary, dual CTAs + Dark Spec HUD.
-3. **Full-Width Dark Hairline Metrics** (`MetricsBand.astro`) — 3–4 verified metrics (`founded_year`, `countries_served`, `certifications`) with `asOf` dates.
-4. **Asymmetric Bento Capabilities** (`BentoCapabilities.astro`) — 1 featured 2-column card (core product line + SVG diagram) + 3 compact cards.
-5. **Interactive Spec Selector Table** (`SpecSelector.astro`) — Filterable semantic HTML `<table>` linking directly to `/contact/?product=<model>`.
-6. **Buyer FAQ** — 4–6 concrete engineering/procurement Q&As matching `FAQPage` JSON-LD verbatim.
-7. **Dark Multi-Column Footer** (`Footer.astro`) — Legal name, cert badges, `/llms.txt`, ICP/privacy.
+2. **Asymmetric Split Hero (7/5)** (`HeroSpec.astro`) — faint engineering grid, H1, answer-first GEO summary, 1 solid CTA + 1 text link, technical drawing + hairline spec rail.
+3. **Hairline Proof Band** (`ProofBand.astro`, `tone="light"`) — 3–4 verified metrics with `asOf` dates, no cards.
+4. **Mixed-Span Capability Bento** (`CapabilityBento.astro`) — 7/5 + 5/7 frameless plates, one technical SVG.
+5. **Sticky Process Rail** (`ProcessRail.astro`) — numbered rows for DFM → first article → production.
+6. **Interactive Spec Selector / Matrix** (`SpecSelector.astro` or `SpecTable.astro`) — semantic `<table>` linking to `/contact/?product=<model>`.
+7. **Dark Statement** (`DarkStatement.astro`) — one quality/commitment line + text CTA.
+8. **Buyer FAQ** (`FaqSection.astro`) — 4–6 concrete engineering/procurement Q&As matching `FAQPage` JSON-LD verbatim.
+9. **Footer** (`Footer.astro`) — Legal name, cert badges, `/llms.txt`, ICP/privacy.
 
 ## 6. Do's & Don'ts + Responsive Behavior
-- **Do**: Alternate light grid sections with `#0f1318` dark bands; align all numbers with `tabular-nums`; keep border depth crisp (Supabase-style luminance steps on dark).
-- **Don't**: Never use pillowy 24px corners, generic purple-blue gradients, or empty grey placeholder boxes.
+- **Do**: Use one dark statement section and one hairline data section; align all numbers with `tabular-nums`; keep borders whisper-quiet.
+- **Don't**: Never use pillowy 24px corners, rounded dark HUD cards, generic purple-blue gradients, or empty grey placeholder boxes.
 - **Mobile (390px)**: Stack 7/5 hero and 3-col Bento into 1 column; wrap spec tables in `.table-wrap` (`overflow-x: auto`) so the page never overflows horizontally.

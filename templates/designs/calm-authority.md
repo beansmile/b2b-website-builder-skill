@@ -22,7 +22,7 @@
 | Single CTA accent | `--color-accent` / `--color-accent-hover` | `#9a3412` / `#7c2d12` | 7.0:1 white text on accent |
 
 ## 2. Typography & Editorial Hierarchy
-- **Display / H1–H2**: Serif display pairing — `"Noto Serif SC", "Songti SC", "Georgia", serif` (subsetted ≤ 60KB if webfont used, or system serif) for Latin/CJK editorial authority; weight `600`/`700`, `letter-spacing: -0.02em`, generous line-height `1.22`.
+- **Display / H1–H2**: Serif display — `"Instrument Serif", "Songti SC", "Noto Serif SC", Georgia, serif` (Instrument Serif ships self-hosted; CJK falls back to Songti). Weight `400`, `letter-spacing: -0.015em`, line-height `1.05`.
 - **Body**: `"Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif`, `17px` (`1.0625rem`), `line-height: 1.78` (CJK) / `1.62` (Latin), measure capped at `62ch`.
 - **Eyebrows**: `0.75rem`, uppercase, `letter-spacing: 0.12em`, muted warm ink.
 

@@ -1,0 +1,52 @@
+# P4.5 Design Review Record
+
+Project: {{PROJECT_NAME}}
+Date: {{DATE}}
+Reviewer: {{AGENT_OR_HUMAN}}
+Pages reviewed: {{PAGES}}
+Aesthetic score: {{SCORE}}/100 · hard blockers: {{BLOCKERS}}
+
+Screenshots: `design-review/desktop-*.png`, `design-review/mobile-*.png`
+
+## Findings
+
+Score each question from the screenshots and the running site. Record the concrete fix, not an opinion.
+
+| # | Question | Finding | Fix applied | Status |
+|---|---|---|---|---|
+| 1 | 首屏是否有清晰的视觉主角，而不是标题+说明+按钮三件套？ | | | |
+| 2 | H1 与正文是否有 ≥3.2× 的尺度对比？ | | | |
+| 3 | 首屏是否只有 1 个实心 CTA + 1 条文字链接？ | | | |
+| 4 | 全页是否有 ≥4 种构图，且相邻 section 不重复？ | | | |
+| 5 | 明暗极性是否形成节奏，且暗场为 1–2 处？ | | | |
+| 6 | 卡片网格是否 ≤1 处，且没有"边框+圆角+阴影"三件套？ | | | |
+| 7 | 边框是否几乎看不见，层级主要靠表面色阶与留白？ | | | |
+| 8 | eyebrow / kicker 是否 ≤3 个，且没有满屏大写英文？ | | | |
+| 9 | 图片/图版是否有统一色调与图注，且没有灰色空占位？ | | | |
+| 10 | 手机首屏是否在一屏内看到标题、一句说明和 CTA，且无孤字/重叠？ | | | |
+
+## Round log
+
+### Round 1
+
+- Command: `node <skill>/scripts/check_aesthetics.mjs --url <url> --out .site-brief/design-review`
+- Score before:
+- Blockers fixed:
+- Advisories accepted (with reason):
+- Changed files:
+
+### Round 2 (only if needed)
+
+- Score before:
+- Blockers fixed:
+- Remaining advisories:
+- Reason to stop:
+
+## Sign-off
+
+- [ ] 0 hard blockers
+- [ ] Score ≥85
+- [ ] Mobile checked at 390px
+- [ ] Real fonts confirmed (`document.fonts.check`) when serif/mono are used
+- [ ] All accepted advisories listed above
+- [ ] `grep -rn "DEMO_COPY" src/` is empty

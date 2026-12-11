@@ -2,11 +2,11 @@
 # Full P5 verification: Playwright checks → Lighthouse → merged report. Exit 1 if blockers.
 # Usage: run_verification.sh --url http://localhost:4321 [--project .] [--facts path] [--out path]
 #                            [--pages /,/about] [--start "npm run preview"] [--limit N]
-#                            [--no-lighthouse] [--skip-external] [--max-pages N]
+#                            [--no-lighthouse] [--no-aesthetics] [--skip-external] [--max-pages N]
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-PROJECT="."; URL=""; FACTS=""; OUT=""; PAGES=""; START_CMD=""; LH=1; LH_ARGS=(); EXTRA=()
+PROJECT="."; URL=""; FACTS=""; OUT=""; PAGES=""; START_CMD=""; LH=1; AESTH=1; LH_ARGS=(); EXTRA=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --project) PROJECT="$2"; shift 2;;
@@ -18,6 +18,7 @@ while [[ $# -gt 0 ]]; do
     --limit) LH_ARGS+=(--limit "$2"); shift 2;;
     --max-pages) EXTRA+=(--max-pages "$2"); shift 2;;
     --no-lighthouse) LH=0; shift;;
+    --no-aesthetics) AESTH=0; shift;;
     --skip-external) EXTRA+=(--skip-external); shift;;
     *) echo "Unknown arg: $1" >&2; exit 2;;
   esac
@@ -76,6 +77,14 @@ ARGS=(--url "$URL" --out "$OUT")
 [[ -n "$PAGES" ]] && ARGS+=(--pages "$PAGES")
 VERIFY_STATUS=0
 node "$HERE/verify_site.mjs" "${ARGS[@]}" ${EXTRA[@]+"${EXTRA[@]}"} || VERIFY_STATUS=$?
+
+if [[ $AESTH -eq 1 ]]; then
+  AESTH_ARGS=(--url "$URL" --out "$OUT/design-review")
+  [[ -n "$PAGES" ]] && AESTH_ARGS+=(--pages "$PAGES")
+  AESTH_STATUS=0
+  node "$HERE/check_aesthetics.mjs" "${AESTH_ARGS[@]}" || AESTH_STATUS=$?
+  [[ $AESTH_STATUS -gt 1 ]] && echo "Aesthetic review could not run (exit $AESTH_STATUS); the report will note it as skipped." >&2
+fi
 
 if [[ $LH -eq 1 ]]; then
   LH_STATUS=0

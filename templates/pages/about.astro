@@ -1,0 +1,122 @@
+---
+/**
+ * REFERENCE IMPLEMENTATION — about / factory page.
+ * Copy to src/pages/about.astro and change at least three things.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import HeroSpec from '../sections/HeroSpec.astro';
+import EditorialSplit from '../sections/EditorialSplit.astro';
+import ProofBand from '../sections/ProofBand.astro';
+import TrustWall from '../sections/TrustWall.astro';
+import DarkStatement from '../sections/DarkStatement.astro';
+import CtaClose from '../sections/CtaClose.astro';
+
+const navItems = [
+  { label: 'Capabilities', href: '/capabilities/' },
+  { label: 'Materials', href: '/materials/' },
+  { label: 'Projects', href: '/projects/' },
+  { label: 'Company', href: '/about/' },
+];
+
+const footerColumns = [
+  { heading: 'Company', links: [
+    { label: 'About', href: '/about/' },
+    { label: 'Certifications', href: '/certifications/' },
+    { label: 'Careers', href: '/careers/' },
+  ]},
+  { heading: 'Capabilities', links: [
+    { label: 'Milling', href: '/capabilities/milling/' },
+    { label: 'Turning', href: '/capabilities/turning/' },
+    { label: 'Inspection', href: '/capabilities/inspection/' },
+  ]},
+  { heading: 'Contact', links: [
+    { label: 'Request a quote', href: '/contact/' },
+    { label: 'Visit the factory', href: '/contact/#visit' },
+    { label: 'Privacy', href: '/legal/privacy/' },
+  ]},
+];
+---
+<!-- DEMO_COPY: replace all sample copy, dates and metrics with client-verified content. -->
+<BaseLayout
+  title="关于 Northline — 精密制造与质量体系"
+  description="了解 Northline 的工厂、质量体系与工程团队，以及我们如何把公差留在车间。"
+  lang="zh-CN"
+  preloadFonts={['mono']}
+>
+  <Header slot="header" lang="zh-CN" navItems={navItems} ctaLabel="获取报价" ctaHref="/contact/" />
+
+  <HeroSpec
+    eyebrow="Company"
+    headline="把误差留在车间，而不是留给客户。"
+    lede="Northline 成立于 1998 年，专注精密零部件与洁净装配。工厂、检测与工程团队在同一园区，问题当天闭环。"
+    primaryCta={{ label: '预约参观', href: '/contact/#visit' }}
+    secondaryLink={{ label: '查看质量体系', href: '/certifications/' }}
+    specs={[
+      { label: 'Founded', value: '1998' },
+      { label: 'Floor area', value: '12,000 m²' },
+      { label: 'Engineers', value: '38' },
+      { label: 'Certifications', value: 'ISO 9001 · AS9100D' },
+    ]}
+  >
+    <Fragment slot="headline">
+      <h1 class="display" style="margin-bottom:1.5rem">把误差留在车间，<br />而不是留给客户。</h1>
+    </Fragment>
+  </HeroSpec>
+
+  <EditorialSplit
+    eyebrow="Why we exist"
+    quote="“A supplier is not a catalogue. It is the <em>last mile</em> of your engineering team.”"
+    attribution="Founder note · 2016"
+    paragraphs={[
+      '我们一开始只做一件事：把难加工的零件稳定地做出来。后来客户把装配、检测与备件也交给我们，因为每一次交接都会带来新的误差。',
+      '今天，五轴加工、洁净装配与三坐标检测在同一园区完成。工程团队直接对客户图纸负责，而不是只对工序负责。',
+    ]}
+    specs={[
+      { label: 'Employees', value: '210' },
+      { label: 'Engineers', value: '38' },
+      { label: 'Shift pattern', value: '2 shifts · 16h' },
+    ]}
+  />
+
+  <ProofBand
+    items={[
+      { value: '1998', label: 'Founded' },
+      { value: '210', unit: '人', label: 'Team' },
+      { value: '12,000', unit: 'm²', label: 'Factory floor' },
+      { value: '38', label: 'Engineers' },
+    ]}
+  />
+
+  <TrustWall
+    eyebrow="Certifications"
+    heading="体系不是墙上的纸。"
+    note="证书编号、适用范围与有效期以客户提供的原件为准。"
+    items={[
+      { name: 'ISO 9001', style: 'mono' },
+      { name: 'AS9100D', style: 'mono' },
+      { name: 'IATF 16949', style: 'mono' },
+      { name: 'ISO 13485', style: 'mono' },
+      { name: 'NADCAP', style: 'mono' },
+      { name: 'RoHS', style: 'mono' },
+      { name: 'REACH', style: 'mono' },
+      { name: 'ITAR', style: 'mono' },
+    ]}
+  />
+
+  <DarkStatement
+    headline="体系不是墙上的纸，是每一次交接的记录。"
+    link={{ label: '阅读质量手册', href: '/resources/quality/' }}
+    note="ISO 9001 · AS9100D · IATF 16949"
+  />
+
+  <CtaClose
+    headline="来工厂看一次，比看十页 PPT 有用。"
+    note="每月开放两次客户参观，需提前预约并签署保密协议。"
+    primaryCta={{ label: '预约参观', href: '/contact/#visit' }}
+    secondaryLink={{ label: '联系工程团队', href: '/contact/' }}
+  />
+
+  <Footer slot="footer" lang="zh-CN" columns={footerColumns} />
+</BaseLayout>
