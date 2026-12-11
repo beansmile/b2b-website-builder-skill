@@ -1,0 +1,163 @@
+---
+/**
+ * REFERENCE IMPLEMENTATION — atelier / spatial product home page.
+ * Copy to src/pages/index.astro and change at least three things:
+ * brand colour, font role, and the visual anchor (project photography / art plate).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import HeroEditorial from '../sections/HeroEditorial.astro';
+import ProofBand from '../sections/ProofBand.astro';
+import GalleryStagger from '../sections/GalleryStagger.astro';
+import EditorialSplit from '../sections/EditorialSplit.astro';
+import ProjectIndex from '../sections/ProjectIndex.astro';
+import DarkStatement from '../sections/DarkStatement.astro';
+import TrustWall from '../sections/TrustWall.astro';
+import CtaClose from '../sections/CtaClose.astro';
+
+const navItems = [
+  { label: 'Collections', href: '/collections/' },
+  { label: 'Materials', href: '/materials/' },
+  { label: 'Projects', href: '/projects/' },
+  { label: 'Studio', href: '/studio/' },
+];
+
+const footerColumns = [
+  { heading: 'Work', links: [
+    { label: 'Collections', href: '/collections/' },
+    { label: 'Projects', href: '/projects/' },
+    { label: 'Materials', href: '/materials/' },
+  ]},
+  { heading: 'Studio', links: [
+    { label: 'About', href: '/studio/' },
+    { label: 'Journal', href: '/journal/' },
+    { label: 'Contact', href: '/contact/' },
+  ]},
+  { heading: 'Resources', links: [
+    { label: 'Care guide', href: '/resources/care/' },
+    { label: 'Trade programme', href: '/trade/' },
+    { label: 'Privacy', href: '/legal/privacy/' },
+  ]},
+];
+---
+<!-- DEMO_COPY: replace all sample copy, project names, metrics and images with client-verified content. -->
+<style is:global>
+  :root { --font-display: var(--font-serif); }
+</style>
+
+<BaseLayout
+  title="Atelier Mûr — 整宅木作与材料系统"
+  description="整宅木作、石材与金属收口，为建筑师与私宅业主提供从深化到安装的一体化定制。"
+  lang="zh-CN"
+  preloadFonts={['serif', 'mono']}
+>
+  <Header
+    slot="header"
+    lang="zh-CN"
+    navItems={navItems}
+    ctaLabel="预约工作室"
+    ctaHref="/contact/"
+    overlay={true}
+    overlayLogoSrc="/logo-light.svg"
+  />
+
+  <HeroEditorial
+    eyebrow="Whole-house joinery · Est. 2009"
+    headline="让空间，只剩下材料本身。"
+    lede="整宅木作、石材与金属收口。为建筑师与私宅业主提供从深化到安装的一体化定制。"
+    primaryCta={{ label: '预约工作室', href: '/contact/' }}
+    secondaryLink={{ label: '查看项目索引', href: '/projects/' }}
+    alt="抽象石材与木饰面材质示意"
+    tone="stone"
+    label="Material study 04<br />Travertine · smoked oak<br />1:1 detail"
+  >
+    <Fragment slot="headline">
+      <h1>让空间，<br />只剩下<span style="color:#e3cba8">材料本身</span>。</h1>
+    </Fragment>
+  </HeroEditorial>
+
+  <ProofBand
+    tone="dark"
+    items={[
+      { value: '18', unit: '年', label: 'Joinery practice' },
+      { value: '240', unit: '+', label: 'Completed residences' },
+      { value: '6', unit: '类', label: 'In-house material systems' },
+    ]}
+  />
+
+  <GalleryStagger
+    eyebrow="Selected work"
+    heading="光线落下之前，先决定收口。"
+    note="每个项目从一块真实材料开始。图版为设计占位，正式站点替换为客户实拍。"
+    items={[
+      { alt: '洞石与木饰面空间示意', tone: 'stone', title: 'Hillside Residence · 整宅木作', meta: 'Hangzhou / 2025' },
+      { alt: '烟熏橡木走廊示意', tone: 'walnut', title: 'Smoked oak corridor', meta: 'Detail 07' },
+      { alt: '洞石门槛细节示意', tone: 'plaster', title: 'Travertine threshold', meta: 'Material 02' },
+    ]}
+  />
+
+  <EditorialSplit
+    quote="“Detail is not decoration. It is the <em>last 5%</em> that decides how a room ages.”"
+    attribution="Studio note · 2026"
+    paragraphs={[
+      '我们不按风格接单。先读空间、光线与使用方式，再决定材料。木饰面、石材、金属与涂装的交接方式在深化阶段全部 1:1 放样。',
+      '工厂自有 CNC 与恒温涂装线，现场只做安装与收口。这样能把误差留在车间，而不是留在客户家里。',
+    ]}
+    specs={[
+      { label: 'Materials', value: 'Oak · walnut · travertine · bronze' },
+      { label: 'Finish', value: 'Hand-oiled / 7-layer lacquer' },
+      { label: 'Scope', value: 'Design · fabrication · install' },
+    ]}
+  />
+
+  <ProjectIndex
+    eyebrow="Project index"
+    heading="按年份，而不是按风格。"
+    note="悬停查看细节。索引行让案例本身成为版式的一部分。"
+    items={[
+      { name: 'Hillside Residence', location: 'Hangzhou', year: '2025', href: '/projects/hillside-residence/' },
+      { name: 'Long Corridor House', location: 'Suzhou', year: '2024', href: '/projects/long-corridor-house/' },
+      { name: 'Travertine Apartment', location: 'Shanghai', year: '2024', href: '/projects/travertine-apartment/' },
+      { name: 'Tea Room, West Lake', location: 'Hangzhou', year: '2023', href: '/projects/tea-room-west-lake/' },
+    ]}
+  />
+
+  <DarkStatement
+    headline="We build rooms that outlive trends."
+    link={{ label: '参观工作室', href: '/studio/' }}
+    note="By appointment · Hangzhou"
+  >
+    <Fragment slot="headline">
+      <h2 style="font-family:var(--font-serif);font-weight:400;letter-spacing:-.01em;">
+        We build rooms<br /><em>that outlive trends.</em>
+      </h2>
+    </Fragment>
+  </DarkStatement>
+
+  <TrustWall
+    heading="作品被谁使用，比被谁看见更重要。"
+    note="客户名称与 Logo 需获得书面授权后方可展示。"
+    items={[
+      { name: 'Private Residence', style: 'serif' },
+      { name: 'Architecture Studio', style: 'serif' },
+      { name: 'Hospitality Group', style: 'serif' },
+      { name: 'Design Gallery', style: 'serif' },
+    ]}
+  />
+
+  <CtaClose
+    headline="从一块材料开始，聊一次空间。"
+    note="接受整宅木作、固定家具与材料系统定制；项目周期通常为 4–6 个月。"
+    primaryCta={{ label: '预约工作室', href: '/contact/' }}
+    secondaryLink={{ label: '下载材料手册', href: '/resources/materials/' }}
+  >
+    <Fragment slot="headline">
+      <h2 style="font-family:var(--font-serif);font-size:clamp(2.2rem,4.4vw,3.9rem);font-weight:400;line-height:1.02;letter-spacing:-.015em;max-width:18ch;margin:0;">
+        从一块材料开始，<br />聊一次空间。
+      </h2>
+    </Fragment>
+  </CtaClose>
+
+  <Footer slot="footer" lang="zh-CN" columns={footerColumns} />
+</BaseLayout>

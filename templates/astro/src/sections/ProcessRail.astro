@@ -1,0 +1,63 @@
+---
+/**
+ * ProcessRail — sticky left rail + numbered hairline rows.
+ * This is the composition that replaces generic "3 step cards".
+ */
+export interface Step {
+  no?: string;
+  title: string;
+  description: string;
+  meta?: string;
+}
+
+export interface Props {
+  eyebrow?: string;
+  heading: string;
+  note?: string;
+  steps: Step[];
+}
+
+const { eyebrow, heading, note, steps } = Astro.props;
+---
+
+<section class="section" data-composition="process-rail" data-surface="light">
+  <div class="container process-layout">
+    <div class="process-rail">
+      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      <h2>{heading}</h2>
+      {note && <p class="process-note">{note}</p>}
+    </div>
+
+    <ol class="process-list">
+      {steps.map((step, i) => (
+        <li data-reveal style={`--reveal-index:${i}`}>
+          <span class="process-no">{step.no ?? String(i + 1).padStart(2, '0')}</span>
+          <div class="process-body">
+            <h3>{step.title}</h3>
+            <p>{step.description}</p>
+          </div>
+          {step.meta && <span class="process-meta">{step.meta}</span>}
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .process-layout { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
+  .process-rail { position: sticky; top: 6rem; }
+  .process-rail h2 { max-width: 16ch; margin-bottom: 1rem; }
+  .process-note { margin: 0; font-size: var(--text-small); line-height: 1.7; color: var(--color-ink-muted); max-width: 36ch; }
+  .process-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-line-strong); }
+  .process-list li { display: grid; grid-template-columns: 3.5rem 1fr auto; gap: 1.5rem; align-items: baseline; padding: 1.75rem 0; border-bottom: 1px solid var(--color-line); }
+  .process-no { font-family: var(--font-mono); font-size: 0.59375rem; letter-spacing: 0.1em; color: var(--color-ink-muted); }
+  .process-body h3 { margin: 0 0 0.5rem; font-family: var(--font-display); font-size: clamp(1.15rem, 1.6vw, 1.4rem); letter-spacing: -0.02em; }
+  .process-body p { margin: 0; font-size: var(--text-small); line-height: 1.7; color: var(--color-ink-muted); max-width: 46ch; }
+  .process-meta { font-family: var(--font-mono); font-size: 0.59375rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-ink-muted); white-space: nowrap; }
+  @media (max-width: 860px) {
+    .process-layout { grid-template-columns: 1fr; }
+    .process-rail { position: static; }
+    .process-list li { grid-template-columns: 2.75rem 1fr; }
+    .process-meta { display: none; }
+  }
+</style>

@@ -177,6 +177,12 @@ HTMLs may still be saved alongside it for reference/screenshotting).
   JS template literals, always escape any inner closing script tag as `<\/script>` (never raw
   `</script>`), and attach listeners via `addEventListener` rather than inline `onerror="..."`.
 
+**Shipped type roles (no silent fallbacks):**
+- Display sans: **Inter Tight**; body: **Inter**; mono: **JetBrains Mono** (all self-hosted).
+- Editorial serif: **Instrument Serif** (400 / italic 400; CJK falls back to Songti SC).
+- Presets may only name these families plus the CJK/system stack. Do not write Cormorant /
+  Baskerville / Plus Jakarta unless the client supplies and licenses the webfont.
+
 **Each direction inside the viewer must contain:**
 1. Name + one-line rationale tied to the buyer/trust gaps from P2.
 2. Palette swatches with hex + contrast ratios of text pairs — **both light and dark surfaces**.
@@ -187,6 +193,8 @@ HTMLs may still be saved alongside it for reference/screenshotting).
 6. One card + one primary/secondary button with hover/focus states.
 7. **Two adjacent sections using two different compositions from §5** (proves the rhythm works).
 8. One motion sample from the motion budget (see 04-motion.md).
+9. **Recipe parity**: use the same section order, font families, radii (≤6px) and spacing tokens as
+   the matching `templates/pages/` recipe. A tile that looks better than the build is a failed tile.
 
 ### 8.5 Designer Self-Critique Round (Mandatory Before Gate 3)
 Treat AI's first Style-Tile / Design Board generation as a **candidate draft**, not final.
@@ -199,6 +207,8 @@ direction choices to the user.
 **Auto-open in browser before stopping at Gate 3 (mandatory):**
 When 2–3 directions are ready for selection, immediately open `.site-brief/style-tiles/index.html`
 in the user's browser so they can inspect and choose without hunting for files:
+- The viewer embeds Instrument Serif + JetBrains Mono as base64 and makes zero external requests.
+  Keep that property; never link a font CDN.
 - Prefer an available browser MCP tool (`chrome-devtools` `new_page` with `file://<abs-path>`),
   which works reliably even inside sandboxed shells.
 - Otherwise run the OS default browser command (`open .site-brief/style-tiles/index.html` on macOS,
@@ -214,8 +224,9 @@ in the user's browser so they can inspect and choose without hunting for files:
    Brand VI, Motion Foundation (`04-motion.md §0`), and imagery adjustments.
 2. Copy [templates/tokens.template.css](../templates/tokens.template.css) to `.site-brief/tokens.css`
    and fill both the `@theme` block (colors, fonts, type scale, radius, shadows, layout) and `:root`
-   block (motion tokens). In the build, `src/styles/global.css` imports or embeds these blocks; no
-   hard-coded hex values or unapproved Tailwind palette utilities (`bg-blue-*`, etc.) in components.
+   block (motion tokens). Set `--font-display` / `--font-serif` to the shipped faces only. In the
+   build, `src/styles/global.css` imports or embeds these blocks; no hard-coded hex values or
+   unapproved Tailwind palette utilities (`bg-blue-*`, etc.) in components.
 
 The token names in `tokens.template.css` and `templates/astro/src/styles/global.css` are
 identical by design — replacing the blocks must not orphan any utility class.

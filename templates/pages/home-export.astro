@@ -1,0 +1,191 @@
+---
+/**
+ * REFERENCE IMPLEMENTATION — export / OEM home page.
+ * Copy to src/pages/index.astro and change at least three things:
+ * brand colour, font role, and the route / proof visual.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import HeroSpec from '../sections/HeroSpec.astro';
+import ProofBand from '../sections/ProofBand.astro';
+import CapabilityBento from '../sections/CapabilityBento.astro';
+import SpecTable from '../sections/SpecTable.astro';
+import TrustWall from '../sections/TrustWall.astro';
+import DarkStatement from '../sections/DarkStatement.astro';
+import CtaClose from '../sections/CtaClose.astro';
+
+const navItems = [
+  { label: 'Products', href: '/products/' },
+  { label: 'Markets', href: '/markets/' },
+  { label: 'Compliance', href: '/compliance/' },
+  { label: 'Company', href: '/about/' },
+];
+
+const footerColumns = [
+  { heading: 'Products', links: [
+    { label: 'MX series', href: '/products/mx/' },
+    { label: 'Custom OEM', href: '/products/oem/' },
+    { label: 'Spare parts', href: '/products/spare-parts/' },
+  ]},
+  { heading: 'Markets', links: [
+    { label: 'Europe', href: '/markets/europe/' },
+    { label: 'Middle East', href: '/markets/middle-east/' },
+    { label: 'North America', href: '/markets/north-america/' },
+  ]},
+  { heading: 'Resources', links: [
+    { label: 'Catalogue', href: '/resources/catalogue/' },
+    { label: 'Compliance', href: '/compliance/' },
+    { label: 'Contact', href: '/contact/' },
+  ]},
+];
+---
+<!-- DEMO_COPY: replace all sample copy, metrics, certifications and client logos with verified content. -->
+<BaseLayout
+  title="Meridian — 工业制冷设备出口"
+  description="工业制冷设备的 OEM/ODM 出口，覆盖欧盟、北美与中东认证，海运、清关与备件网络由同一支团队负责。"
+  lang="zh-CN"
+  preloadFonts={['mono']}
+>
+  <Header
+    slot="header"
+    lang="zh-CN"
+    navItems={navItems}
+    ctaLabel="Talk to sales"
+    ctaHref="/contact/"
+  />
+
+  <HeroSpec
+    eyebrow="Export · 46 markets"
+    headline="从一台设备，到四十六个码头。"
+    lede="工业制冷设备的 OEM/ODM 出口。欧盟能效、北美 UL 与中东 SASO 认证齐备，海运、清关与备件网络由同一支团队负责。"
+    primaryCta={{ label: 'Get a quotation', href: '/contact/' }}
+    secondaryLink={{ label: 'Download catalogue', href: '/resources/catalogue/' }}
+    specs={[
+      { label: 'Markets', value: '46 countries' },
+      { label: 'Certification', value: 'CE · UL · SASO' },
+      { label: 'Transit', value: '22–28 days' },
+      { label: 'Incoterms', value: 'FOB / CIF / DDP' },
+    ]}
+  >
+    <Fragment slot="headline">
+      <h1 class="display" style="margin-bottom:1.5rem">从一台设备，<br />到四十六个码头。</h1>
+    </Fragment>
+
+    <Fragment slot="drawing">
+      <svg class="route-map" viewBox="0 0 440 300" role="img" aria-label="出口航线示意图">
+        <title>Export routes from Ningbo to Rotterdam, Jebel Ali and Long Beach</title>
+        <g class="route-grid">
+          <line x1="40" y1="40" x2="40" y2="260" /><line x1="120" y1="40" x2="120" y2="260" />
+          <line x1="200" y1="40" x2="200" y2="260" /><line x1="280" y1="40" x2="280" y2="260" />
+          <line x1="360" y1="40" x2="360" y2="260" />
+          <line x1="40" y1="60" x2="400" y2="60" /><line x1="40" y1="120" x2="400" y2="120" />
+          <line x1="40" y1="180" x2="400" y2="180" /><line x1="40" y1="240" x2="400" y2="240" />
+        </g>
+        <path class="route-arc" d="M64 220 C 150 210, 180 120, 372 88" />
+        <path class="route-arc" d="M64 220 C 170 230, 250 190, 384 158" />
+        <path class="route-live" d="M64 220 C 160 250, 290 235, 386 214" />
+        <circle class="route-node" cx="64" cy="220" r="5" />
+        <circle class="route-node-fill" cx="64" cy="220" r="2" />
+        <circle class="route-node" cx="372" cy="88" r="4" />
+        <circle class="route-node" cx="384" cy="158" r="4" />
+        <circle class="route-node" cx="386" cy="214" r="4" />
+        <text class="route-key" x="18" y="242">NINGBO · CN</text>
+        <text class="route-label" x="330" y="78">ROTTERDAM</text>
+        <text class="route-label" x="340" y="150">JEBEL ALI</text>
+        <text class="route-label" x="330" y="236">LONG BEACH</text>
+        <text class="route-label" x="286" y="122">22–28 DAYS</text>
+      </svg>
+      <div class="route-legend">
+        <span><b>●</b> Active lane</span><span>FOB / CIF</span><span>UL · CE · SASO</span>
+      </div>
+    </Fragment>
+  </HeroSpec>
+
+  <ProofBand
+    tone="dark"
+    items={[
+      { value: '46', unit: '国', label: 'Export markets' },
+      { value: '22', unit: '天', label: 'Average sea transit' },
+      { value: '98.6', unit: '%', label: 'On-time shipment' },
+      { value: '3', unit: '地', label: 'Regional spare hubs' },
+    ]}
+  />
+
+  <CapabilityBento
+    eyebrow="OEM / ODM"
+    heading="同一套平台，适配不同电网。"
+    note="按目标市场的电压、能效与认证要求配置，不做二次改装。"
+    items={[
+      { index: '01 / PLATFORM', title: '模块化冷站', description: '压缩机、换热器与控制柜按市场认证组合，缩短交付周期。', span: 7 },
+      { index: '02 / COMPLIANCE', title: '认证前置', description: 'CE、UL、SASO 在报价阶段完成匹配，避免到港返工。', span: 5 },
+      { index: '03 / SPARES', title: '三地备件', description: '欧洲、中东与北美区域仓，常用件 48 小时内发出。', span: 5 },
+      { index: '04 / SERVICE', title: '远程调试', description: '控制器远程接入，现场调试由本地合作工程师完成。', span: 7 },
+    ]}
+  />
+
+  <SpecTable
+    tone="alt"
+    eyebrow="Product matrix"
+    heading="先选市场，再选型号。"
+    note="按目标市场的电压、能效与认证要求配置，不做二次改装。"
+    caption="Sample data · replace with verified model matrix"
+    columns={[
+      { label: 'Model' },
+      { label: 'Capacity', numeric: true },
+      { label: 'Voltage', numeric: true },
+      { label: 'Certification' },
+    ]}
+    rows={[
+      { cells: ['MX-120', '120 kW', '380–415 V', 'CE · UL'] },
+      { cells: ['MX-240', '240 kW', '440–480 V', 'UL · SASO'] },
+      { cells: ['MX-360', '360 kW', '380–415 V', 'CE · SASO'] },
+      { cells: ['MX-480', '480 kW', '440–480 V', 'UL · CE'] },
+    ]}
+  />
+
+  <TrustWall
+    heading="合规不是附件，是入场券。"
+    note="示例 wordmark 仅用于检验信任墙节奏；正式站点替换为已授权客户 Logo。"
+    items={[
+      { name: 'NORDWERK' },
+      { name: 'Atlas Foods', style: 'serif' },
+      { name: 'HELIOS', style: 'mono' },
+      { name: 'KAIROS' },
+      { name: 'VANTA', style: 'mono' },
+      { name: 'Blue Harbour', style: 'serif' },
+      { name: 'OSTWIND' },
+      { name: 'FJORD', style: 'mono' },
+    ]}
+  />
+
+  <DarkStatement
+    headline="先有合规，再谈速度。"
+    link={{ label: '和出口工程师聊一次', href: '/contact/' }}
+    note="Average first response: 1 business day"
+  />
+
+  <CtaClose
+    headline="把目标市场、电压和认证要求发给我们。"
+    note="48 小时内回复可配置型号、认证路径与 FOB 参考价。"
+    primaryCta={{ label: 'Get a quotation', href: '/contact/' }}
+    secondaryLink={{ label: 'Download catalogue', href: '/resources/catalogue/' }}
+  />
+
+  <Footer slot="footer" lang="zh-CN" columns={footerColumns} />
+</BaseLayout>
+
+<style>
+  .route-map { width: 100%; color: var(--color-ink); }
+  .route-grid { stroke: var(--color-line); stroke-width: 1; }
+  .route-arc { fill: none; stroke: var(--color-brand); stroke-width: 1.2; opacity: 0.8; }
+  .route-live { fill: none; stroke: var(--color-accent); stroke-width: 1.6; stroke-dasharray: 3 7; animation: route-dash 9s linear infinite; }
+  .route-node { fill: var(--color-surface); stroke: var(--color-brand); stroke-width: 1.2; }
+  .route-node-fill { fill: var(--color-accent); stroke: none; }
+  .route-label { font-family: var(--font-mono); font-size: 7.5px; letter-spacing: 0.06em; fill: var(--color-ink-muted); }
+  .route-key { font-family: var(--font-mono); font-size: 7.5px; letter-spacing: 0.06em; fill: var(--color-accent); }
+  .route-legend { display: flex; flex-wrap: wrap; gap: 1.125rem; margin-top: 1.125rem; font-family: var(--font-mono); font-size: 0.5625rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-muted); }
+  .route-legend b { color: var(--color-accent); font-weight: 500; }
+  @keyframes route-dash { to { stroke-dashoffset: -200; } }
+  @media (prefers-reduced-motion: reduce) { .route-live { animation: none; } }
+</style>

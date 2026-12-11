@@ -63,7 +63,8 @@ Linear/Aesop-grade micro-craft). Apply these 7 universal principles across **eve
 - **Tactile form inputs**: Slightly recessed/clean surface, `1px` border with crisp focus ring,
   `12–14px` vertical padding, clear accessible labels above each field.
 - **Adaptive header**: `72–80px` height, ≤ 6 links. On full-bleed hero pages, float transparently
-  over the hero and transition smoothly to frosted surface on scroll.
+  over the hero (supply a light/inverted logo via `overlayLogoSrc`) and transition smoothly to
+  frosted surface on scroll.
 
 ## 6. De-Boxed Media & One Domain Signature Detail
 - **Frameless imagery**: Present real photography directly on the canvas (`0–4px` radius) with
@@ -85,3 +86,19 @@ Linear/Aesop-grade micro-craft). Apply these 7 universal principles across **eve
 8. True punctuation (`—`, `·`), `text-wrap: balance`, and `tabular-nums` applied everywhere.
 9. Tables use Swiss horizontal hairlines only (zero heavy grid cages).
 10. Exactly one domain-authentic signature detail elevates the page beyond a template.
+
+
+## 8. Post-Build Visual Review (P4.5)
+
+The bar above is only real if it is checked after the site is built. Before P5:
+
+1. Run `node <skill>/scripts/check_aesthetics.mjs --url http://localhost:4321 --out .site-brief/design-review`.
+2. Open the desktop (1440) and mobile (390) full-page screenshots.
+3. Answer the 10 questions in `references/04b-design-review.md` and fill
+   `templates/design-review.template.md`.
+4. Fix every hard blocker: pure black surfaces, >4 eyebrows, H1/body <3.0×, >8 card-chrome
+   elements, <3 compositions, consecutive duplicate compositions.
+5. Re-run once. Record the final score and accepted advisories.
+
+A site with a 100/100 automated score can still be boring. The score is a floor, not a substitute
+for looking at the screenshots.

@@ -1,0 +1,65 @@
+---
+/**
+ * TrustWall — hairline logo / certification wall.
+ * Only render logos the client has explicitly authorised (see references/01 and 03 §6).
+ */
+export interface TrustItem {
+  name: string;
+  src?: string;
+  alt?: string;
+  /** Wordmark treatment when no logo file is available. */
+  style?: 'display' | 'serif' | 'mono';
+}
+
+export interface Props {
+  eyebrow?: string;
+  heading: string;
+  note?: string;
+  items: TrustItem[];
+  columns?: number;
+}
+
+const { eyebrow, heading, note, items, columns = 4 } = Astro.props;
+---
+
+<section class="section section-alt" data-composition="trust-wall" data-surface="alt">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+        <h2>{heading}</h2>
+      </div>
+      {note && <p class="note">{note}</p>}
+    </div>
+
+    <div class="trust-wall" style={`grid-template-columns:repeat(${columns}, minmax(0, 1fr))`}>
+      {items.map((item) => (
+        <div class="trust-cell">
+          {item.src ? (
+            <img src={item.src} alt={item.alt ?? item.name} loading="lazy" decoding="async" />
+          ) : (
+            <span class:list={['trust-wordmark', item.style === 'serif' && 'is-serif', item.style === 'mono' && 'is-mono']}>
+              {item.name}
+            </span>
+          )}
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .trust-wordmark {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-align: center;
+  }
+  .trust-wordmark.is-serif { font-family: var(--font-serif); font-weight: 400; font-size: 1.15rem; letter-spacing: 0.02em; text-transform: none; }
+  .trust-wordmark.is-mono { font-family: var(--font-mono); font-weight: 500; font-size: 0.75rem; letter-spacing: 0.2em; }
+  @media (max-width: 700px) {
+    .trust-wall { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  }
+</style>

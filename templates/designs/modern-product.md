@@ -41,12 +41,12 @@ Note: For SaaS, `--color-accent` may share the brand cobalt (`#0f52ba`) so CTAs 
 
 ## 5. Home Page Section Rhythm
 1. **Sticky Glass Header** (`Header.astro`) — Product links, Docs/Resources, Demo/Trial CTA.
-2. **Asymmetric Hero (7/5)** (`HeroSplit.astro`) — `.badge-pill` release/cert tag, bold H1, 1-sentence GEO value prop, primary Demo CTA + secondary Spec link + Product UI Mockup Card.
-3. **Asymmetric Bento Capabilities** (`BentoCapabilities.astro`) — Scan-friendly 4–5 block outcome grid (1 featured 2-col card + 3–4 compact cards).
-4. **Dark Architecture & SLA Proof Band** (`MetricsBand.astro`) — Verified scale/security metrics + SOC2/ISO compliance badges.
-5. **Plan / Deployment Comparison Table** (`SpecSelector.astro`) — Semantic `<table>` comparing editions, deployment modes, and security controls.
-6. **Buyer & Security FAQ** — Procurement/IT questions mapped 1:1 to `FAQPage` JSON-LD.
-7. **Full-Bleed Dark Closing CTA + Multi-Column Footer** (`Footer.astro`).
+2. **Asymmetric Hero (7/5)** (`HeroSpec.astro`) — bold H1, 1-sentence GEO value prop, primary Demo CTA + text Spec link, product UI mockup in `slot="drawing"`.
+3. **Mixed-Span Capability Bento** (`CapabilityBento.astro`) — scan-friendly outcome plates, one dominant architecture diagram.
+4. **Dark Architecture & SLA Proof Band** (`ProofBand.astro`, `tone="dark"`) — verified scale/security metrics.
+5. **Plan / Deployment Comparison Table** (`SpecTable.astro`) — semantic `<table>` comparing editions, deployment modes, and security controls.
+6. **Buyer & Security FAQ** (`FaqSection.astro`) — procurement/IT questions mapped 1:1 to `FAQPage` JSON-LD.
+7. **Closing CTA** (`CtaClose.astro`) + **Footer** (`Footer.astro`).
 
 ## 6. Do's & Don'ts + Responsive Behavior
 - **Do**: Use tight negative display tracking (`-0.03em`) on H1s, keep 1 dominant 2-column Bento card, and use border-contrast depth on dark sections.

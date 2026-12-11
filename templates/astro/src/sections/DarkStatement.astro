@@ -1,0 +1,42 @@
+---
+/**
+ * DarkStatement — one quiet, full-bleed dark section with a single line and one text CTA.
+ * This is the page's polarity break, not a card container.
+ */
+export interface Cta {
+  label: string;
+  href: string;
+}
+
+export interface Props {
+  /** Plain-text fallback. Pages may pass a richer <Fragment slot="headline">. */
+  headline: string;
+  link: Cta;
+  note?: string;
+}
+
+const { headline, link, note } = Astro.props;
+---
+
+<section class="statement" data-composition="dark-statement" data-surface="dark">
+  <div class="container statement-inner">
+    <slot name="headline">
+      <h2>{headline}</h2>
+    </slot>
+    <a href={link.href} class="link-underline">
+      {link.label}<span class="arw" aria-hidden="true">→</span>
+    </a>
+    {note && <p class="statement-note">{note}</p>}
+  </div>
+</section>
+
+<style>
+  .statement-note {
+    margin: 2.5rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.59375rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-ink-on-dark-muted);
+  }
+</style>

@@ -24,7 +24,7 @@
 | Single CTA accent | `--color-accent` / `--color-accent-hover` | `#141413` / `#2d2d2a` | 17.6:1 white text on charcoal |
 
 ## 2. Typography & Editorial Contrast
-- **Display / H1**: `"Noto Serif SC", "Songti SC", "Georgia", serif` (weight `500`–`600`, `letter-spacing: -0.02em`, `line-height: 1.15`).
+- **Display / H1**: `"Instrument Serif", "Songti SC", "Noto Serif SC", Georgia, serif` (weight `400`, `letter-spacing: -0.015em`, `line-height: 1.02`). Instrument Serif ships self-hosted; CJK falls back to Songti.
 - **Lead-in pattern**: Use a sans-serif bold lead-in phrase (`font-sans font-semibold`) flowing directly into a serif or clean sans sentence for research summaries.
 - **Body**: `"Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif`, `17px`, `line-height: 1.75`, measure `60ch`.
 

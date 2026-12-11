@@ -1,0 +1,62 @@
+---
+/**
+ * ArtPlate — the only sanctioned visual slot when a client has no usable photography.
+ *
+ * With `src`: renders a real, licensed image (register it in .site-brief/assets.json).
+ * Without `src`: renders a branded abstract material study in CSS/SVG. It is explicitly
+ * labelled as an illustration for screen readers and must never be presented as the
+ * company's real facility, product, or people.
+ */
+export type ArtTone = 'steel' | 'stone' | 'walnut' | 'plaster' | 'ink';
+
+export interface Props {
+  src?: string;
+  alt: string;
+  tone?: ArtTone;
+  /** CSS aspect-ratio, e.g. "4 / 5". Omit when the plate fills a positioned parent. */
+  ratio?: string;
+  /** Small mono overlay in the corner (hero use). */
+  label?: string;
+  scrim?: boolean;
+  class?: string;
+  width?: number;
+  height?: number;
+  priority?: boolean;
+}
+
+const {
+  src,
+  alt,
+  tone = 'stone',
+  ratio,
+  label,
+  scrim = false,
+  class: className = '',
+  width,
+  height,
+  priority = false,
+} = Astro.props;
+
+const style = ratio ? `aspect-ratio:${ratio};` : '';
+---
+
+<div class:list={['art-plate', `art-tone-${tone}`, className]} style={style} data-art-plate={src ? undefined : ''}>
+  {src ? (
+    <img
+      src={src}
+      alt={alt}
+      width={width}
+      height={height}
+      loading={priority ? 'eager' : 'lazy'}
+      decoding={priority ? 'sync' : 'async'}
+      fetchpriority={priority ? 'high' : undefined}
+    />
+  ) : (
+    <>
+      <div class="art-plate-media" aria-hidden="true"></div>
+      <span class="sr-only">{alt}（抽象材质示意图，非实拍）</span>
+    </>
+  )}
+  {scrim && <div class="art-plate-scrim" aria-hidden="true"></div>}
+  {label && <div class="art-plate-label" aria-hidden="true" set:html={label} />}
+</div>

@@ -1,0 +1,53 @@
+---
+/**
+ * ProjectIndex — numbered index rows. This is the site's signature "case list" moment.
+ */
+export interface ProjectItem {
+  no?: string;
+  name: string;
+  location: string;
+  year: string;
+  href?: string;
+}
+
+export interface Props {
+  eyebrow?: string;
+  heading: string;
+  note?: string;
+  items: ProjectItem[];
+}
+
+const { eyebrow, heading, note, items } = Astro.props;
+---
+
+<section class="section" data-composition="project-index" data-surface="light">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+        <h2>{heading}</h2>
+      </div>
+      {note && <p class="note">{note}</p>}
+    </div>
+
+    <div class="index-list">
+      {items.map((item, i) => (
+        item.href ? (
+          <a class="index-row" href={item.href}>
+            <span class="no">{item.no ?? String(i + 1).padStart(2, '0')}</span>
+            <span class="nm">{item.name}</span>
+            <span class="loc">{item.location}</span>
+            <span class="yr">{item.year}</span>
+          </a>
+        ) : (
+          <div class="index-row">
+            <span class="no">{item.no ?? String(i + 1).padStart(2, '0')}</span>
+            <span class="nm">{item.name}</span>
+            <span class="loc">{item.location}</span>
+            <span class="yr">{item.year}</span>
+          </div>
+        )
+      ))}
+    </div>
+  </div>
+</section>

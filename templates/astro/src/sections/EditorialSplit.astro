@@ -1,0 +1,67 @@
+---
+/**
+ * EditorialSplit — 5/7 editorial composition with a pull quote and a hairline spec list.
+ */
+export interface SpecItem {
+  label: string;
+  value: string;
+}
+
+export interface Props {
+  eyebrow?: string;
+  /** Authored quote. May contain <em>; rendered as trusted HTML. */
+  quote: string;
+  attribution?: string;
+  paragraphs: string[];
+  specs?: SpecItem[];
+}
+
+const { eyebrow, quote, attribution, paragraphs, specs = [] } = Astro.props;
+---
+
+<section class="section section-alt" data-composition="editorial-split" data-surface="alt">
+  <div class="container editorial-layout">
+    <div>
+      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      <blockquote class="editorial-pull" set:html={quote} />
+      {attribution && <p class="editorial-attr">{attribution}</p>}
+    </div>
+
+    <div class="editorial-prose">
+      {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+      {specs.length > 0 && (
+        <dl class="editorial-specs">
+          {specs.map((spec) => (
+            <div>
+              <dt>{spec.label}</dt>
+              <dd>{spec.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  .editorial-layout { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(2rem, 6vw, 5.5rem); align-items: start; }
+  .editorial-pull {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(2rem, 3.4vw, 3rem);
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    max-width: 16ch;
+    text-wrap: balance;
+  }
+  .editorial-pull :global(em) { font-style: italic; color: var(--color-brand); }
+  .editorial-attr { margin: 1.375rem 0 0; font-family: var(--font-mono); font-size: 0.5625rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-ink-muted); }
+  .editorial-prose p { margin: 0 0 1.125rem; font-size: var(--text-small); line-height: 1.8; color: var(--color-ink-muted); max-width: 58ch; }
+  .editorial-prose p:last-of-type { margin-bottom: 0; }
+  .editorial-specs { margin: 2rem 0 0; border-top: 1px solid var(--color-line-strong); }
+  .editorial-specs > div { display: flex; justify-content: space-between; gap: 1.125rem; padding: 0.75rem 0; border-bottom: 1px solid var(--color-line); font-size: var(--text-small); }
+  .editorial-specs dt { color: var(--color-ink-muted); }
+  .editorial-specs dd { margin: 0; font-family: var(--font-mono); font-size: 0.75rem; text-align: right; }
+  @media (max-width: 820px) { .editorial-layout { grid-template-columns: 1fr; } }
+</style>

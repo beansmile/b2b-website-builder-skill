@@ -17,6 +17,7 @@ P0 需求采集 ─▶ P1 事实核查 ─[Gate 1]─▶ P2 站点与 SEO/GEO �
 - **四道人工闸门（4 Gates）**：在事实核查、站点规划、视觉选型、Cloudflare 部署前都会主动暂停并提交清单，经你/客户明确批准后才进入下一阶段，所有决策记录在 `.site-brief/decisions.md`。
 - **原生 SEO + GEO 双引擎就绪**：内置搜索词与 AI 提问意图映射、语义化 JSON-LD（转义防注入、`@id` 实体关联、hreflang 自引用）、`llms.txt` / `llms-full.txt`、构建期生成的 `robots.txt`（可配置 AI 训练/引用策略）、`sitemap-index.xml`、自托管字体、安全响应头、品牌 OG 图生成与中英文长度感知校验。
 - **真浏览器自动质检**：通过 Playwright + axe-core + Lighthouse 自动检查桌面/移动端视口、首屏 CTA、断图、死链、无障碍（a11y = 0 违规）、键盘导航、减弱动效、表单、事实一致性与 GEO 完整性，清零阻塞项后才允许交付。
+- **设计参考实现 + 视觉质检**：内置工业制造、家具/空间、外贸出口三套整页参考实现与 13 个构图组件，配合自托管的 Instrument Serif / Inter Tight / JetBrains Mono 字体；P4.5 用 `check_aesthetics.mjs` 实测字号对比、eyebrow 密度、卡片泛滥、构图重复、纯黑与边框强度，再把桌面/移动截图交给 Agent 做 10 项视觉自审，避免"P3 好看、P4 建歪"。
 
 ---
 
@@ -131,7 +132,8 @@ node check_facts.mjs ../templates/facts.template.json
 | **P1 事实核查** | 提取客户资料中的所有声明，并与工商/官媒/认证官网等公开来源交叉核对，运行 `check_facts.mjs` 校验 | `facts.json`、`research-notes.md` | **Gate 1**：汇报可发布事实数、冲突项（`conflict`）、待补证据项（`pending`）及可能被隐藏的区块，等你确认 |
 | **P2 站点与 SEO/GEO 规划** | 先做搜索词与 AI 提问意图映射，再定页面结构、单页唯一主 CTA，并撰写引用事实 ID（如 `[[fact:company.founded_year]]`）的 UI-ready 内容大纲 | `sitemap.md`、`content/<page>.md` | **Gate 2**：确认站点地图、关键词/GEO 意图映射、各页模块清单、CTA 与内容缺口 |
 | **P3 视觉方向、架构与动效** | 提取原有 Brand VI（可选提炼标杆站参考），匹配 2–3 套风格预设并打包成**单文件交互式视觉对比面板**；先自我审校，再**自动在浏览器打开**供你挑选；选定后冻结设计系统与页面架构蓝图 | `style-tiles/index.html`、`DESIGN.md`、`tokens.css`、`visual-direction.md`、`ui-architecture/<page>.md` | **Gate 3**：在浏览器中对比 2–3 套风格（支持桌面/移动切换与并排对比）、确认色彩对比度、版式节奏、图片策略与动效预算 |
-| **P4 工程构建** | 脚手架化 Astro + Tailwind 工程，将核实后的事实导出到 `src/data/company.json`（组件仅从此处读数），落地 `llms.txt`、`llms-full.txt`、JSON-LD、OG 图与克制动效 | Astro 站点源码、`wrangler.jsonc` | 无闸门（直接进入 P5 验收） |
+| **P4 工程构建** | 脚手架化 Astro + Tailwind 工程，从 `templates/pages/` 选择最接近的整页配方改写，将核实后的事实导出到 `src/data/company.json`（组件仅从此处读数），落地 `llms.txt`、`llms-full.txt`、JSON-LD、OG 图与克制动效 | Astro 站点源码、`wrangler.jsonc` | 无闸门（直接进入 P4.5） |
+| **P4.5 设计自审** | 运行 `check_aesthetics.mjs`，看桌面/移动全页截图，按 10 项视觉问题自审并修复硬阻塞，最多两轮 | `design-review/report.md`、截图、`record.md` | 无闸门（清零视觉硬阻塞后进入 P5） |
 | **P5 真浏览器验收** | 构建站点并运行全套自动化验收脚本（Playwright + axe-core + Lighthouse），修复所有阻塞项直至零 blocker | `verification/report.md`、`report.json` 及多端截图 | **Gate 4（Cloudflare 部署授权）**：展示验收报告与截图，确认账号、目标域名、覆盖影响、DNS 与表单配置后才允许部署 |
 | **P6 上线部署与交付** | 验证 `wrangler whoami`，部署至 Cloudflare Workers (Static Assets)，对线上地址跑一轮冒烟测试并输出最终交付摘要 | 线上 / 预览 URL + 冒烟测试结果 | 完成交付 |
 
@@ -153,7 +155,12 @@ node check_facts.mjs ../templates/facts.template.json
   # 单独校验图片素材清单与磁盘文件
   node ~/.gemini/config/skills/b2b-website-builder/scripts/check_assets.mjs .site-brief/assets.json --public public
 
-  # 对本地构建站点跑完整验收（自动启停 preview 服务）
+  # 只跑视觉质检（P4.5）
+  node ~/.gemini/config/skills/b2b-website-builder/scripts/check_aesthetics.mjs \
+    --url http://localhost:4321 --start "npm run preview" \
+    --out .site-brief/design-review --pages /,/products/,/about/
+
+  # 对本地构建站点跑完整验收（自动启停 preview 服务，并附带视觉分数）
   bash ~/.gemini/config/skills/b2b-website-builder/scripts/run_verification.sh \
     --project . --url http://localhost:4321 --start "npm run preview"
   ```
@@ -174,6 +181,8 @@ node check_facts.mjs ../templates/facts.template.json
 | `editorial-research.md` | 暖纸质感、长文研究与技术叙事 | AI 实验室、生物科技、智库与研发机构 |
 | `editorial-atelier.md` | 全出血画廊、暖石材与极细分割线 | 建筑空间、家具定制、高端制造与材料 |
 
+三套优先预设（工业、空间、外贸）各自有可运行的整页参考实现（`templates/pages/home-industrial|home-atelier|home-export.astro`），并与 P3 对比面板使用同一套字体、圆角与 section 顺序。其余四套预设共享同一套 13 个构图组件与 token，不再单独维护整页模板。
+
 ---
 
 ## 仓库目录结构
@@ -187,16 +196,19 @@ b2b-website-builder-skill/
 │   ├── 03-visual-direction.md    # P3 视觉方向、版式词汇、图片策略与对比面板规范
 │   ├── 03b-aesthetic-craft.md    # 视觉工艺标准（网格、留白、字距、10 项成品基准）
 │   ├── 04-motion.md              # 动效原则与克制动效预算
+│   ├── 04b-design-review.md      # P4.5 视觉质检、10 项自审与修复闭环
 │   ├── 05-build-astro.md         # P4 Astro + Tailwind 工程与 SEO/GEO 落地规范
 │   ├── 06-browser-verification.md# P5 真浏览器验收与零阻塞项标准
 │   └── 07-deploy-cloudflare.md   # P6 Cloudflare Workers 部署、授权与 RFQ Worker 指南
 ├── templates/                    # 标准化模板（facts/assets/sitemap/tokens/UI 架构）
 │   ├── designs/                  # 7 套 B2B 视觉风格预设
-│   ├── style-tile.template.html  # P3 单文件交互式风格对比面板（三方向 / 并排 / 对比度实算）
+│   ├── style-tile.template.html  # P3 单文件交互式风格对比面板（三方向 / 并排 / 对比度实算 / 内嵌字体）
+│   ├── pages/                    # 5 份整页参考实现（工业 / 空间 / 外贸 / 产品 / 关于）
 │   └── astro/                    # Astro 工程、wrangler.jsonc 与 RFQ Worker 起始模板
 └── scripts/                      # 自动化校验与质检工具（Node.js >= 20）
     ├── check_facts.mjs           # 校验 facts.json 证据与多语一致规则，并导出 company.json
     ├── check_assets.mjs          # 校验 assets.json 授权、alt 文本与磁盘图片体积
+    ├── check_aesthetics.mjs      # P4.5 视觉质检：字号/构图/卡片/边框/纯黑/截图 + 评分
     ├── fetch_site_media.mjs      # 老站改版时自动抓取并筛选高清实拍图候选清单
     ├── screenshot_tile.mjs       # 对 P3 风格面板自动截取桌面（1440px）与移动（390px）预览
     ├── generate_og.mjs           # 基于 facts + tokens 生成 1200x630 品牌 OG 图

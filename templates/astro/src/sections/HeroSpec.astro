@@ -1,0 +1,110 @@
+---
+/**
+ * HeroSpec — asymmetric 7/5 hero for engineering / export brands.
+ * The right column is a technical drawing plus a hairline spec rail, never a dark HUD card.
+ */
+export interface Cta {
+  label: string;
+  href: string;
+}
+
+export interface SpecItem {
+  label: string;
+  value: string;
+}
+
+export interface Props {
+  eyebrow?: string;
+  /** Plain-text fallback. Pages may pass a richer <Fragment slot="headline"> instead. */
+  headline: string;
+  lede: string;
+  primaryCta: Cta;
+  secondaryLink?: Cta;
+  specs?: SpecItem[];
+  drawingTitle?: string;
+}
+
+const {
+  eyebrow,
+  headline,
+  lede,
+  primaryCta,
+  secondaryLink,
+  specs = [],
+  drawingTitle = 'Technical section drawing',
+} = Astro.props;
+---
+
+<section class="hero-spec" data-composition="hero-spec" data-surface="light">
+  <div class="container hero-spec-grid">
+    <div class="hero-spec-copy">
+      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      <slot name="headline">
+        <h1 class="display" style="margin-bottom:1.5rem">{headline}</h1>
+      </slot>
+      <p class="measure" style="font-size:var(--text-body-lg);line-height:1.72;color:var(--color-ink-muted);margin:0;text-wrap:pretty;">
+        {lede}
+      </p>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:1.625rem;margin-top:2.125rem;">
+        <a href={primaryCta.href} class="btn-primary" data-primary-cta>
+          {primaryCta.label}
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </a>
+        {secondaryLink && (
+          <a href={secondaryLink.href} class="link-underline">
+            {secondaryLink.label}<span class="arw" aria-hidden="true">→</span>
+          </a>
+        )}
+      </div>
+    </div>
+
+    <div class="hero-spec-visual">
+      <slot name="drawing">
+        <svg viewBox="0 0 420 300" style="width:100%;max-width:420px;margin-inline:auto;" role="img" aria-label={drawingTitle}>
+          <title>{drawingTitle}</title>
+          <defs>
+            <pattern id="hero-hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+              <line x1="0" y1="0" x2="0" y2="6" stroke="var(--color-ink)" stroke-width=".6" opacity=".24" />
+            </pattern>
+          </defs>
+          <g fill="none">
+            <line x1="10" y1="146" x2="410" y2="146" stroke="var(--color-ink-muted)" stroke-width=".7" stroke-dasharray="14 4 2 4" opacity=".6" />
+            <line x1="210" y1="12" x2="210" y2="282" stroke="var(--color-ink-muted)" stroke-width=".7" stroke-dasharray="14 4 2 4" opacity=".6" />
+            <circle cx="210" cy="146" r="108" stroke="var(--color-line-strong)" stroke-width="1" />
+            <circle cx="210" cy="146" r="95" stroke="var(--color-line-strong)" stroke-width=".7" opacity=".7" />
+            <path d="M210 38 A108 108 0 0 1 303 92 L291 105 A95 95 0 0 0 210 51 Z" fill="url(#hero-hatch)" stroke="none" />
+            <path d="M210 254 A108 108 0 0 1 117 200 L129 187 A95 95 0 0 0 210 241 Z" fill="url(#hero-hatch)" stroke="none" />
+            <circle cx="210" cy="146" r="58" stroke="var(--color-line-strong)" stroke-width=".9" />
+            <circle cx="210" cy="146" r="25" stroke="var(--color-accent)" stroke-width="1" />
+            <g stroke="var(--color-line-strong)" stroke-width="1">
+              <circle cx="290" cy="146" r="9" /><circle cx="250" cy="215" r="9" />
+              <circle cx="170" cy="215" r="9" /><circle cx="130" cy="146" r="9" />
+              <circle cx="170" cy="77" r="9" /><circle cx="250" cy="77" r="9" />
+            </g>
+            <path d="M235 121 L326 44" stroke="var(--color-accent)" stroke-width=".8" />
+            <circle cx="235" cy="121" r="1.8" fill="var(--color-accent)" />
+          </g>
+          <g font-family="var(--font-mono)" font-size="8" fill="var(--color-ink-muted)" letter-spacing=".05em">
+            <text x="186" y="297">Ø 216.00</text>
+            <text x="14" y="136">A—A</text>
+            <text x="298" y="168">Ø 50 H7</text>
+          </g>
+          <text x="330" y="41" font-family="var(--font-mono)" font-size="8" fill="var(--color-accent)" letter-spacing=".05em">Ra 0.4</text>
+        </svg>
+      </slot>
+
+      {specs.length > 0 && (
+        <dl class="spec-rail">
+          {specs.map((spec) => (
+            <div>
+              <dt>{spec.label}</dt>
+              <dd>{spec.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </div>
+  </div>
+</section>
