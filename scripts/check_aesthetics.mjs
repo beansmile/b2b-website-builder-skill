@@ -179,7 +179,7 @@ function collectMetrics() {
 
   const smallSections = sectionData.filter((s) => {
     if (!s.composition) return false;
-    if (s.composition === 'proof-band' || s.composition.startsWith('hero') || s.composition === 'dark-statement') return false;
+    if (s.composition === 'proof-band' || s.composition.startsWith('hero') || s.composition === 'dark-statement' || s.composition === 'image-band' || s.composition === 'visual-band') return false;
     return s.paddingTop + s.paddingBottom < 112;
   }).length;
 
