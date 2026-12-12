@@ -58,16 +58,16 @@ value only with a recorded rationale. Then record the final value per axis:
 | 4 | **Grid system** | `12-col-asymmetric`, `16-col-modular`, `baseline-editorial`, `full-bleed-stack`, `bento-modular`, `two-rail`, `offset-marginalia` |
 | 5 | **Type pairing** | `grotesk+inter`, `editorial-serif+inter`, `serif+mono`, `condensed-grotesk+inter`, `humanist+mono`; record the display/body scale ratio (3.2–4.8) |
 | 6 | **Surface polarity sequence** | e.g. `dark→light→alt→dark→light`, `light→warm→dark→light`, `dark→dark-alt→light→alt`; at least one dark section |
-| 7 | **Proof device** | `hairline-metrics`, `spec-table`, `cert-wall`, `timeline`, `quote-led`, `data-chart`, `before-after`, `process-diagram`, `material-swatch` |
+| 7 | **Proof device** | `hairline-metrics`, `spec-table`, `cert-wall`, `timeline`, `quote-led`, `data-chart`, `before-after`, `process-diagram`, `material-swatch`, `pipeline-matrix`, `voyage-log`, `instrument-gauges`, `inline-numbers`, `scrapbook-cards` |
 | 8 | **Media treatment** | `full-bleed`, `frameless-placard`, `duotone`, `plate-grid`, `ui-canvas`, `diagram`, `mixed` |
-| 9 | **Navigation model** | `overlay-transparent`, `sticky-split`, `left-rail`, `minimal-top`, `utility-bar`, `mega-menu` |
+| 9 | **Navigation model** | `overlay-transparent`, `sticky-split`, `left-rail`, `minimal-top`, `utility-bar`, `mega-menu`, `black-bar`, `thin-sticky-bar`, `document-bar`, `three-column-bar`, `centered-masthead` |
 | 10 | **Signature detail** | One domain-authentic moment (interactive spec selector, exploded SVG, route map, material sample rack, live telemetry panel, archive index). Must be specific to this client. |
 | 11 | **Copy voice** | `engineer-precise`, `editorial-restrained`, `founder-letter`, `field-report`, `spec-sheet`, `buyer-guide` |
 | 12 | **Density curve** | Where the quiet breathers sit, e.g. `quiet-open→dense-proof→quiet-visual→dense-spec→quiet-close` |
-| 13 | **Footer model** | `masthead+columns`, `statement+contact`, `index+legal`, `minimal`, `watermark`; grand means ≥320px desktop, never a 34px legal strip |
-| 14 | **Design family** | `editorial-frameless`, `soft-product`, `technical-industrial`, `warm-institutional` |
+| 13 | **Footer model** | `masthead+columns`, `statement+contact`, `index+legal`, `minimal`, `watermark`, `ticket-stub`, `mission-patch`, `colophon`, `giant-wordmark`; grand means ≥320px desktop, never a 34px legal strip |
+| 14 | **Design family** | `editorial-frameless`, `soft-product`, `technical-industrial`, `warm-institutional`, `editorial-maximalist`, `technical-brutalist`, `technical-spaceage`, `swiss-index`, `scientific-dossier`, `documentary-journal` |
 | 15 | **Geometry / radius** | `sharp-0-2`, `soft-12-24`, `warm-2-8`, `frameless-0`, `technical-0-2` |
-| 16 | **Label policy** | `none`, `sentence-kicker`, `mono-spec`, `pill-badge`; no `01 / KICKER` on every section |
+| 16 | **Label policy** | `none`, `sentence-kicker`, `mono-spec`, `pill-badge`, `mono-tape`, `mono-figures`, `mono-index`; no `01 / KICKER` on every section |
 | 17 | **Image badge policy** | `none`, `museum-placard`, `figure-note`, `placeholder-only` (SHOT tags never ship) |
 | 18 | **Card model** | `frameless-plate`, `hairline-row`, `soft-bento`, `table`, `mixed` |
 
@@ -78,7 +78,8 @@ Minimum genome quality:
 - The three A/B/C directions must differ on at least **three** of axes 2, 3, 4, 6, 7, 8, 9 — not
   just palette and type.
 - **A/B/C should come from three different design families** (editorial / soft product / technical /
-  warm institutional). Three palettes of one family is one direction, not three.
+  warm institutional / maximalist / space-age / Swiss index / dossier / documentary). Three palettes
+  of one family is one direction, not three.
 - **A preset is a bias, not a lock.** It may supply at most half of the visual signature. Even under
   `editorial-atelier`, the genome can choose a grotesk display, a 16-column modular grid, a
   light-first surface sequence, a spec-table proof device, and a top utility nav. If all three
@@ -93,7 +94,9 @@ Build the Home page rhythm as a constraint-satisfaction exercise:
 2. Choose 5–8 composition IDs from the section inventory
    (`hero-*`, `hero-index`, `proof-band`, `process-rail`, `bento`, `spec-table`, `gallery-stagger`,
    `horizontal-rail`, `pinned-story`, `split-compare`, `dashboard-panel`, `editorial-split`,
-   `image-split`, `image-band`, `project-index`, `trust-wall`, `dark-statement`, `cta-close`).
+   `image-split`, `image-band`, `project-index`, `trust-wall`, `dark-statement`, `cta-close`,
+   `masthead-hero`, `collage-gallery`, `pipeline-matrix`, `voyage-log`, `departures-board`,
+   `instrument-gauges`, `figure-full`, `references`).
 3. Apply constraints:
    - no two consecutive sections share a composition;
    - at least 3 distinct compositions;
