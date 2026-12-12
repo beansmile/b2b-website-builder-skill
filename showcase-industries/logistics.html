@@ -1,183 +1,136 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>HANSEATIC — 全球海运与供应链交付</title><style>
+@font-face{font-family:"Inter";src:url("fonts/inter-latin-var.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter Tight";src:url("fonts/inter-tight-latin-var.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("fonts/jetbrains-mono-var.woff2") format("woff2");font-weight:100 800;font-style:normal;font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url("fonts/instrument-serif.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url("fonts/instrument-serif-italic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
 :root{
-  --paper:#f4f6f3;--alt:#e6ece8;--ink:#0f242b;--muted:#596a72;--line:#d3dbd8;--line2:#b3c0ba;
-  --navy:#081620;--navy2:#0f2230;--dline:#1e3a49;--on:#eef4f6;--on-muted:#9fb3bd;
-  --brand:#0b3a4a;--brand-light:#7fc4d4;--amber:#d97706;--amber-hover:#b45309;
+  --sand:#efe7d8;--paper:#f5efe4;--ink:#132a2e;--muted:#6c6a5e;--line:#cbbfa9;--line2:#a99c85;
+  --sea:#0e3a3f;--sea2:#165158;--rust:#b04e2c;--on:#f7f1e4;--on-muted:#b9c8c4;
+  --serif:"Instrument Serif","Songti SC","Noto Serif SC",Georgia,serif;
   --sans:"Inter",-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
   --mono:"JetBrains Mono",ui-monospace,"SF Mono",monospace;
-  --pad:clamp(1.5rem,4.5vw,4.5rem);--max:78rem;
+  --pad:clamp(1.25rem,4vw,3.5rem);--max:80rem;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased}
 a{color:inherit}
+img{display:block}
 .wrap{width:100%;max-width:var(--max);margin-inline:auto;padding-inline:var(--pad)}
-h1,h2,h3{font-family:var(--sans);font-weight:700;letter-spacing:-.04em;text-wrap:balance;margin:0}
-h2{font-size:clamp(2rem,4vw,3.5rem);line-height:1.02}
+h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.03em;text-wrap:balance;margin:0}
+h2{font-size:clamp(2rem,3.8vw,3.4rem);line-height:1.02}
 p{text-wrap:pretty}
-.kicker{font-family:var(--mono);font-size:.625rem;letter-spacing:.16em;text-transform:uppercase;color:var(--on-muted);margin:0 0 1.25rem}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:2.9rem;padding:0 1.5rem;background:var(--amber);color:#1a1207;font-size:.9rem;font-weight:700;text-decoration:none;border-radius:2px}
-.btn:hover{background:var(--amber-hover)}
-/* nav */
-.utility{background:var(--navy);color:var(--on-muted);font-family:var(--mono);font-size:.625rem;letter-spacing:.1em;text-transform:uppercase}
-.utility .wrap{display:flex;flex-wrap:wrap;gap:.5rem 2rem;align-items:center;min-height:2.25rem}
-.utility .right{margin-left:auto;display:flex;gap:1.5rem}
-.utility a{text-decoration:none}
-.hdr{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.hdr-inner{display:flex;align-items:center;justify-content:space-between;gap:2rem;min-height:5rem}
-.brand{font-family:var(--sans);font-size:1.35rem;font-weight:800;letter-spacing:-.03em;text-decoration:none;color:var(--ink)}
-.brand span{font-family:var(--mono);font-size:.5rem;letter-spacing:.16em;color:var(--muted);margin-left:.5rem}
-.nav{display:flex;gap:2rem;font-size:.875rem;color:var(--muted)}
-.nav a{text-decoration:none}.nav a:hover{color:var(--ink)}
-/* hero image overlay */
-.hero{position:relative;min-height:clamp(34rem,82vh,50rem);display:flex;align-items:flex-end;overflow:hidden;color:var(--on)}
-.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,14,20,.86),rgba(5,14,20,.35) 55%,rgba(5,14,20,.6))}
-.hero-inner{position:relative;z-index:2;width:100%;padding-block:clamp(3rem,6vw,5rem)}
-.hero h1{max-width:15ch;font-size:clamp(2.9rem,6vw,6rem);line-height:.96;letter-spacing:-.05em}
-.hero h1 em{font-style:normal;color:var(--amber)}
-.hero-lede{margin:1.5rem 0 0;max-width:46ch;color:rgba(238,244,246,.82);font-size:1.0625rem;line-height:1.7}
-.hero-actions{display:flex;flex-wrap:wrap;gap:1.25rem;align-items:center;margin-top:2rem}
-.hero .link{color:var(--on);border-color:rgba(238,244,246,.4);font-size:.9rem;text-decoration:none;padding-bottom:.2rem;border-bottom:1px solid}
-.route-chip{display:inline-flex;align-items:center;gap:.6rem;margin-bottom:1.5rem;padding:.4rem .7rem;border:1px solid rgba(238,244,246,.3);background:rgba(8,22,32,.5);font-family:var(--mono);font-size:.5625rem;letter-spacing:.1em;text-transform:uppercase}
-/* lane proof */
-.lane-proof{background:var(--alt);border-bottom:1px solid var(--line)}
-.lane-grid{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line2)}
-.lane-cell{padding:1.75rem 1.25rem 0;border-left:1px solid var(--line)}
-.lane-cell:first-child{border-left:0;padding-left:0}
-.lane-value{display:block;font-size:clamp(2.4rem,4vw,3.6rem);font-weight:800;line-height:.9;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
-.lane-label{display:block;margin-top:.75rem;font-family:var(--mono);font-size:.59375rem;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+.kicker{font-family:var(--mono);font-size:.59375rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 1.25rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:2.9rem;padding:0 1.5rem;background:var(--rust);color:#fff;font-size:.8125rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;border:1px solid var(--rust)}
+.btn:hover{background:var(--sea);border-color:var(--sea)}
+.link{display:inline-flex;align-items:center;gap:.4rem;padding-bottom:.2rem;border-bottom:1px solid var(--line2);font-family:var(--mono);font-size:.625rem;letter-spacing:.1em;text-transform:uppercase;text-decoration:none}
+.section{padding-block:clamp(3rem,6vw,5.5rem)}
+/* issue bar + masthead */
+.issuebar{border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.5625rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.issuebar .wrap{display:flex;justify-content:space-between;gap:1rem;min-height:2.2rem;align-items:center}
+.masthead{padding-block:2.5rem 1.5rem;border-bottom:1px solid var(--line);text-align:center}
+.masthead .brand{font-family:var(--serif);font-size:clamp(2.6rem,5.6vw,5rem);line-height:.9;letter-spacing:.08em;text-decoration:none;display:inline-block}
+.masthead .sub{display:block;margin-top:.75rem;font-family:var(--mono);font-size:.5625rem;letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
+.mnav{display:flex;justify-content:center;gap:2rem;margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--line);font-family:var(--mono);font-size:.8125rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.mnav a{text-decoration:none}
+.mnav a:hover{color:var(--ink)}
+.mnav .book{color:var(--rust)}
+/* hero */
+.hero{padding-block:clamp(2.5rem,5vw,4.5rem) 0}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(17rem,.85fr);gap:clamp(2rem,5vw,5rem);align-items:end}
+.hero h1{font-size:clamp(2.6rem,5.4vw,5.2rem);line-height:1.02;letter-spacing:-.04em}
+.hero h1 em{font-style:italic;color:var(--rust)}
+.hero-lede{margin:0 0 1.5rem;max-width:40ch;color:var(--muted);font-size:1.0625rem;line-height:1.8}
+.hero-actions{display:flex;gap:1.5rem;align-items:center;flex-wrap:wrap}
+.cover{position:relative;margin-top:clamp(2rem,4vw,3.5rem)}
+.cover img{width:100%;aspect-ratio:21/9;object-fit:cover}
+.caption-strip{border-top:1px solid var(--ink);border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.5625rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.caption-strip .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding-block:.6rem}
+/* voyage log */
+.voyage{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(2rem,5vw,5rem);align-items:start}
+.voyage h2{max-width:12ch}
+.voyage-note{margin:1rem 0 0;max-width:34ch;color:var(--muted);font-size:.9rem;line-height:1.8}
+.voyage-fig{margin:1.75rem 0 0;max-width:22rem}
+.voyage-fig img{width:100%;aspect-ratio:4/3;object-fit:cover;filter:saturate(.8)}
+.voyage-fig figcaption{margin-top:.45rem;font-family:var(--mono);font-size:.5rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.log{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
+.log li{display:grid;grid-template-columns:5.5rem 1fr auto;gap:1.25rem;padding:1.15rem 0;border-bottom:1px solid var(--line);align-items:baseline}
+.log time{font-family:var(--mono);font-size:.625rem;letter-spacing:.08em;color:var(--rust)}
+.log b{font-family:var(--serif);font-size:1.35rem;font-weight:400;letter-spacing:-.01em}
+.log span{display:block;margin-top:.15rem;font-size:.8125rem;color:var(--muted)}
+.log .code{font-family:var(--mono);font-size:.5rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:right}
+/* departures board */
+.board{background:var(--sea);color:var(--on)}
+.board-head{display:flex;justify-content:space-between;align-items:baseline;gap:2rem;margin-bottom:1.75rem}
+.board-head h2{font-size:clamp(1.9rem,3.4vw,3rem);color:var(--on)}
+.board-head span{font-family:var(--mono);font-size:.5625rem;letter-spacing:.12em;text-transform:uppercase;color:var(--on-muted)}
+.dtable{width:100%;border-collapse:collapse;font-size:.8125rem}
+.dtable th{font-family:var(--mono);font-size:.5rem;letter-spacing:.12em;text-transform:uppercase;color:var(--on-muted);font-weight:500;text-align:left;padding:0 0 .7rem;border-bottom:1px solid #3a5a60}
+.dtable td{padding:.9rem 0;border-bottom:1px solid #264a50;font-family:var(--mono);font-size:.6875rem;letter-spacing:.04em}
+.dtable td:first-child{font-family:var(--sans);font-weight:600;letter-spacing:0}
+.dtable .status{color:#e0a07f}
+.dtable .status.ok{color:#9fc9b6}
 /* services */
-.services-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:2.5rem}
-.service{padding:1.5rem;border:1px solid var(--line);background:#fff;min-height:210px;display:flex;flex-direction:column;justify-content:space-between}
-.service .icon{width:2.5rem;height:2.5rem;display:grid;place-items:center;background:var(--alt);color:var(--brand);font-family:var(--mono);font-size:.9rem}
-.service h3{font-size:1.15rem;margin:1rem 0 .4rem}
-.service p{margin:0;color:var(--muted);font-size:.85rem;line-height:1.6}
-.service span{display:block;margin-top:1rem;font-family:var(--mono);font-size:.5625rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.service-photos{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1.5rem}
-.service-photos img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
-@media(max-width:700px){.service-photos{grid-template-columns:1fr}}
-/* route map */
-.route{background:var(--navy);color:var(--on);padding-block:clamp(4rem,8vw,7rem)}
-.route-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(2rem,5vw,4.5rem);align-items:center}
-.route h2{font-size:clamp(2rem,3.6vw,3.4rem);max-width:18ch;line-height:1.04}
-.route p{margin:1.25rem 0 0;max-width:38ch;color:var(--on-muted);font-size:.9rem;line-height:1.7}
-.route svg{display:block;width:100%;height:auto;border:1px solid var(--dline);background:#081620}
-/* port matrix */
-.matrix{width:100%;border-collapse:collapse;font-size:.875rem}
-.matrix caption{text-align:left;font-family:var(--mono);font-size:.59375rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding-bottom:1rem}
-.matrix th{font-family:var(--mono);font-size:.59375rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:left;padding:0 1rem .9rem 0;border-bottom:1px solid var(--line2);font-weight:500}
-.matrix td{padding:1.1rem 1rem 1.1rem 0;border-bottom:1px solid var(--line);vertical-align:top}
-.matrix td:first-child{font-weight:600}
-.matrix td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
-/* cert wall */
-.certs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line2);border-left:1px solid var(--line)}
-.certs div{min-height:6rem;display:flex;align-items:center;justify-content:center;padding:1rem;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.625rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:center}
+.services-grid{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--ink);border-left:1px solid var(--line)}
+.service{padding:1.75rem 1.5rem;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;min-height:13rem}
+.service .no{font-family:var(--mono);font-size:.5625rem;letter-spacing:.12em;color:var(--rust)}
+.service h3{font-size:clamp(1.3rem,2vw,1.7rem);margin:.75rem 0 .4rem}
+.service p{margin:0;font-size:.875rem;line-height:1.7;color:var(--muted);max-width:40ch}
+.service span{display:block;margin-top:1rem;font-family:var(--mono);font-size:.5rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+/* quote */
+.quote{background:var(--sea);color:var(--on);position:relative;overflow:hidden}
+.quote .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(2rem,5vw,5rem);align-items:center;padding-block:clamp(3rem,6vw,5.5rem)}
+.quote-copy{display:grid;gap:1.25rem;align-content:start}
+.quote-fig{margin:0}
+.quote-fig img{width:100%;aspect-ratio:16/10;object-fit:cover;filter:saturate(.72) contrast(1.03)}
+.quote-fig figcaption{margin-top:.5rem;font-family:var(--mono);font-size:.5rem;letter-spacing:.1em;text-transform:uppercase;color:var(--on-muted)}
+.quote blockquote{margin:0;font-family:var(--serif);font-size:clamp(2rem,4.2vw,3.8rem);line-height:1.02;letter-spacing:-.03em;max-width:16ch}
+.quote blockquote em{font-style:italic;color:#e0a07f}
+.quote cite{display:block;font-family:var(--mono);font-size:.5625rem;letter-spacing:.12em;text-transform:uppercase;font-style:normal;color:var(--on-muted)}
+.quote .map-note{border-top:1px solid #3a5a60;padding-top:1rem;font-family:var(--mono);font-size:.5625rem;letter-spacing:.1em;text-transform:uppercase;color:var(--on-muted);line-height:2}
+.quote .map-note b{color:var(--on);font-weight:500}
 /* cta */
-.cta{background:var(--navy);color:var(--on);padding-block:clamp(4rem,8vw,7rem);border-top:1px solid var(--dline)}
-.cta-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:3rem;align-items:end}
-.cta h2{font-size:clamp(2.2rem,4.4vw,4.2rem);max-width:15ch;line-height:1.02}
-.cta p{margin:1.25rem 0 0;max-width:40ch;color:var(--on-muted);font-size:.9rem;line-height:1.7}
-.cta-actions{display:flex;flex-wrap:wrap;gap:1.25rem;align-items:center}
+.cta{padding-block:clamp(3rem,6vw,5.5rem)}
+.cta-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,5vw,5rem);align-items:start}
+.cta h2{font-size:clamp(2rem,3.8vw,3.4rem)}
+.cta p{margin:1rem 0 0;max-width:36ch;color:var(--muted);font-size:.9rem;line-height:1.8}
+.quote-card{border:1px solid var(--ink);background:var(--sand)}
+.quote-card .head{padding:.7rem 1rem;border-bottom:1px solid var(--ink);font-family:var(--mono);font-size:.5rem;letter-spacing:.12em;text-transform:uppercase;display:flex;justify-content:space-between}
+.quote-row{display:grid;grid-template-columns:7rem 1fr;gap:1rem;padding:.7rem 1rem;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.5625rem;letter-spacing:.08em;text-transform:uppercase}
+.quote-row span{color:var(--muted)}
+.quote-foot{padding:1rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.quote-foot small{font-family:var(--mono);font-size:.5rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 /* footer */
-.footer{background:var(--navy2);color:var(--on);padding-block:clamp(3rem,6vw,4.5rem) 2rem;border-top:1px solid var(--dline)}
-.footer-grid{display:grid;grid-template-columns:1.3fr repeat(3,1fr);gap:2.5rem}
-.footer b{font-size:1.2rem;font-weight:800;letter-spacing:-.03em}
-.footer-label{display:block;margin-bottom:.75rem;font-family:var(--mono);font-size:.5625rem;letter-spacing:.14em;text-transform:uppercase;color:var(--on-muted)}
-.footer a{display:block;margin-top:.45rem;font-size:.85rem;color:var(--on-muted);text-decoration:none}
-.footer a:hover{color:var(--on)}
-.footer-legal{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-top:2.5rem;padding-top:1.25rem;border-top:1px solid var(--dline);font-family:var(--mono);font-size:.5625rem;letter-spacing:.08em;text-transform:uppercase;color:var(--on-muted)}
-@media(max-width:980px){
-  .nav{display:none}
-  .utility{display:none}
-  .hdr-inner{min-height:4rem}
-  .hero{min-height:78vh}
-  .lane-grid{grid-template-columns:1fr 1fr}
-  .lane-cell:nth-child(3){border-left:0;padding-left:0}
-  .lane-cell:nth-child(3),.lane-cell:nth-child(4){border-top:1px solid var(--line);margin-top:1.25rem}
-  .services-grid{grid-template-columns:1fr 1fr}
-  .route-grid,.cta-grid,.footer-grid{grid-template-columns:minmax(0,1fr)}
-  .certs{grid-template-columns:1fr 1fr}
+.footer{border-top:1px solid var(--ink);padding-block:2rem 1.75rem}
+.footer-word{font-family:var(--serif);font-size:clamp(1.8rem,4.4vw,3.4rem);letter-spacing:.14em;line-height:1;margin:0 0 1.25rem}
+.footer-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:2rem;padding-top:1.25rem;border-top:1px solid var(--line)}
+.footer b{display:block;font-family:var(--mono);font-size:.5rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.5rem}
+.footer span,.footer a{display:block;font-family:var(--mono);font-size:.5625rem;letter-spacing:.05em;color:var(--muted);line-height:1.9;text-decoration:none}
+.footer a:hover{color:var(--ink)}
+.footer-legal{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:1.75rem;font-family:var(--mono);font-size:.5rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+@media(max-width:960px){
+  .mnav{display:none}
+  .hero-grid,.voyage,.quote .wrap,.cta-grid{grid-template-columns:1fr}
+  .services-grid{grid-template-columns:1fr}
+  .log li{grid-template-columns:4.5rem 1fr;gap:.75rem}
+  .log .code{grid-column:2;text-align:left}
+  .footer-grid{grid-template-columns:1fr 1fr}
 }
-@media(max-width:600px){.services-grid{grid-template-columns:1fr}.certs{grid-template-columns:1fr}.footer-grid{grid-template-columns:1fr 1fr}}
-</style></head><body data-family="technical-industrial">
-<div class="utility"><div class="wrap"><span>HANSEATIC LOGISTICS · NINGBO / ROTTERDAM</span><span>EN / 中文</span><div class="right"><a href="tel:+8657488880000">+86 574 8888 0000</a><a href="mailto:sales@hanseatic.example">sales@hanseatic.example</a></div></div></div>
-<header class="hdr" data-site-header>
-  <div class="wrap hdr-inner">
-    <a class="brand" href="#">HANSEATIC<span>GLOBAL SUPPLY CHAIN</span></a>
-    <nav class="nav" aria-label="主导航"><a href="#services">服务</a><a href="#coverage">覆盖</a><a href="#lanes">航线</a><a href="#about">关于</a></nav>
-    <a class="btn" href="#contact">获取报价 ↗</a>
-  </div>
-</header>
+@media(max-width:600px){
+  .issuebar .wrap span:nth-child(2){display:none}
+  .dtable th:nth-child(4),.dtable td:nth-child(4){display:none}
+  .footer-grid{grid-template-columns:1fr}
+}
+</style></head><body data-family="documentary-journal">
+<div class="issuebar"><div class="wrap"><span>PORT JOURNAL / ISSUE 04</span><span>NINGBO — ROTTERDAM</span><span>DEC 2026</span></div></div>
+<header class="masthead"><a class="brand" href="#">HANSEATIC</a><span class="sub">GLOBAL SUPPLY CHAIN · EST. 2008</span><nav class="mnav"><a href="#route">航线</a><a href="#board">船期</a><a href="#services">服务</a><a href="#contact">订舱</a><a class="book" href="#contact">获取报价 ↗</a></nav></header>
 <main>
-  <section class="hero" data-composition="hero-image-overlay" data-surface="dark">
-    <img src="assets/logistics-1.jpg" alt="集装箱港口与起重机实拍" />
-    <div class="wrap hero-inner">
-      <span class="route-chip">NINGBO → ROTTERDAM · 28–35 DAYS</span>
-      <h1>从工厂到码头，<br/>每一程都可<em>追溯</em>。</h1>
-      <p class="hero-lede">海运、清关、仓储与末端交付的一体化供应链。为出口制造商与跨境品牌提供可追溯的门到门履约。</p>
-      <div class="hero-actions"><a class="btn" href="#contact">获取报价 ↗</a><a class="link" href="#coverage">查看覆盖 →</a></div>
-    </div>
-  </section>
-
-  <section class="lane-proof" data-composition="lane-proof" data-surface="alt">
-    <div class="wrap lane-grid">
-      <div class="lane-cell"><span class="lane-value">18<span style="font-size:.4em">年</span></span><span class="lane-label">Freight forwarding</span></div>
-      <div class="lane-cell"><span class="lane-value">46<span style="font-size:.4em">国</span></span><span class="lane-label">Markets served</span></div>
-      <div class="lane-cell"><span class="lane-value">12<span style="font-size:.4em">港</span></span><span class="lane-label">Ports &amp; lanes</span></div>
-      <div class="lane-cell"><span class="lane-value">99.2<span style="font-size:.4em">%</span></span><span class="lane-label">On-time delivery</span></div>
-    </div>
-  </section>
-
-  <section class="section" id="services" data-composition="service-bento" data-surface="light">
-    <div class="wrap"><p class="kicker" style="color:var(--muted)">01 / SERVICES</p><h2>四段服务，<br/>一张运单。</h2>
-      <div class="services-grid">
-        <article class="service"><div class="icon">FCL</div><div><h3>海运整柜</h3><p>中国主要港口到欧洲 / 北美，舱位与船期锁定。</p></div><span>28–35 days</span></article>
-        <article class="service"><div class="icon">LCL</div><div><h3>海运拼箱</h3><p>全球 12 个起运港，按体积与时效拼配。</p></div><span>30–40 days</span></article>
-        <article class="service"><div class="icon">CUS</div><div><h3>清关与合规</h3><p>HS 编码、原产地证、CE / UKCA 文件闭环。</p></div><span>1–3 days</span></article>
-        <article class="service"><div class="icon">WMS</div><div><h3>仓储与末端</h3><p>12 个海外仓，拣配、贴标与末端配送。</p></div><span>2–5 days</span></article>
-      </div>
-      <div class="service-photos"><img src="assets/logistics-2.jpg" alt="集装箱堆场实拍" /><img src="assets/logistics-3.jpg" alt="海外仓储与货架实拍" /><img src="assets/logistics-4.jpg" alt="跨境卡车运输实拍" /></div>
-    </div>
-  </section>
-
-  <section class="route" id="coverage" data-composition="route-map" data-surface="dark">
-    <div class="wrap route-grid">
-      <div><p class="kicker" style="color:var(--on-muted)">02 / GLOBAL COVERAGE</p><h2>46 个市场，<br/>一张可追踪的网络。</h2><p>从起运港到目的仓，每一段都有节点状态、责任人和预计到达时间。异常在发生前被看到。</p></div>
-      <div><svg viewBox="0 0 640 420" role="img" aria-label="全球航线与港口节点示意">
-        <defs><pattern id="mapdots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1.2" cy="1.2" r="1" fill="#1e3a49"/></pattern></defs>
-        <rect x="24" y="34" width="592" height="320" fill="#081620" stroke="#1e3a49" /><rect x="24" y="34" width="592" height="320" fill="url(#mapdots)" />
-        <g fill="none" stroke="#7fc4d4" stroke-width="1.4"><path d="M112 292 Q210 110 356 168"/><path d="M112 292 Q300 220 520 118"/><path d="M356 168 Q460 214 540 290"/><path d="M356 168 Q410 280 330 330"/></g>
-        <g fill="#d97706"><circle cx="112" cy="292" r="7"/><circle cx="356" cy="168" r="7"/><circle cx="520" cy="118" r="7"/><circle cx="540" cy="290" r="7"/><circle cx="330" cy="330" r="7"/></g>
-        <g font-family="'JetBrains Mono',monospace" font-size="9" fill="#9fb3bd" letter-spacing=".06em"><text x="24" y="22">GLOBAL COVERAGE · LIVE NODES</text><text x="60" y="322">NINGBO</text><text x="330" y="154">SINGAPORE</text><text x="498" y="104">ROTTERDAM</text><text x="548" y="316">LOS ANGELES</text><text x="300" y="352">HAMBURG</text><text x="430" y="394">46 MARKETS · 12 PORTS</text></g>
-      </svg></div>
-    </div>
-  </section>
-
-  <section class="section" id="lanes" data-composition="port-matrix" data-surface="light">
-    <div class="wrap"><p class="kicker" style="color:var(--muted)">03 / LANE MATRIX</p><table class="matrix"><caption>主要航线 · 时效与交付</caption><thead><tr><th>航线</th><th>起运港</th><th>目的港</th><th>时效</th></tr></thead><tbody>
-      <tr><td>中国 → 欧洲</td><td>宁波 / 上海</td><td>鹿特丹 / 汉堡</td><td class="num">28–35 天</td></tr>
-      <tr><td>中国 → 北美</td><td>宁波 / 深圳</td><td>洛杉矶 / 长滩</td><td class="num">18–24 天</td></tr>
-      <tr><td>中国 → 东南亚</td><td>上海 / 厦门</td><td>新加坡 / 巴生港</td><td class="num">7–12 天</td></tr>
-      <tr><td>中国 → 中东</td><td>宁波 / 青岛</td><td>杰贝阿里 / 达曼</td><td class="num">20–26 天</td></tr>
-    </tbody></table></div>
-  </section>
-
-  <section class="section" id="about" data-composition="trust-wall" data-surface="alt">
-    <div class="wrap"><p class="kicker" style="color:var(--muted)">04 / CERTIFICATIONS</p><div class="certs"><div>ISO 9001</div><div>AEO</div><div>FMC</div><div>CE / UKCA</div></div></div>
-  </section>
-
-  <section class="cta" id="contact" data-composition="cta-close" data-surface="dark">
-    <div class="wrap cta-grid"><div><p class="kicker" style="color:var(--on-muted)">05 / REQUEST A QUOTE</p><h2>把下一票货，<br/>交给可追溯的团队。</h2><p>接受整柜、拼箱、清关与海外仓服务；报价按航线与时效计算。</p></div><div class="cta-actions"><a class="btn" href="mailto:sales@hanseatic.example">获取报价 ↗</a><a class="link" href="#lanes" style="color:var(--on);border-color:var(--dline)">查看航线 →</a></div></div>
-  </section>
-
-  <footer class="footer">
-    <div class="wrap footer-grid">
-      <div><b>HANSEATIC</b><p style="margin:.6rem 0 0;color:var(--on-muted);font-size:.85rem">Global supply chain.<br/>Ningbo · Rotterdam</p></div>
-      <div><span class="footer-label">Services</span><a href="#services">海运整柜</a><a href="#services">海运拼箱</a><a href="#services">清关</a></div>
-      <div><span class="footer-label">Coverage</span><a href="#coverage">全球网络</a><a href="#lanes">航线矩阵</a><a href="#about">认证</a></div>
-      <div><span class="footer-label">Contact</span><a href="mailto:sales@hanseatic.example">sales@hanseatic.example</a><a href="tel:+8657488880000">+86 574 8888 0000</a></div>
-    </div>
-    <div class="wrap footer-legal"><span>© 2026 HANSEATIC 供应链（宁波）有限公司</span><span>Privacy · Terms · /llms.txt</span></div>
-  </footer>
+<section class="hero" id="route" data-composition="hero-photo" data-surface="light"><div class="wrap hero-grid"><div><p class="kicker">ISSUE 04 / THE ROUTE</p><h1>从工厂到码头，<br>每一程都可<em>追溯</em>。</h1></div><div><p class="hero-lede">海运、清关、仓储与末端交付的一体化供应链。为出口制造商与跨境品牌提供可追踪的门到门履约。</p><div class="hero-actions"><a class="btn" href="#contact">获取报价 ↗</a><a class="link" href="#board">查看船期 →</a></div></div></div><div class="cover"><img src="assets/logistics-1.jpg" alt="集装箱港口与起重机实拍"/><div class="caption-strip"><div class="wrap"><span>PORT OF NINGBO · 29.8683° N, 121.5440° E</span><span>BERTH 12 / 06:40</span><span>18,000 TEU · 366 M LOA</span></div></div></div></section>
+<section class="section" data-composition="voyage-log" data-surface="light"><div class="wrap voyage"><div><p class="kicker">01 / VOYAGE LOG</p><h2>一票货的 30 天。</h2><p class="voyage-note">从起运港到目的仓，每一段都有节点状态、责任人和预计到达时间。异常在发生前被看到，而不是在客户打来电话时。</p><figure class="voyage-fig"><img src="assets/logistics-2.jpg" alt="集装箱堆场实拍"/><figcaption>YARD 04 / NINGBO · 07:12</figcaption></figure></div><ol class="log"><li><time>D00 · 06:40</time><div><b>宁波 · 北仑</b><span>工厂提货，进仓、报关</span></div><span class="code">CN NGB</span></li><li><time>D02 · 19:10</time><div><b>宁波 · 梅山</b><span>装船，舱单与提单确认</span></div><span class="code">CN NGB</span></li><li><time>D16 · 08:00</time><div><b>苏伊士运河</b><span>过境，ETA 自动更新</span></div><span class="code">EG SUZ</span></li><li><time>D28 · 14:20</time><div><b>鹿特丹</b><span>卸船、清关、转入海外仓</span></div><span class="code">NL RTM</span></li><li><time>D30 · 09:00</time><div><b>杜塞尔多夫</b><span>末端配送，签收</span></div><span class="code">DE DUS</span></li></ol></div></section>
+<section class="board" id="board" data-composition="departures-board" data-surface="dark"><div class="wrap" style="padding-block:clamp(3rem,6vw,5.5rem)"><div class="board-head"><h2>下一班船。</h2><span>LIVE SCHEDULE · WEEK 50</span></div><table class="dtable"><thead><tr><th>LANE</th><th>VESSEL</th><th>ETD</th><th>ETA</th><th>STATUS</th></tr></thead><tbody><tr><td>宁波 → 鹿特丹</td><td>EVER ACE / 024E</td><td>12-14</td><td>01-11</td><td class="status ok">准点</td></tr><tr><td>宁波 → 洛杉矶</td><td>COSCO ARIES / 118W</td><td>12-16</td><td>01-05</td><td class="status ok">准点</td></tr><tr><td>上海 → 新加坡</td><td>ONE TRUTH / 077S</td><td>12-18</td><td>12-25</td><td class="status">舱位紧张</td></tr><tr><td>青岛 → 杰贝阿里</td><td>MSC IVANA / 340A</td><td>12-20</td><td>01-15</td><td class="status ok">准点</td></tr></tbody></table></div></section>
+<section class="section" id="services" data-composition="services-index" data-surface="light"><div class="wrap"><p class="kicker">02 / SERVICES</p><div class="services-grid"><article class="service"><div><span class="no">01</span><h3>海运整柜</h3><p>中国主要港口到欧洲 / 北美，舱位与船期锁定。</p></div><span>FCL · 28–35 DAYS</span></article><article class="service"><div><span class="no">02</span><h3>海运拼箱</h3><p>全球 12 个起运港，按体积与时效拼配。</p></div><span>LCL · 30–40 DAYS</span></article><article class="service"><div><span class="no">03</span><h3>清关与合规</h3><p>HS 编码、原产地证、CE / UKCA 文件闭环。</p></div><span>CUSTOMS · 1–3 DAYS</span></article><article class="service"><div><span class="no">04</span><h3>仓储与末端</h3><p>12 个海外仓，拣配、贴标与末端配送。</p></div><span>WMS · 2–5 DAYS</span></article></div></div></section>
+<section class="quote" data-composition="quote-band" data-surface="dark"><div class="wrap"><div class="quote-copy"><blockquote>“The sea does not negotiate.<br><em>We plan for it.</em>”</blockquote><cite>— HANSEATIC, PORT NOTES / 2026</cite><div class="map-note"><b>46 MARKETS</b><br>12 PORTS · 6 LANES<br>99.2% ON-TIME DELIVERY</div></div><figure class="quote-fig"><img src="assets/logistics-3.jpg" alt="海外仓储与货架实拍"/><figcaption>ROTTERDAM WAREHOUSE / 51.9244° N, 4.4777° E</figcaption></figure></div></section>
+<section class="cta" id="contact" data-composition="cta-form" data-surface="light"><div class="wrap cta-grid"><div><p class="kicker">03 / BOOK A SHIPMENT</p><h2>把下一票货，<br>交给可追溯的团队。</h2><p>接受整柜、拼箱、清关与海外仓服务。报价按航线与时效计算，不按“大概”计算。</p></div><div class="quote-card"><div class="head"><span>BOOKING REQUEST</span><span>NO. 0004</span></div><div class="quote-row"><span>ORIGIN</span><b>NINGBO, CN</b></div><div class="quote-row"><span>DESTINATION</span><b>ROTTERDAM, NL</b></div><div class="quote-row"><span>CARGO</span><b>2 × 40HQ</b></div><div class="quote-row"><span>READY</span><b>2026-12-18</b></div><div class="quote-foot"><small>QUOTE WITHIN 1 BUSINESS DAY</small><a class="btn" href="mailto:sales@hanseatic.example">获取报价 ↗</a></div></div></div></section>
+<footer class="footer"><div class="wrap"><p class="footer-word">HANSEATIC</p><div class="footer-grid"><div><b>PORT JOURNAL</b><span>Issue 04 · Dec 2026<br>Ningbo · Rotterdam</span></div><div><b>SERVICES</b><a href="#services">海运整柜</a><a href="#services">海运拼箱</a><a href="#services">清关</a></div><div><b>SCHEDULE</b><a href="#board">船期</a><a href="#route">航线日志</a><a href="#contact">订舱</a></div><div><b>CONTACT</b><a href="mailto:sales@hanseatic.example">sales@hanseatic.example</a><span>+86 574 8888 0000</span></div></div><div class="footer-legal"><span>© 2026 HANSEATIC 供应链（宁波）有限公司</span><span>PRIVACY · TERMS · /LLMS.TXT</span></div></div></footer>
 </main>
 </body></html>

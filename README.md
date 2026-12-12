@@ -27,17 +27,17 @@ B2B 买家会核对你的数据，AI 搜索会引用你的内容，客户会在 
 
 ## 设计案例
 
-三个不同行业，三套不同的设计骨相：导航、Hero、几何、信息模块、Footer 全部不同。
+六个行业，六种视觉语言与六套骨相：导航、Hero、数字表达、图片角色、Footer 全部不同。
 
 <a href="showcase-industries/compare-side.jpg">
   <img src="showcase-industries/compare-side.jpg" alt="三个行业的设计对比：建筑表面、工业装备、AI 基础设施" width="100%" />
 </a>
 
-| A · 建筑表面 · Editorial | B · 工业装备 · Technical | C · AI 基础设施 · Soft Product |
+| A · 建筑表面 · Maximalist Collage | B · 工业装备 · Brutalist | C · AI 基础设施 · Space-age |
 |---|---|---|
 | <a href="showcase-industries/architecture-desktop.jpg"><img src="showcase-industries/architecture-desktop.jpg" alt="SORAIA 建筑表面官网" width="100%" /></a> | <a href="showcase-industries/industrial-desktop.jpg"><img src="showcase-industries/industrial-desktop.jpg" alt="KESTREL THERMAL 工业装备官网" width="100%" /></a> | <a href="showcase-industries/saas-desktop.jpg"><img src="showcase-industries/saas-desktop.jpg" alt="LATTICE AI 基础设施官网" width="100%" /></a> |
 | **SORAIA** · 罗马洞石 / 微水泥 | **KESTREL THERMAL** · 液冷温控 / 热管理 | **LATTICE** · AI 推理基础设施 |
-| 衬线大字 · 索引 Hero · 摄影图版 | 技术立面 · 规格矩阵 · 交互节点 | 悬浮胶囊 · 产品控制台 · 大圆角 Bento |
+| 漂浮照片群 · 拼贴材料墙 · 票根 Footer | 超大黑体 · 印章数字 · 巨型字 Footer | 飞行读数 · 仪表盘 · 任务徽章 |
 | [HTML 源码](showcase-industries/architecture.html) | [HTML 源码](showcase-industries/industrial.html) | [HTML 源码](showcase-industries/saas.html) |
 
 本地打开 [showcase-industries/compare.html](showcase-industries/compare.html)，可以切换 A/B/C、并排对比、1440/390 视口。
@@ -48,14 +48,16 @@ B2B 买家会核对你的数据，AI 搜索会引用你的内容，客户会在 
   <img src="showcase-industries/compare-more-side.jpg" alt="更多行业设计对比：咨询、生物科技、全球物流" width="100%" />
 </a>
 
-| D · 咨询 · Warm Institutional | E · 生物科技 · Editorial Research | F · 全球物流 · Global Trade |
+| D · 咨询 · Swiss Index | E · 生物科技 · Research Dossier | F · 全球物流 · Documentary |
 |---|---|---|
 | <a href="showcase-industries/consulting-desktop.jpg"><img src="showcase-industries/consulting-desktop.jpg" alt="MERIDIAN 咨询官网" width="100%" /></a> | <a href="showcase-industries/biotech-desktop.jpg"><img src="showcase-industries/biotech-desktop.jpg" alt="HELIX BIO 生物科技官网" width="100%" /></a> | <a href="showcase-industries/logistics-desktop.jpg"><img src="showcase-industries/logistics-desktop.jpg" alt="HANSEATIC 全球物流官网" width="100%" /></a> |
 | **MERIDIAN** · 战略 / 组织 / 增长 | **HELIX BIO** · 肿瘤 / 免疫管线 | **HANSEATIC** · 海运 / 清关 / 末端 |
-| 衬线大字 · 董事会议题 · 客户案例 | 暖纸质感 · 研发管线 · 证据链 | 深蓝航线 · 服务矩阵 · 可追踪网络 |
+| 编号索引 · 数字写进句子 · 细线表格 | 文件元数据 · 管线矩阵 · 图版与文献 | 杂志报头 · 全幅港口图 · 航程日志 |
 | [HTML 源码](showcase-industries/consulting.html) | [HTML 源码](showcase-industries/biotech.html) | [HTML 源码](showcase-industries/logistics.html) |
 
 本地打开 [showcase-industries/compare-more.html](showcase-industries/compare-more.html) 查看这三套的并排对比。
+
+> 六个方向来自 [showcase-styles](showcase-styles/) 的四组风格实验：Brutalist、Maximalist Collage、Space-age Technical、Swiss Index。
 
 > 示例图片为 Unsplash 授权占位图，仅用于设计演示；真实项目会使用客户实拍或明确标注的示意图。
 
