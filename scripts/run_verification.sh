@@ -2,11 +2,11 @@
 # Full P5 verification: Playwright checks → Lighthouse → merged report. Exit 1 if blockers.
 # Usage: run_verification.sh --url http://localhost:4321 [--project .] [--facts path] [--out path]
 #                            [--pages /,/about] [--start "npm run preview"] [--limit N]
-#                            [--no-lighthouse] [--no-aesthetics] [--skip-external] [--max-pages N]
+#                            [--no-lighthouse] [--no-aesthetics] [--no-variation] [--skip-external] [--max-pages N]
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-PROJECT="."; URL=""; FACTS=""; OUT=""; PAGES=""; START_CMD=""; LH=1; AESTH=1; LH_ARGS=(); EXTRA=()
+PROJECT="."; URL=""; FACTS=""; OUT=""; PAGES=""; START_CMD=""; LH=1; AESTH=1; VARIATION=1; LH_ARGS=(); EXTRA=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --project) PROJECT="$2"; shift 2;;
@@ -19,6 +19,7 @@ while [[ $# -gt 0 ]]; do
     --max-pages) EXTRA+=(--max-pages "$2"); shift 2;;
     --no-lighthouse) LH=0; shift;;
     --no-aesthetics) AESTH=0; shift;;
+    --no-variation) VARIATION=0; shift;;
     --skip-external) EXTRA+=(--skip-external); shift;;
     *) echo "Unknown arg: $1" >&2; exit 2;;
   esac
@@ -84,6 +85,17 @@ if [[ $AESTH -eq 1 ]]; then
   AESTH_STATUS=0
   node "$HERE/check_aesthetics.mjs" "${AESTH_ARGS[@]}" || AESTH_STATUS=$?
   [[ $AESTH_STATUS -gt 1 ]] && echo "Aesthetic review could not run (exit $AESTH_STATUS); the report will note it as skipped." >&2
+fi
+
+if [[ $VARIATION -eq 1 ]]; then
+  VAR_ARGS=(--url "$URL" --out "$OUT/design-review" --stage site)
+  [[ -n "$PAGES" ]] && VAR_ARGS+=(--pages "$PAGES")
+  [[ -n "$BRIEF" && -f "$BRIEF/design-genome.json" ]] && VAR_ARGS+=(--genome "$BRIEF/design-genome.json")
+  [[ -n "$BRIEF" && -d "$BRIEF/../design-history" ]] && VAR_ARGS+=(--history "$BRIEF/../design-history")
+  VAR_STATUS=0
+  node "$HERE/check_design_variation.mjs" "${VAR_ARGS[@]}" || VAR_STATUS=$?
+  [[ $VAR_STATUS -eq 1 ]] && echo "Design variation gate found clone blockers; fix them before delivery." >&2
+  [[ $VAR_STATUS -gt 1 ]] && echo "Design variation review could not run (exit $VAR_STATUS); skipped." >&2
 fi
 
 if [[ $LH -eq 1 ]]; then

@@ -1,5 +1,9 @@
 # DESIGN.md · Editorial Atelier (品牌高定画廊)
 
+> **Grammar, not a page plan.** The sample rhythm below is one worked example. Write
+> `.site-brief/design-genome.json` and re-derive the section order; never reuse this preset's
+> sequence verbatim (references/03c-design-variation.md).
+
 **Fits:** Whole-house custom furniture/cabinetry, architectural materials, hospitality joinery, lighting, sanitary ware, luxury OEM/ODM, and design-led physical-product B2B brands.
 **Reference Craft Benchmark:** Poliform, Boffi, Molteni&C, Rimadesio.
 **Trust goal:** Communicate architectural permanence, material mastery, and global landmark-project authority—completely eliminating sterile SaaS boxes, eyebrow spam, and rigid PPT-like card grids.

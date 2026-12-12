@@ -75,6 +75,9 @@ Copy rules:
 - No superlatives without a verified source ("领先", "第一", "best-in-class" ⇒ remove or source it).
   For CN sites, also respect 《广告法》 absolute-term restrictions (最, 第一, 国家级, 顶级…).
 - Specific beats generic: "ISO 9001:2015 认证（证书号 …）" over "严格质量体系".
+- **No derived numbers**: an answer may reuse a fact verbatim, but must not do arithmetic on it
+  (“1 MWh ≈ 5 台柜 + 12–15 m²”) unless the derived figure is itself a confirmed fact with its
+  assumption stated. Qualitative guidance (“实际组数取决于并机方案，勘察时确认”) is preferred.
 - Bilingual sites: plan both languages per section; numbers must match across languages.
 
 ### 3.1 UI-Ready Copy Tightening & Slot Budgets (Before Visual Design)

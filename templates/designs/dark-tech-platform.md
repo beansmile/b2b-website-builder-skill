@@ -1,5 +1,9 @@
 # DESIGN.md · Dark Tech Platform (暗色科技平台)
 
+> **Grammar, not a page plan.** The sample rhythm below is one worked example. Write
+> `.site-brief/design-genome.json` and re-derive the section order; never reuse this preset's
+> sequence verbatim (references/03c-design-variation.md).
+
 **Fits:** AI infrastructure, developer tools, cybersecurity, cloud/data platforms, enterprise robotics/hardware control software.
 **Trust goal:** Communicate technical depth, low-latency precision, and developer-grade credibility without noisy neon-purple gradients.
 **Inspiration:** Supabase & VoltAgent dark-native systems — depth via border luminance hierarchy rather than drop shadows.

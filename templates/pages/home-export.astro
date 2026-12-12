@@ -1,8 +1,10 @@
 ---
 /**
  * REFERENCE IMPLEMENTATION — export / OEM home page.
- * Copy to src/pages/index.astro and change at least three things:
- * brand colour, font role, and the route / proof visual.
+ *
+ * ONE VALID ARRANGEMENT, NOT A TEMPLATE. Do not copy this import list or section order.
+ * Re-derive the rhythm from .site-brief/design-genome.json (references/03c), then compose from
+ * templates/astro/src/sections/*. Clear check_design_variation.mjs before Gate 3 and P4.5.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
@@ -53,6 +55,11 @@ const footerColumns = [
     navItems={navItems}
     ctaLabel="Talk to sales"
     ctaHref="/contact/"
+    utilityItems={[
+      { label: '46 markets · 12 ports' },
+      { label: 'CE · ISO 9001' },
+      { label: 'sales@example.com', href: 'mailto:sales@example.com' },
+    ]}
   />
 
   <HeroSpec
@@ -172,7 +179,13 @@ const footerColumns = [
     secondaryLink={{ label: 'Download catalogue', href: '/resources/catalogue/' }}
   />
 
-  <Footer slot="footer" lang="zh-CN" columns={footerColumns} />
+  <Footer
+    slot="footer"
+    lang="zh-CN"
+    columns={footerColumns}
+    headline="从工厂到码头，每一程都可追溯。"
+    note="出口、OEM/ODM 与本地化交付，按目的港与认证要求排产。"
+  />
 </BaseLayout>
 
 <style>

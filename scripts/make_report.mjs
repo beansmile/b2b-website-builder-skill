@@ -12,6 +12,8 @@ const lhFile = path.join(OUT, 'lighthouse.json');
 const lh = fs.existsSync(lhFile) ? JSON.parse(fs.readFileSync(lhFile, 'utf8')) : null;
 const designFile = path.join(OUT, 'design-review', 'report.json');
 const design = fs.existsSync(designFile) ? JSON.parse(fs.readFileSync(designFile, 'utf8')) : null;
+const variationFile = path.join(OUT, 'design-review', 'design-variation.json');
+const variation = fs.existsSync(variationFile) ? JSON.parse(fs.readFileSync(variationFile, 'utf8')) : null;
 
 // Warning floor and hard-block floor. Performance is intentionally hard-gated at 75:
 // a site that scores 60 is not "premium" no matter how clean its markup is.
@@ -35,6 +37,14 @@ if (design) {
     for (const a of r.advisories) issues.push({ severity: 'warning', area: 'aesthetics', page: r.page, message: a });
   }
   if (design.overallScore < 85) issues.push({ severity: 'warning', area: 'aesthetics', page: '/', message: `aesthetic score ${design.overallScore} < 85` });
+}
+
+if (variation) {
+  for (const r of variation.pages) {
+    for (const b of r.blockers) issues.push({ severity: 'blocker', area: 'design-variation', page: r.page, message: b });
+    for (const a of r.advisories) issues.push({ severity: 'warning', area: 'design-variation', page: r.page, message: a });
+  }
+  if (variation.overallScore < 85) issues.push({ severity: 'warning', area: 'design-variation', page: '/', message: `design variation score ${variation.overallScore} < 85` });
 }
 
 const blockers = issues.filter((x) => x.severity === 'blocker');
@@ -62,6 +72,15 @@ if (design) {
   }
   md += '\n';
 } else md += `## Aesthetic review\n\nSkipped.\n\n`;
+
+if (variation) {
+  md += `## Design variation (anti-clone)\n\n- Overall score: **${variation.overallScore}/100** · clone blockers: ${variation.blockers}\n- Full report: [design-review/design-variation.md](design-review/design-variation.md)\n\n`;
+  md += `| Page | Score | Sections | Compositions | Max skeleton | Max copy | Closest source |\n|---|---|---|---|---|---|---|\n`;
+  for (const r of variation.pages) {
+    md += `| ${r.page} | ${r.score} | ${r.sectionCount} | ${new Set(r.compositions).size} | ${(r.worst.skeleton * 100).toFixed(0)}% | ${(r.worst.copy * 100).toFixed(0)}% | \`${r.worst.ref}\` |\n`;
+  }
+  md += '\n';
+} else md += `## Design variation (anti-clone)\n\nSkipped.\n\n`;
 
 if (lh) {
   md += `## Lighthouse (mobile)\n\n| Page | Perf | A11y | Best | SEO | LCP | CLS | TBT |\n|---|---|---|---|---|---|---|---|\n`;

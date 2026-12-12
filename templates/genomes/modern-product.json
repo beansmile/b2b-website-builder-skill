@@ -1,0 +1,36 @@
+{
+  "preset": "modern-product",
+  "defaults": {
+    "page_model": "product-led",
+    "hero": "product-ui-canvas",
+    "rhythm": [
+      "hero-spec",
+      "bento",
+      "proof-band",
+      "spec-table",
+      "image-split",
+      "cta-close"
+    ],
+    "grid": "16-col-modular",
+    "type_pair": "grotesk+inter",
+    "surface_sequence": [
+      "light",
+      "light",
+      "dark",
+      "light",
+      "alt"
+    ],
+    "proof_device": "hairline-metrics",
+    "media_treatment": "ui-canvas",
+    "nav": "utility-bar",
+    "copy_voice": "buyer-guide",
+    "density_curve": "open-promise→dense-capability→quiet-proof→dense-comparison→quiet-close",
+    "signature_detail": "live product UI canvas",
+    "footer_model": "masthead+columns",
+    "design_family": "soft-product",
+    "geometry": "soft-12-24",
+    "label_policy": "pill-badge",
+    "image_badge_policy": "none",
+    "card_model": "soft-bento"
+  }
+}

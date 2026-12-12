@@ -22,6 +22,19 @@ than sprinkled ad hoc during P4 coding:
    writing HTML/CSS in P4, state *why* each section moves (or stays static — e.g., dense spec tables
    and LCP hero text stay static; proof strip uses staggered reveal; gallery plates use hover settle).
 
+## 0.5 Industry Motion & Dark-Tech Isolation
+Do not apply dark-tech visuals or shader effects indiscriminately across industries:
+- **Software / AI / DevTools / Technical Hardware (`dark-tech-platform`, `modern-product`)**:
+  Dark-native canvases, subtle hairline border glows, telemetry pulses, or WebGL shader grounds
+  are allowed **only here** — capped at **≤ 4 WebGL contexts** per page with static mobile and
+  `prefers-reduced-motion` fallbacks.
+- **Manufacturing / Spatial / Consulting / Export / Service (`engineering-precision`,
+  `editorial-atelier`, `calm-authority`, `global-trade`, `editorial-research`)**:
+  Stay calm and tactile — zero WebGL shaders, zero floating particle canvases. Rely on real
+  photography, sharp typography, flat tinted surfaces, one hero entrance, and disciplined hover
+  micro-interactions: linked cards lift `2px`, framed photos zoom `scale(1.02–1.03)` inside
+  `overflow: hidden`, buttons step cleanly on hover and press on click.
+
 ## 1. Motion budget (write it into `visual-direction.md`)
 
 | Category | Allowed | Limits |

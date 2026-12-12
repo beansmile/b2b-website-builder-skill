@@ -1,0 +1,107 @@
+---
+/**
+ * HorizontalRail — scroll-snap filmstrip of 3–5 plates. A non-linear composition that breaks
+ * the stacked-band default; works with photos or ArtPlate stand-ins.
+ */
+import ArtPlate from './ArtPlate.astro';
+
+export interface RailItem {
+  title: string;
+  meta?: string;
+  src?: string;
+  alt: string;
+  tone?: 'steel' | 'stone' | 'walnut' | 'plaster' | 'ink';
+  ratio?: string;
+  href?: string;
+}
+
+export interface Props {
+  eyebrow?: string;
+  heading: string;
+  note?: string;
+  items: RailItem[];
+  tone?: 'light' | 'alt';
+  label?: string;
+}
+
+const { eyebrow, heading, note, items, tone = 'light', label } = Astro.props;
+---
+
+<section class:list={['section', 'rail-section', tone === 'alt' && 'section-alt']} data-composition="horizontal-rail" data-surface={tone}>
+  <div class="container rail-head">
+    <div>
+      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      <h2>{heading}</h2>
+    </div>
+    {note && <p class="rail-note">{note}</p>}
+  </div>
+
+  <div class="rail-track" role="list" aria-label={label || heading} data-scroll-x>
+    {items.map((item) => (
+      <figure class="rail-item" role="listitem">
+        {item.href ? (
+          <a href={item.href} class="rail-link">
+            <ArtPlate src={item.src} alt={item.alt} tone={item.tone} ratio={item.ratio || '4 / 5'} />
+            <figcaption class="rail-caption">
+              <span class="rail-title">{item.title}</span>
+              {item.meta && <span class="rail-meta">{item.meta}</span>}
+            </figcaption>
+          </a>
+        ) : (
+          <>
+            <ArtPlate src={item.src} alt={item.alt} tone={item.tone} ratio={item.ratio || '4 / 5'} />
+            <figcaption class="rail-caption">
+              <span class="rail-title">{item.title}</span>
+              {item.meta && <span class="rail-meta">{item.meta}</span>}
+            </figcaption>
+          </>
+        )}
+      </figure>
+    ))}
+  </div>
+</section>
+
+<style>
+  .rail-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.6fr);
+    gap: 2.5rem;
+    align-items: end;
+    margin-bottom: clamp(2rem, 4vw, 3.5rem);
+  }
+  .rail-head h2 { margin: 0; max-width: 20ch; }
+  .rail-note { margin: 0; max-width: 38ch; color: var(--color-ink-muted); font-size: var(--text-small); line-height: 1.7; }
+
+  .rail-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(15rem, 26vw);
+    gap: clamp(1rem, 2.2vw, 2rem);
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: inline mandatory;
+    padding-inline: var(--container-pad);
+    padding-bottom: 1rem;
+    scrollbar-width: thin;
+  }
+  .rail-item { margin: 0; scroll-snap-align: start; }
+  .rail-link { display: block; color: inherit; text-decoration: none; }
+  .rail-caption {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    margin-top: 0.875rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--color-line);
+  }
+  .rail-title { font-family: var(--font-display); font-size: 1.0625rem; letter-spacing: -0.015em; }
+  .rail-meta { font-family: var(--font-mono); font-size: 0.625rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-muted); }
+  .rail-item :global(.art-plate) { border-radius: var(--radius-sm); overflow: hidden; }
+  .rail-item:hover :global(.art-plate-media) { transform: scale(1.03); }
+
+  @media (max-width: 900px) {
+    .rail-head { grid-template-columns: 1fr; gap: 1rem; }
+    .rail-track { grid-auto-columns: minmax(14rem, 78vw); }
+  }
+</style>

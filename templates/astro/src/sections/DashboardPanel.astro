@@ -1,0 +1,131 @@
+---
+/**
+ * DashboardPanel — a data-led proof composition: metric strip + hairline bar chart.
+ * Use for telemetry, operations, SaaS proof, capacity, or any claim that is stronger as data.
+ * All values must come from verified facts.
+ */
+export interface Metric {
+  value: string;
+  unit?: string;
+  label: string;
+}
+
+export interface Bar {
+  label: string;
+  value: number;
+  display?: string;
+}
+
+export interface Props {
+  eyebrow?: string;
+  heading: string;
+  note?: string;
+  metrics: Metric[];
+  bars: Bar[];
+  footnote?: string;
+  tone?: 'light' | 'dark';
+}
+
+const { eyebrow, heading, note, metrics, bars, footnote, tone = 'light' } = Astro.props;
+const max = Math.max(1, ...bars.map((b) => b.value));
+---
+
+<section class:list={['section', 'dashboard-panel', tone === 'dark' && 'dashboard-dark']} data-composition="dashboard-panel" data-surface={tone}>
+  <div class="container">
+    <div class="dashboard-head">
+      <div>
+        {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+        <h2>{heading}</h2>
+      </div>
+      {note && <p class="dashboard-note">{note}</p>}
+    </div>
+
+    <div class="dashboard-body">
+      <dl class="dashboard-metrics">
+        {metrics.map((metric) => (
+          <div>
+            <dt>{metric.label}</dt>
+            <dd>{metric.value}{metric.unit && <span>{metric.unit}</span>}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <div class="dashboard-chart" role="img" aria-label={heading}>
+        {bars.map((bar) => (
+          <div class="dashboard-row">
+            <span class="dashboard-label">{bar.label}</span>
+            <span class="dashboard-track">
+              <span class="dashboard-fill" style={`width:${Math.round((bar.value / max) * 100)}%`} />
+            </span>
+            <span class="dashboard-value">{bar.display ?? bar.value}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    {footnote && <p class="dashboard-footnote">{footnote}</p>}
+  </div>
+</section>
+
+<style>
+  .dashboard-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    gap: 2.5rem;
+    align-items: end;
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+  .dashboard-head h2 { margin: 0; max-width: 20ch; }
+  .dashboard-note { margin: 0; max-width: 40ch; color: var(--color-ink-muted); font-size: var(--text-small); line-height: 1.7; }
+
+  .dashboard-body {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(2.5rem, 6vw, 6rem);
+    align-items: start;
+    padding-block: clamp(2rem, 4vw, 3rem);
+    border-top: 1px solid var(--color-line-strong);
+    border-bottom: 1px solid var(--color-line-strong);
+  }
+  .dashboard-metrics { margin: 0; display: grid; gap: 0; }
+  .dashboard-metrics > div { display: grid; gap: 0.375rem; padding: 1.25rem 0; border-bottom: 1px solid var(--color-line); }
+  .dashboard-metrics > div:last-child { border-bottom: 0; }
+  .dashboard-metrics dt { font-family: var(--font-mono); font-size: 0.625rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-ink-muted); }
+  .dashboard-metrics dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3.4vw, 3.25rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .dashboard-metrics dd span { margin-left: 0.25rem; font-size: 0.45em; letter-spacing: 0.04em; color: var(--color-ink-muted); }
+
+  .dashboard-chart { display: grid; gap: 1.125rem; padding-top: 0.5rem; }
+  .dashboard-row { display: grid; grid-template-columns: minmax(6rem, 0.8fr) minmax(0, 2fr) 3.5rem; gap: 1rem; align-items: center; }
+  .dashboard-label { font-family: var(--font-mono); font-size: 0.625rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-muted); }
+  .dashboard-track { height: 0.5rem; background: var(--color-surface-alt); border-radius: var(--radius-xs); overflow: hidden; }
+  .dashboard-fill { display: block; height: 100%; background: var(--color-brand); transform-origin: left; animation: dashboard-grow 900ms var(--ease-out) both; }
+  .dashboard-value { font-family: var(--font-mono); font-size: 0.6875rem; text-align: right; font-variant-numeric: tabular-nums; color: var(--color-ink); }
+  .dashboard-footnote { margin: 1.25rem 0 0; font-family: var(--font-mono); font-size: 0.625rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-muted); }
+
+  .dashboard-dark { background: var(--color-surface-dark); color: var(--color-ink-on-dark); }
+  .dashboard-dark .dashboard-note,
+  .dashboard-dark .dashboard-metrics dt,
+  .dashboard-dark .dashboard-label,
+  .dashboard-dark .dashboard-footnote { color: var(--color-ink-on-dark-muted); }
+  .dashboard-dark .dashboard-body { border-color: var(--color-line-dark); }
+  .dashboard-dark .dashboard-metrics > div { border-bottom-color: var(--color-line-dark); }
+  .dashboard-dark .dashboard-track { background: var(--color-surface-dark-alt); }
+  .dashboard-dark .dashboard-value { color: var(--color-ink-on-dark); }
+
+  @keyframes dashboard-grow { from { transform: scaleX(0.02); } to { transform: scaleX(1); } }
+  @media (prefers-reduced-motion: reduce) { .dashboard-fill { animation: none; } }
+  @media (max-width: 900px) {
+    .dashboard-head { grid-template-columns: 1fr; gap: 1rem; }
+    .dashboard-body { grid-template-columns: 1fr; gap: 2.5rem; }
+    .dashboard-row { grid-template-columns: 1fr 3.5rem; }
+    .dashboard-track { grid-column: 1 / -1; }
+  }
+</style>

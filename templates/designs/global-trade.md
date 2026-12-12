@@ -1,5 +1,9 @@
 # DESIGN.md · Global Trade & Export (全球贸易)
 
+> **Grammar, not a page plan.** The sample rhythm below is one worked example. Write
+> `.site-brief/design-genome.json` and re-derive the section order; never reuse this preset's
+> sequence verbatim (references/03c-design-variation.md).
+
 **Fits:** Cross-border B2B suppliers, international logistics, export-oriented OEM/ODM factories, wholesale distributors.
 **Trust goal:** Prove export readiness, customs/compliance certifications, lead-time reliability, and bilingual communication ease for overseas procurement teams.
 

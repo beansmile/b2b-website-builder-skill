@@ -9,91 +9,295 @@ export interface FooterColumn {
 export interface Props {
   lang?: string;
   columns: FooterColumn[];
+  /** Explicit home link for the footer wordmark (multilingual prefixes). */
+  homeHref?: string;
+  /** Optional closing statement. Keep it short; it is not a second CTA. */
+  headline?: string;
+  /** Optional one-line note under the closing statement. */
+  note?: string;
+  /** Grand is the default: masthead + generous legal bar. Compact is for utility pages. */
+  variant?: 'grand' | 'standard';
+  /** Oversized brand wordmark at the very bottom. */
+  showWatermark?: boolean;
 }
 
-const { lang = 'zh-CN', columns } = Astro.props;
-const legalName = factDisplay('identity.legal_name', lang) || factDisplay('identity.brand_name', lang) || '';
+const {
+  lang = 'zh-CN',
+  columns,
+  homeHref,
+  headline,
+  note,
+  variant = 'grand',
+  showWatermark = true,
+} = Astro.props;
+
+const isZh = lang.toLowerCase().startsWith('zh');
+const brandName = factDisplay('identity.brand_name', lang) || factDisplay('identity.legal_name', lang) || '';
+const legalName = factDisplay('identity.legal_name', lang) || brandName;
 const positioning = factDisplay('company.positioning', lang);
 const email = factDisplay('contact.sales_email', lang);
 const phone = factDisplay('contact.phone', lang);
+const address = factDisplay('contact.address', lang);
 const icp = factDisplay('legal.icp', lang);
 const certs = facts('proof.cert.')
   .filter((c) => !isSubFact(c.id))
   .map((c) => badgeOf(c, lang))
   .filter((b): b is string => !!b);
 const year = new Date().getFullYear();
+const contactLabel = isZh ? '业务联系' : 'Business enquiries';
+const exploreLabel = isZh ? '继续浏览' : 'Explore';
 ---
 
-<footer class="section-dark border-t border-line-dark">
-  <div class="container py-14">
-    <div class="grid grid-cols-1 gap-10 md:grid-cols-12">
-      <div class="md:col-span-5">
-        {legalName && <div class="font-display text-lg font-bold text-ink-on-dark">{legalName}</div>}
-        {positioning && (
-          <p class="mt-3 max-w-[44ch] text-sm text-ink-on-dark-muted">{positioning}</p>
+<footer class:list={['site-footer', variant === 'grand' ? 'footer-grand' : 'footer-standard']}>
+  <div class="container footer-inner">
+    <div class="footer-mast">
+      <div class="footer-mast-copy">
+        <a href={homeHref || (lang.toLowerCase().startsWith('en') ? '/en/' : '/')} class="footer-brandmark">{brandName}</a>
+        {headline ? (
+          <p class="footer-headline">{headline}</p>
+        ) : (
+          positioning && <p class="footer-headline footer-headline-fact">{positioning}</p>
         )}
+        {note ? (
+          <p class="footer-note">{note}</p>
+        ) : headline && positioning ? (
+          <p class="footer-note">{positioning}</p>
+        ) : null}
+      </div>
+
+      <div class="footer-contact">
+        <span class="footer-label">{contactLabel}</span>
+        {email && <a href={`mailto:${email}`} class="footer-contact-main">{email}</a>}
+        {phone && <a href={`tel:${phone.replace(/\s+/g, '')}`} class="footer-contact-line">{phone}</a>}
+        {address && <p class="footer-contact-line">{address}</p>}
+        <a href="/llms.txt" class="footer-llms">/llms.txt ↗</a>
+      </div>
+    </div>
+
+    <div class="footer-body">
+      <div class="footer-identity">
+        <span class="footer-label">{isZh ? '公司' : 'Company'}</span>
+        {legalName && <p class="footer-legal-name">{legalName}</p>}
         {certs.length > 0 && (
-          <div class="mt-5 flex flex-wrap gap-2">
-            {certs.map((badge) => (
-              <span class="rounded-md border border-line-dark bg-surface-dark-alt px-2.5 py-1 font-mono text-xs text-ink-on-dark-muted">
-                {badge}
-              </span>
-            ))}
+          <div class="footer-certs">
+            {certs.map((badge) => <span class="footer-cert">{badge}</span>)}
           </div>
         )}
       </div>
 
-      {columns.map((col) => (
-        <div class="md:col-span-2">
-          <div class="eyebrow mb-3 text-ink-on-dark-muted">{col.heading}</div>
-          <ul class="space-y-2 text-sm">
-            {col.links.map((link) => (
-              <li>
-                <a href={link.href} class="interactive text-ink-on-dark-muted hover:text-ink-on-dark no-underline">
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-
-      <div class="md:col-span-3">
-        <div class="eyebrow mb-3 text-ink-on-dark-muted">
-          {lang.toLowerCase().startsWith('zh') ? '联系方式' : 'Contact'}
-        </div>
-        <ul class="space-y-2 text-sm text-ink-on-dark-muted">
-          {email && (
-            <li>
-              <a href={`mailto:${email}`} class="text-brand-on-dark hover:underline no-underline">{email}</a>
-            </li>
-          )}
-          {phone && (
-            <li>
-              <a href={`tel:${phone.replace(/\s+/g, '')}`} class="text-ink-on-dark hover:underline no-underline">{phone}</a>
-            </li>
-          )}
-          <li>
-            <a href="/llms.txt" class="font-mono text-xs text-ink-on-dark-muted hover:text-ink-on-dark no-underline">
-              /llms.txt
-            </a>
-          </li>
-        </ul>
-      </div>
+      <nav class="footer-columns" aria-label={exploreLabel}>
+        {columns.map((col) => (
+          <div class="footer-column">
+            <span class="footer-label">{col.heading}</span>
+            <ul>
+              {col.links.map((link) => (
+                <li>
+                  <a href={link.href} class="footer-link">{link.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </nav>
     </div>
 
-    <div class="mt-12 flex flex-col justify-between gap-3 border-t border-line-dark pt-6 text-xs text-ink-on-dark-muted md:flex-row">
-      <div>© {year} {legalName}</div>
-      {icp && (
-        <a
-          href="https://beian.miit.gov.cn/"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="text-ink-on-dark-muted hover:text-ink-on-dark no-underline"
-        >
-          {icp}
-        </a>
-      )}
+    <div class="footer-legal">
+      <span>© {year} {legalName}</span>
+      <span class="footer-legal-meta">
+        {icp && (
+          <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{icp}</a>
+        )}
+        <a href="/llms.txt">/llms.txt</a>
+        <a href="/privacy/">{isZh ? '隐私政策' : 'Privacy'}</a>
+      </span>
     </div>
   </div>
+
+  {showWatermark && brandName && (
+    <div class="footer-watermark" aria-hidden="true">{brandName}</div>
+  )}
 </footer>
+
+<style>
+  .site-footer {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-surface-dark);
+    color: var(--color-ink-on-dark);
+    border-top: 1px solid var(--color-line-dark);
+  }
+  .footer-inner {
+    position: relative;
+    z-index: 2;
+    padding-block: clamp(4rem, 8vw, 7.5rem) 2rem;
+  }
+  .footer-grand .footer-inner { padding-block: clamp(5rem, 10vw, 9rem) 2rem; }
+
+  .footer-mast {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.9fr);
+    gap: clamp(2.5rem, 6vw, 6rem);
+    align-items: end;
+    padding-bottom: clamp(3rem, 6vw, 5rem);
+    border-bottom: 1px solid var(--color-line-dark);
+  }
+  .footer-brandmark {
+    display: inline-block;
+    margin-bottom: 1.5rem;
+    color: var(--color-ink-on-dark);
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 1.8vw, 1.75rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+  .footer-headline {
+    margin: 0;
+    max-width: 20ch;
+    font-family: var(--font-display);
+    font-size: clamp(2.15rem, 4.4vw, 4.25rem);
+    font-weight: 500;
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .footer-headline-fact {
+    font-weight: 400;
+    font-size: clamp(1.75rem, 3.2vw, 3.1rem);
+    line-height: 1.08;
+    color: var(--color-ink-on-dark);
+  }
+  .footer-note {
+    margin: 1.25rem 0 0;
+    max-width: 48ch;
+    color: var(--color-ink-on-dark-muted);
+    font-size: 0.9375rem;
+    line-height: 1.7;
+  }
+
+  .footer-contact {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    justify-self: end;
+    text-align: left;
+  }
+  .footer-label {
+    display: block;
+    margin-bottom: 0.875rem;
+    color: var(--color-ink-on-dark-muted);
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .footer-contact-main {
+    color: var(--color-ink-on-dark);
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 1.8vw, 1.65rem);
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    border-bottom: 1px solid var(--color-line-dark);
+    padding-bottom: 0.25rem;
+  }
+  .footer-contact-main:hover { border-bottom-color: var(--color-brand-on-dark); color: var(--color-brand-on-dark); }
+  .footer-contact-line {
+    margin: 0;
+    color: var(--color-ink-on-dark-muted);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    text-decoration: none;
+  }
+  .footer-llms {
+    margin-top: 1.25rem;
+    color: var(--color-ink-on-dark-muted);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+  }
+  .footer-llms:hover { color: var(--color-ink-on-dark); }
+
+  .footer-body {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(2.5rem, 5vw, 5rem);
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+    border-bottom: 1px solid var(--color-line-dark);
+  }
+  .footer-identity { flex: 1 1 16rem; max-width: 24rem; }
+  .footer-legal-name {
+    margin: 0;
+    color: var(--color-ink-on-dark);
+    font-size: 0.9375rem;
+    line-height: 1.7;
+  }
+  .footer-certs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.25rem; }
+  .footer-cert {
+    padding: 0.375rem 0.625rem;
+    border: 1px solid var(--color-line-dark);
+    background: var(--color-surface-dark-alt);
+    color: var(--color-ink-on-dark-muted);
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.08em;
+  }
+
+  .footer-columns {
+    display: flex;
+    flex: 2 1 32rem;
+    flex-wrap: wrap;
+    gap: clamp(2rem, 4vw, 4rem);
+  }
+  .footer-column { min-width: 8rem; }
+  .footer-column ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+  .footer-link {
+    color: var(--color-ink-on-dark-muted);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    text-decoration: none;
+    transition: color var(--dur-base) var(--ease-out);
+  }
+  .footer-link:hover { color: var(--color-ink-on-dark); }
+
+  .footer-legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1.5rem;
+    color: var(--color-ink-on-dark-muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.01em;
+  }
+  .footer-legal-meta { display: flex; flex-wrap: wrap; gap: 1.25rem; }
+  .site-footer .footer-legal a { color: inherit; text-decoration: none; }
+  .site-footer .footer-legal a:hover { color: var(--color-ink-on-dark); }
+
+  .footer-watermark {
+    position: relative;
+    z-index: 1;
+    margin-top: clamp(1rem, 3vw, 2.5rem);
+    padding-inline: var(--container-pad);
+    color: color-mix(in srgb, var(--color-ink-on-dark) 7%, transparent);
+    font-family: var(--font-display);
+    font-size: clamp(3.5rem, 13.5vw, 12rem);
+    font-weight: 500;
+    line-height: 0.78;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  @media (max-width: 900px) {
+    .footer-mast { grid-template-columns: 1fr; align-items: start; }
+    .footer-contact { justify-self: start; margin-top: 0.5rem; }
+    .footer-headline { max-width: 16ch; }
+    .footer-body { flex-direction: column; gap: 2.5rem; }
+    .footer-identity { max-width: none; }
+    .footer-columns { gap: 2rem 2.5rem; }
+    .footer-watermark { font-size: clamp(3rem, 18vw, 6rem); }
+  }
+</style>

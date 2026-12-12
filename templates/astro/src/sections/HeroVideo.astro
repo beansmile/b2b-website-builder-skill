@@ -1,0 +1,267 @@
+---
+/**
+ * HeroVideo — immersive full-bleed video hero for manufacturing / factory brands.
+ * The video is decorative (muted, looping) and always has a poster fallback.
+ * Motion is disabled under prefers-reduced-motion and can be paused by the user.
+ */
+export interface Cta {
+  label: string;
+  href: string;
+}
+
+export interface Spec {
+  label: string;
+  value: string;
+}
+
+export interface Props {
+  src: string;
+  poster: string;
+  /** Accessible description of what the film shows (used on the pause control / caption). */
+  alt: string;
+  eyebrow?: string;
+  headline: string;
+  lede: string;
+  primaryCta: Cta;
+  secondaryLink?: Cta;
+  specs?: Spec[];
+  /** Small mono caption, e.g. "FACTORY FILM · 00:34". */
+  caption?: string;
+}
+
+const {
+  src,
+  poster,
+  alt,
+  eyebrow,
+  headline,
+  lede,
+  primaryCta,
+  secondaryLink,
+  specs = [],
+  caption = 'FACTORY FILM · LOOP',
+} = Astro.props;
+---
+
+<section class="hero-video" data-composition="hero-video" data-surface="dark" data-hero-video>
+  <video
+    class="hero-video-media"
+    data-hero-video-media
+    autoplay
+    muted
+    loop
+    playsinline
+    preload="metadata"
+    poster={poster}
+    aria-hidden="true"
+    tabindex="-1"
+  >
+    <source src={src} type="video/mp4" />
+  </video>
+  <div class="hero-video-scrim" aria-hidden="true"></div>
+
+  <div class="container hero-video-inner">
+    <div class="hero-video-copy">
+      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      <slot name="headline">
+        <h1>{headline}</h1>
+      </slot>
+      <p class="hero-video-lede">{lede}</p>
+      <div class="hero-video-actions">
+        <a href={primaryCta.href} class="btn-primary" data-primary-cta>
+          {primaryCta.label}
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </a>
+        {secondaryLink && (
+          <a href={secondaryLink.href} class="link-underline">
+            {secondaryLink.label}<span class="arw" aria-hidden="true">→</span>
+          </a>
+        )}
+      </div>
+    </div>
+
+    {specs.length > 0 && (
+      <div class="hero-video-specs">
+        <div class="hero-video-specs-head">
+          <span>Specification</span>
+          <span aria-hidden="true">LIVE DATA</span>
+        </div>
+        <dl>
+          {specs.map((spec) => (
+            <div>
+              <dt>{spec.label}</dt>
+              <dd>{spec.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    )}
+  </div>
+
+  <div class="container hero-video-controls">
+    <button type="button" data-video-toggle aria-label="暂停背景视频" aria-pressed="true">
+      <svg data-icon-pause width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <rect x="6" y="5" width="4" height="14" rx="1"></rect>
+        <rect x="14" y="5" width="4" height="14" rx="1"></rect>
+      </svg>
+      <svg data-icon-play class="hidden" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M8 5v14l11-7z"></path>
+      </svg>
+      <span>{caption}</span>
+    </button>
+  </div>
+
+  <span class="sr-only">{alt}</span>
+</section>
+
+<style>
+  .hero-video {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: min(860px, 94svh);
+    overflow: hidden;
+    background: var(--color-surface-dark);
+    color: var(--color-ink-on-dark);
+  }
+  .hero-video-media {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover;
+  }
+  .hero-video-scrim {
+    position: absolute; inset: 0; z-index: 1;
+    background:
+      linear-gradient(to top, rgb(9 12 15 / .90) 0%, rgb(9 12 15 / .46) 36%, rgb(9 12 15 / .12) 64%, rgb(9 12 15 / .38) 100%),
+      linear-gradient(to right, rgb(9 12 15 / .72), rgb(9 12 15 / .12) 62%, transparent);
+  }
+  .hero-video-inner {
+    position: relative; z-index: 2; width: 100%;
+    display: grid; grid-template-columns: 7fr 5fr; gap: var(--grid-gap);
+    align-items: end;
+    padding-block: clamp(7rem, 12vw, 10rem) clamp(4.25rem, 8vw, 6rem);
+  }
+  .hero-video-copy h1 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.5rem, 5.8vw, 5.2rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    margin: 0 0 1.5rem;
+    text-wrap: balance;
+  }
+  .hero-video .eyebrow { color: rgb(238 240 238 / .64); }
+  .hero-video-lede {
+    max-width: 46ch; margin: 0;
+    color: rgb(238 240 238 / .8);
+    font-size: var(--text-body-lg);
+  }
+  .hero-video-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.75rem; margin-top: 1.875rem; }
+  .hero-video-actions .btn-primary { background: var(--color-accent); color: #fff; }
+  .hero-video-actions .btn-primary:hover { background: var(--color-accent-hover); }
+  .hero-video .link-underline { color: var(--color-ink-on-dark); border-color: rgb(238 240 238 / .36); }
+  .hero-video .link-underline:hover { border-color: var(--color-ink-on-dark); }
+
+  .hero-video-specs {
+    justify-self: end; width: min(100%, 24rem);
+    border: 1px solid rgb(238 240 238 / .16);
+    border-radius: var(--radius-md);
+    background: rgb(14 18 21 / .42);
+    backdrop-filter: blur(12px);
+    padding: 1rem 1.25rem 0.375rem;
+  }
+  .hero-video-specs-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding-bottom: 0.75rem; border-bottom: 1px solid rgb(238 240 238 / .18);
+    font-family: var(--font-mono); font-size: 0.5625rem; letter-spacing: 0.14em; text-transform: uppercase;
+    color: rgb(238 240 238 / .55);
+  }
+  .hero-video-specs dl { margin: 0; }
+  .hero-video-specs dl > div {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+    padding: 0.6875rem 0; border-bottom: 1px solid rgb(238 240 238 / .12);
+  }
+  .hero-video-specs dl > div:last-child { border-bottom: 0; }
+  .hero-video-specs dt {
+    font-family: var(--font-mono); font-size: 0.5625rem; letter-spacing: 0.12em; text-transform: uppercase;
+    color: rgb(238 240 238 / .55);
+  }
+  .hero-video-specs dd {
+    margin: 0; font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 500;
+    text-align: right; font-variant-numeric: tabular-nums; color: var(--color-ink-on-dark);
+  }
+
+  .hero-video-controls {
+    position: absolute; z-index: 3; left: 0; right: 0; bottom: 1.375rem;
+    display: flex; justify-content: flex-end;
+  }
+  .hero-video-controls button {
+    display: inline-flex; align-items: center; gap: 0.5625rem;
+    padding: 0.375rem 0.75rem 0.375rem 0.5rem;
+    border: 1px solid rgb(238 240 238 / .22); border-radius: var(--radius-pill);
+    background: rgb(14 18 21 / .72);
+    color: rgb(238 240 238 / .78); cursor: pointer;
+    font-family: var(--font-mono); font-size: 0.5625rem; letter-spacing: 0.1em; text-transform: uppercase;
+    transition: border-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
+  }
+  .hero-video-controls button:hover { border-color: rgb(238 240 238 / .55); color: var(--color-ink-on-dark); }
+  .hero-video-controls button:focus-visible { outline: 2px solid var(--color-ink-on-dark); outline-offset: 2px; }
+  .hero-video-controls .hidden { display: none; }
+  .hero-video[data-video-failed="true"] .hero-video-controls { display: none; }
+
+  @media (max-width: 900px) {
+    .hero-video { min-height: 90svh; }
+    .hero-video-inner { grid-template-columns: 1fr; gap: 2rem; padding-block: clamp(7rem, 14vw, 9rem) 5rem; }
+    .hero-video-specs { justify-self: stretch; width: 100%; }
+    .hero-video-copy h1 { font-size: clamp(2.5rem, 11vw, 3.8rem); }
+    .hero-video-controls { bottom: 1rem; }
+  }
+  @media (max-width: 700px) {
+    /* The hairline proof band directly below already carries these numbers on phones. */
+    .hero-video-specs { display: none; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-hero-video]').forEach((root) => {
+    const video = root.querySelector<HTMLVideoElement>('[data-hero-video-media]');
+    const button = root.querySelector<HTMLButtonElement>('[data-video-toggle]');
+    if (!video || !button) return;
+
+    const pauseIcon = button.querySelector<SVGElement>('[data-icon-pause]');
+    const playIcon = button.querySelector<SVGElement>('[data-icon-play]');
+    const label = button.querySelector<HTMLElement>('span');
+    const captionText = label?.textContent?.trim() || '背景视频';
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const sync = () => {
+      const playing = !video.paused && !video.ended;
+      root.dataset.paused = String(!playing);
+      button.setAttribute('aria-pressed', String(playing));
+      button.setAttribute('aria-label', playing ? '暂停背景视频' : '播放背景视频');
+      pauseIcon?.classList.toggle('hidden', !playing);
+      playIcon?.classList.toggle('hidden', playing);
+      if (label) label.textContent = playing ? captionText : '背景视频已暂停';
+    };
+
+    if (reduce) {
+      video.autoplay = false;
+      video.pause();
+    }
+
+    button.addEventListener('click', () => {
+      if (video.paused) {
+        void video.play().catch(() => { root.dataset.videoFailed = 'true'; });
+      } else {
+        video.pause();
+      }
+      sync();
+    });
+    video.addEventListener('play', sync);
+    video.addEventListener('pause', sync);
+    video.addEventListener('error', () => { root.dataset.videoFailed = 'true'; });
+
+    sync();
+  });
+</script>

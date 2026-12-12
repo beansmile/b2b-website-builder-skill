@@ -12,6 +12,11 @@ export interface LocaleOption {
   current?: boolean;
 }
 
+export interface UtilityItem {
+  label: string;
+  href?: string;
+}
+
 export interface Props {
   lang?: string;
   navItems: NavItem[];
@@ -28,6 +33,12 @@ export interface Props {
   overlay?: boolean;
   /** Optional light/inverted logo used while overlay header sits over a dark hero. */
   overlayLogoSrc?: string;
+  /** Grand is the default: 88px bar, 15px links, 44px+ CTA. Compact is for dense app-like pages. */
+  size?: 'grand' | 'standard';
+  /** Optional utility strip above the primary bar (phone, email, certifications, locale). */
+  utilityItems?: UtilityItem[];
+  /** Wordmark fallback when no logo file is available. */
+  brandText?: string;
 }
 
 const {
@@ -41,13 +52,17 @@ const {
   logoSrc = '/logo.svg',
   overlay = false,
   overlayLogoSrc,
+  size = 'grand',
+  utilityItems = [],
+  brandText,
 } = Astro.props;
 
 const isZh = lang.toLowerCase().startsWith('zh');
-const brandName =
+const factBrand =
   factDisplay('identity.brand_name', lang) ||
   factDisplay('identity.legal_name', lang) ||
   'Company';
+const brandName = brandText || factBrand;
 // Infer locale prefix from first nav item when homeHref is omitted (e.g. '/zh/products/' -> '/zh/').
 const inferredPrefix = navItems[0]?.href?.match(/^\/([a-z]{2}(?:-[a-z]{2})?)\//i)?.[1];
 const homeHref = homeHrefProp ?? (inferredPrefix ? `/${inferredPrefix.toLowerCase()}/` : (lang.toLowerCase().startsWith('en') ? '/en/' : '/'));
@@ -55,51 +70,69 @@ const navLabel = isZh ? '主导航' : 'Primary navigation';
 const mobileNavLabel = isZh ? '移动端导航' : 'Mobile navigation';
 const menuOpenLabel = isZh ? '打开菜单' : 'Open menu';
 const menuCloseLabel = isZh ? '关闭菜单' : 'Close menu';
+const utilityLabel = isZh ? '辅助导航' : 'Utility navigation';
 const currentLocaleLabel = localeLinks?.find((l) => l.current)?.label ?? lang.split('-')[0].toUpperCase();
 const items = navItems.slice(0, 7);
+const hasUtility = utilityItems.length > 0;
 ---
 
-<header class={overlay ? 'nav-overlay' : 'nav-glass'} data-site-header data-overlay={overlay ? 'true' : undefined}>
-  <div class="container flex min-h-16 items-center justify-between gap-3 py-3">
-    <a href={homeHref} class="nav-brand flex shrink-0 items-center gap-2.5 text-ink no-underline">
-      {overlay && overlayLogoSrc ? (
+<header
+  class:list={[overlay ? 'nav-overlay' : 'nav-glass', size === 'grand' ? 'nav-grand' : 'nav-standard', hasUtility && 'has-utility']}
+  data-site-header
+  data-overlay={overlay ? 'true' : undefined}
+>
+  {hasUtility && (
+    <div class="nav-utility">
+      <div class="nav-utility-inner">
+        <nav aria-label={utilityLabel} class="nav-utility-list">
+          {utilityItems.map((item) =>
+            item.href ? (
+              <a href={item.href} class="nav-utility-link">{item.label}</a>
+            ) : (
+              <span class="nav-utility-text">{item.label}</span>
+            )
+          )}
+        </nav>
+      </div>
+    </div>
+  )}
+
+  <div class="nav-bar">
+    <a href={homeHref} class="nav-brand" aria-label={brandName}>
+      {brandText ? (
+        <span class="nav-wordmark">{brandText}</span>
+      ) : overlay && overlayLogoSrc ? (
         <>
-          <img src={overlayLogoSrc} alt={brandName} width="140" height="32" class="nav-logo-light h-8 w-auto" />
-          <img src={logoSrc} alt={brandName} width="140" height="32" class="nav-logo-default hidden h-8 w-auto" />
+          <img src={overlayLogoSrc} alt={brandName} width="180" height="40" class="nav-logo-light" />
+          <img src={logoSrc} alt={brandName} width="180" height="40" class="nav-logo-default" />
         </>
       ) : (
-        <img src={logoSrc} alt={brandName} width="140" height="32" class="h-8 w-auto" />
+        <img src={logoSrc} alt={brandName} width="180" height="40" class="nav-logo" />
       )}
+      <span class="nav-brand-fallback" aria-hidden="true">{brandName}</span>
     </a>
 
-    <nav aria-label={navLabel} class="hidden items-center gap-7 md:flex">
+    <nav aria-label={navLabel} class="nav-links">
       {items.map((item) => (
-        <a
-          href={item.href}
-          class="nav-link interactive text-sm font-medium text-ink-muted hover:text-ink no-underline"
-        >
-          {item.label}
-        </a>
+        <a href={item.href} class="nav-link interactive">{item.label}</a>
       ))}
     </nav>
 
-    <div class="flex items-center gap-2.5">
+    <div class="nav-actions">
       {localeLinks && localeLinks.length > 2 ? (
-        <details class="relative hidden sm:block">
-          <summary class="nav-locale interactive inline-flex cursor-pointer list-none items-center gap-1 rounded-md border border-line px-2.5 py-1.5 text-xs font-semibold text-ink-muted hover:border-ink-muted hover:text-ink">
+        <details class="nav-locale-wrap">
+          <summary class="nav-locale interactive">
             <span>{currentLocaleLabel}</span>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </summary>
-          <div class="card-elevated absolute right-0 z-50 mt-2 min-w-28 p-1.5">
+          <div class="nav-locale-menu">
             {localeLinks.map((loc) => (
               <a
                 href={loc.href}
                 aria-current={loc.current ? 'true' : undefined}
-                class={`block rounded px-2.5 py-1.5 text-xs font-medium no-underline ${
-                  loc.current ? 'bg-brand-tint text-brand font-semibold' : 'text-ink-muted hover:bg-surface-alt hover:text-ink'
-                }`}
+                class:list={['nav-locale-option', loc.current && 'is-current']}
               >
                 {loc.label}
               </a>
@@ -107,20 +140,15 @@ const items = navItems.slice(0, 7);
           </div>
         </details>
       ) : localeSwitch && (
-        <a
-          href={localeSwitch.href}
-          class="nav-locale interactive hidden rounded-md border border-line px-2.5 py-1.5 text-xs font-semibold text-ink-muted hover:border-ink-muted hover:text-ink no-underline sm:inline-flex"
-        >
-          {localeSwitch.label}
-        </a>
+        <a href={localeSwitch.href} class="nav-locale interactive">{localeSwitch.label}</a>
       )}
-      <a href={ctaHref} class="btn-primary interactive px-3.5 py-2 text-xs sm:px-5 sm:py-2.5 sm:text-sm">
-        {ctaLabel}
-      </a>
+
+      <a href={ctaHref} class="btn-primary nav-cta interactive">{ctaLabel}</a>
+
       {items.length > 0 && (
         <button
           type="button"
-          class="nav-menu-btn interactive inline-flex h-10 w-10 items-center justify-center rounded-md border border-line bg-surface text-ink hover:bg-surface-alt md:hidden"
+          class="nav-menu-btn interactive"
           aria-expanded="false"
           aria-controls="mobile-nav"
           aria-label={menuOpenLabel}
@@ -128,10 +156,10 @@ const items = navItems.slice(0, 7);
           data-open-label={menuOpenLabel}
           data-close-label={menuCloseLabel}
         >
-          <svg data-icon-open width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <svg data-icon-open width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
             <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
           </svg>
-          <svg data-icon-close class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <svg data-icon-close class="hidden" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
             <path d="M6 6l12 12M18 6l-12 12" stroke-linecap="round" />
           </svg>
         </button>
@@ -140,33 +168,21 @@ const items = navItems.slice(0, 7);
   </div>
 
   {items.length > 0 && (
-    <div
-      id="mobile-nav"
-      hidden
-      class="border-t border-line bg-surface md:hidden"
-      data-mobile-menu-panel
-    >
-      <nav aria-label={mobileNavLabel} class="container flex flex-col gap-1 py-4">
+    <div id="mobile-nav" hidden class="nav-mobile-panel" data-mobile-menu-panel>
+      <nav aria-label={mobileNavLabel} class="nav-mobile-inner">
         {items.map((item) => (
-          <a
-            href={item.href}
-            class="interactive rounded-md px-3 py-2.5 text-base font-medium text-ink hover:bg-surface-alt no-underline"
-            data-mobile-nav-link
-          >
+          <a href={item.href} class="nav-mobile-link" data-mobile-nav-link>
             {item.label}
+            <span aria-hidden="true">↗</span>
           </a>
         ))}
         {localeLinks && localeLinks.length > 1 ? (
-          <div class="mt-2 flex flex-wrap gap-2 border-t border-line pt-3">
+          <div class="nav-mobile-meta">
             {localeLinks.map((loc) => (
               <a
                 href={loc.href}
                 aria-current={loc.current ? 'true' : undefined}
-                class={`interactive inline-flex rounded-md border px-3 py-1.5 text-sm font-semibold no-underline ${
-                  loc.current
-                    ? 'border-brand bg-brand-tint text-brand'
-                    : 'border-line text-ink-muted hover:border-ink-muted hover:text-ink'
-                }`}
+                class:list={['nav-mobile-locale', loc.current && 'is-current']}
                 data-mobile-nav-link
               >
                 {loc.label}
@@ -174,16 +190,11 @@ const items = navItems.slice(0, 7);
             ))}
           </div>
         ) : localeSwitch && (
-          <div class="mt-2 border-t border-line pt-3">
-            <a
-              href={localeSwitch.href}
-              class="interactive inline-flex rounded-md border border-line px-3 py-2 text-sm font-semibold text-ink-muted hover:border-ink-muted hover:text-ink no-underline"
-              data-mobile-nav-link
-            >
-              {localeSwitch.label}
-            </a>
+          <div class="nav-mobile-meta">
+            <a href={localeSwitch.href} class="nav-mobile-locale" data-mobile-nav-link>{localeSwitch.label}</a>
           </div>
         )}
+        <a href={ctaHref} class="btn-primary nav-mobile-cta" data-mobile-nav-link>{ctaLabel}</a>
       </nav>
     </div>
   )}
@@ -208,6 +219,7 @@ const items = navItems.slice(0, 7);
       toggle.setAttribute('aria-expanded', String(open));
       toggle.setAttribute('aria-label', open ? (toggle.dataset.closeLabel || 'Close menu') : (toggle.dataset.openLabel || 'Open menu'));
       panel.hidden = !open;
+      document.documentElement.classList.toggle('nav-open', open);
       iconOpen?.classList.toggle('hidden', open);
       iconClose?.classList.toggle('hidden', !open);
     };
@@ -228,3 +240,287 @@ const items = navItems.slice(0, 7);
     });
   });
 </script>
+
+<style>
+  :global(html.nav-open) { overflow: hidden; }
+
+  .nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    width: 100%;
+    max-width: var(--container-max);
+    margin-inline: auto;
+    padding-inline: var(--container-pad);
+    min-height: 4.5rem;
+    transition: min-height var(--dur-base) var(--ease-out);
+  }
+  .nav-grand .nav-bar { min-height: 5.5rem; }
+  .nav-overlay.is-scrolled .nav-bar { min-height: 4.5rem; }
+
+  .nav-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-shrink: 0;
+    color: inherit;
+    text-decoration: none;
+  }
+  .nav-logo,
+  .nav-logo-light,
+  .nav-logo-default { display: block; width: auto; height: 2rem; }
+  .nav-grand .nav-logo,
+  .nav-grand .nav-logo-light,
+  .nav-grand .nav-logo-default { height: 2.375rem; }
+  .nav-overlay.is-scrolled .nav-logo,
+  .nav-overlay.is-scrolled .nav-logo-light,
+  .nav-overlay.is-scrolled .nav-logo-default { height: 1.875rem; }
+  .nav-overlay:not(.is-scrolled):not([data-menu-open='true']) .nav-logo-light { display: block; }
+  .nav-overlay:not(.is-scrolled):not([data-menu-open='true']) .nav-logo-default { display: none; }
+  .nav-overlay.is-scrolled .nav-logo-light,
+  .nav-overlay[data-menu-open='true'] .nav-logo-light { display: none; }
+  .nav-overlay.is-scrolled .nav-logo-default,
+  .nav-overlay[data-menu-open='true'] .nav-logo-default { display: block; }
+
+  /* If the logo file is missing, the wordmark carries the brand instead of an empty box. */
+  .nav-brand-fallback {
+    display: none;
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .nav-wordmark {
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1;
+  }
+  .nav-grand .nav-wordmark { font-size: 1.5rem; }
+  .nav-brand:has(img[src='']) .nav-brand-fallback,
+  .nav-brand:has(img:not([src])) .nav-brand-fallback { display: inline; }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: clamp(1.5rem, 2.4vw, 2.75rem);
+    flex: 1;
+    justify-content: center;
+  }
+  .nav-link {
+    position: relative;
+    padding-block: 0.5rem;
+    color: var(--color-ink-muted);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    letter-spacing: 0.005em;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color var(--dur-base) var(--ease-out);
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.125rem;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+  .nav-link:hover { color: var(--color-ink); }
+  .nav-link:hover::after { transform: scaleX(1); }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-shrink: 0;
+  }
+  .nav-locale,
+  .nav-locale-wrap > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2.5rem;
+    padding: 0 0.875rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-sm);
+    color: var(--color-ink-muted);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    cursor: pointer;
+    list-style: none;
+  }
+  .nav-locale-wrap > summary::-webkit-details-marker { display: none; }
+  .nav-locale:hover { border-color: var(--color-ink-muted); color: var(--color-ink); }
+  .nav-locale-wrap { position: relative; }
+  .nav-locale-menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.5rem);
+    z-index: 60;
+    min-width: 9rem;
+    padding: 0.375rem;
+    background: var(--color-surface-elevated);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-card);
+  }
+  .nav-locale-option {
+    display: block;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-xs);
+    color: var(--color-ink-muted);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .nav-locale-option:hover { background: var(--color-surface-alt); color: var(--color-ink); }
+  .nav-locale-option.is-current { color: var(--color-brand); background: var(--color-brand-tint); font-weight: 600; }
+
+  .nav-cta {
+    min-height: 2.75rem;
+    padding: 0 1.5rem;
+    font-size: 0.9375rem;
+    white-space: nowrap;
+  }
+
+  .nav-menu-btn {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-ink);
+  }
+
+  /* Overlay header */
+  .nav-overlay {
+    position: fixed;
+    inset-inline: 0;
+    top: 0;
+    z-index: 40;
+    background: transparent;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-ink-on-dark) 18%, transparent);
+    color: var(--color-ink-on-dark);
+    transition: background-color var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
+  }
+  .nav-overlay.is-scrolled,
+  .nav-overlay[data-menu-open='true'] {
+    background: color-mix(in srgb, var(--color-surface) 94%, transparent);
+    backdrop-filter: blur(14px);
+    border-bottom-color: var(--color-line);
+    color: var(--color-ink);
+  }
+  .nav-overlay:not(.is-scrolled):not([data-menu-open='true']) .nav-brand,
+  .nav-overlay:not(.is-scrolled):not([data-menu-open='true']) .nav-link,
+  .nav-overlay:not(.is-scrolled):not([data-menu-open='true']) .nav-locale,
+  .nav-overlay:not(.is-scrolled):not([data-menu-open='true']) .nav-menu-btn {
+    color: var(--color-ink-on-dark);
+  }
+  .nav-overlay:not(.is-scrolled):not([data-menu-open='true']) .nav-link { opacity: 0.9; }
+  .nav-overlay:not(.is-scrolled):not([data-menu-open='true']) .nav-link:hover { opacity: 1; }
+  .nav-overlay:not(.is-scrolled):not([data-menu-open='true']) .nav-locale,
+  .nav-overlay:not(.is-scrolled):not([data-menu-open='true']) .nav-menu-btn {
+    background: color-mix(in srgb, var(--color-surface-dark) 30%, transparent);
+    border-color: color-mix(in srgb, var(--color-ink-on-dark) 34%, transparent);
+  }
+
+  /* Utility strip */
+  .nav-utility {
+    border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  }
+  .nav-utility-inner {
+    max-width: var(--container-max);
+    margin-inline: auto;
+    padding: 0.5rem var(--container-pad);
+  }
+  .nav-utility-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.75rem;
+  }
+  .nav-utility-link,
+  .nav-utility-text {
+    color: inherit;
+    opacity: 0.72;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .nav-utility-link:hover { opacity: 1; }
+
+  /* Mobile */
+  @media (max-width: 900px) {
+    .nav-links,
+    .nav-locale-wrap,
+    .nav-locale { display: none; }
+    .nav-menu-btn { display: inline-flex; }
+    .nav-bar { min-height: 4rem; gap: 1rem; }
+    .nav-grand .nav-bar { min-height: 4.25rem; }
+    .nav-grand .nav-logo,
+    .nav-grand .nav-logo-light,
+    .nav-grand .nav-logo-default { height: 1.875rem; }
+    .nav-cta { min-height: 2.5rem; padding: 0 1rem; font-size: 0.875rem; }
+    .nav-utility { display: none; }
+
+    .nav-mobile-panel {
+      position: fixed;
+      inset: 4.25rem 0 0;
+      z-index: 39;
+      overflow-y: auto;
+      background: var(--color-surface);
+      color: var(--color-ink);
+      border-top: 1px solid var(--color-line);
+    }
+    .nav-mobile-panel[hidden] { display: none; }
+    .nav-mobile-inner {
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem var(--container-pad) 3rem;
+    }
+    .nav-mobile-link {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--color-line);
+      color: var(--color-ink);
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+    }
+    .nav-mobile-link span { font-size: 0.875rem; color: var(--color-ink-muted); }
+    .nav-mobile-meta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+    .nav-mobile-locale {
+      display: inline-flex;
+      min-height: 2.5rem;
+      align-items: center;
+      padding: 0 0.875rem;
+      border: 1px solid var(--color-line);
+      border-radius: var(--radius-sm);
+      color: var(--color-ink-muted);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .nav-mobile-locale.is-current { border-color: var(--color-brand); color: var(--color-brand); background: var(--color-brand-tint); }
+    .nav-mobile-cta { margin-top: 2rem; min-height: 3rem; font-size: 1rem; }
+  }
+</style>

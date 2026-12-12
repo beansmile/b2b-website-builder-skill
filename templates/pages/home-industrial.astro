@@ -1,8 +1,10 @@
 ---
 /**
  * REFERENCE IMPLEMENTATION — industrial / precision manufacturing home page.
- * Copy to src/pages/index.astro and change at least three things:
- * brand colour, font role, and the visual anchor (drawing / photo / diagram).
+ *
+ * ONE VALID ARRANGEMENT, NOT A TEMPLATE. Do not copy this import list or section order.
+ * Re-derive the rhythm from .site-brief/design-genome.json (references/03c), then compose from
+ * templates/astro/src/sections/*. Clear check_design_variation.mjs before Gate 3 and P4.5.
  * Never ship the sample copy or numbers below.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -55,6 +57,11 @@ const footerColumns = [
     navItems={navItems}
     ctaLabel="获取报价"
     ctaHref="/contact/"
+    utilityItems={[
+      { label: 'ISO 9001 · IATF 16949' },
+      { label: '±0.005 mm 可追溯检测' },
+      { label: '+86 571 8888 0000', href: 'tel:+8657188880000' },
+    ]}
   />
 
   <HeroSpec
@@ -162,5 +169,11 @@ const footerColumns = [
     secondaryLink={{ label: '查看能力手册', href: '/resources/capability-deck/' }}
   />
 
-  <Footer slot="footer" lang="zh-CN" columns={footerColumns} />
+  <Footer
+    slot="footer"
+    lang="zh-CN"
+    columns={footerColumns}
+    headline="公差不解释，只被测量。"
+    note="从首件检验到批量交付，检测数据随批次提供。"
+  />
 </BaseLayout>

@@ -3,7 +3,8 @@
 > Purpose: Lock the **whole-page visual throughline**, per-section composition, visual anchors,
 > and Motion Intent BEFORE writing Astro/HTML/CSS in P4.
 > Boundary: **No HTML, CSS, JS, or framework code in this file.**
-> Upstream inputs: `.site-brief/DESIGN.md` (visual rules), `.site-brief/content/<page>.md`
+> Upstream inputs: `.site-brief/design-genome.json` (axis values + rhythm array — the layout
+> contract), `.site-brief/DESIGN.md` (visual rules), `.site-brief/content/<page>.md`
 > (UI-ready copy & facts), `.site-brief/assets.json` (real media inventory), and optional
 > `.site-brief/visual-reference-brief.md` (composition reference only).
 
@@ -27,6 +28,7 @@
 | 5 | Closing CTA | Dark | #6 Full-bleed dark statement | Clean typography + hairline accent | 1 decision line + primary CTA | Single `data-reveal` | Compact vertical padding |
 
 ## 3. Rhythm & Redline Pre-Flight Check
+- [ ] **Genome-derived order**: the section order matches `design-genome.json.axes.rhythm`, not a preset example or a `templates/pages/*` recipe.
 - [ ] **Composition diversity**: ≥ 4 distinct compositions on Home (≥ 3 on product pages); zero consecutive duplicates.
 - [ ] **Card restraint**: At most ONE card grid on this page.
 - [ ] **Polarity & hairlines**: ≥ 1 dark-surface section and ≥ 1 hairline/data treatment included.

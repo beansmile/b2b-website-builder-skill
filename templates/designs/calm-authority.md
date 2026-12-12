@@ -1,5 +1,9 @@
 # DESIGN.md · Calm Authority (沉稳权威)
 
+> **Grammar, not a page plan.** The sample rhythm below is one worked example. Write
+> `.site-brief/design-genome.json` and re-derive the section order; never reuse this preset's
+> sequence verbatim (references/03c-design-variation.md).
+
 **Fits:** Consulting, legal, finance/wealth, enterprise medical/medtech, biopharma, architecture, executive advisory.
 **Trust goal:** Convey institutional stability, clinical/regulatory credibility, and unhurried expertise — avoid flashy startup tropes or aggressive sales banners.
 

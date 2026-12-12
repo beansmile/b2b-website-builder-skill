@@ -1,5 +1,9 @@
 # DESIGN.md · Modern Product (现代产品)
 
+> **Grammar, not a page plan.** The sample rhythm below is one worked example. Write
+> `.site-brief/design-genome.json` and re-derive the section order; never reuse this preset's
+> sequence verbatim (references/03c-design-variation.md).
+
 **Fits:** B2B SaaS, AI/data platforms, developer tools, enterprise software, cloud/API services.
 **Trust goal:** Demonstrate product maturity, speed, and integration clarity — show how the product actually works without generic purple-blue AI slop.
 

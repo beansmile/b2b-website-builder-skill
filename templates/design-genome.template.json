@@ -1,0 +1,89 @@
+{
+  "project": "<client legal name>",
+  "domain": "<primary domain>",
+  "industry": "<industry / buyer profile>",
+  "seed": "<hash(domain + primary goal + YYYY-MM)>",
+  "preset_bias": "<one of templates/designs/*.md>",
+  "axes": {
+    "page_model": {
+      "value": "",
+      "rationale": ""
+    },
+    "hero": {
+      "value": "",
+      "rationale": ""
+    },
+    "rhythm": {
+      "value": [],
+      "rationale": "<why this order follows the buyer's decision sequence>"
+    },
+    "grid": {
+      "value": "",
+      "rationale": ""
+    },
+    "type_pair": {
+      "value": "",
+      "scale_ratio": 0,
+      "rationale": ""
+    },
+    "surface_sequence": {
+      "value": [],
+      "rationale": ""
+    },
+    "proof_device": {
+      "value": "",
+      "rationale": ""
+    },
+    "media_treatment": {
+      "value": "",
+      "rationale": ""
+    },
+    "nav": {
+      "value": "",
+      "rationale": ""
+    },
+    "signature_detail": {
+      "value": "",
+      "rationale": ""
+    },
+    "copy_voice": {
+      "value": "",
+      "rationale": ""
+    },
+    "density_curve": {
+      "value": "",
+      "rationale": ""
+    },
+    "footer_model": {
+      "value": "",
+      "rationale": ""
+    },
+    "design_family": {
+      "value": "",
+      "rationale": ""
+    },
+    "geometry": {
+      "value": "",
+      "rationale": ""
+    },
+    "label_policy": {
+      "value": "",
+      "rationale": ""
+    },
+    "image_badge_policy": {
+      "value": "",
+      "rationale": ""
+    },
+    "card_model": {
+      "value": "",
+      "rationale": ""
+    }
+  },
+  "deviation_from_preset": 0,
+  "deviation_from_industry_history": 0,
+  "directions": {
+    "A": { "preset": "", "structural_axes_differing": [] },
+    "B": { "preset": "", "structural_axes_differing": [] },
+    "C": { "preset": "", "structural_axes_differing": [] }
+  }
+}

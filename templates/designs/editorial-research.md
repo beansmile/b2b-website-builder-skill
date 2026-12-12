@@ -1,5 +1,9 @@
 # DESIGN.md · Editorial Research (极简科研/智库)
 
+> **Grammar, not a page plan.** The sample rhythm below is one worked example. Write
+> `.site-brief/design-genome.json` and re-derive the section order; never reuse this preset's
+> sequence verbatim (references/03c-design-variation.md).
+
 **Fits:** AI labs, biotech/life sciences, policy/strategy think tanks, university spin-outs, R&D-led B2B deep tech.
 **Trust goal:** Project intellectual rigor, transparency, and calm authority — reads like a respected research publication rather than a sales funnel.
 **Inspiration:** Anthropic's editorial research-lab aesthetic — warm ivory paper, sans lead-ins running into serif sentences, oat-toned pills, and near-black framing bands.

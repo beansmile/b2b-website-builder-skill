@@ -1,22 +1,29 @@
-# P3c · Universal Aesthetic Craft (Studio Finishing Principles)
+# P3c · Family-Aware Aesthetic Craft (Studio Finishing Principles)
 
 Good B2B websites are compliant; **memorable** B2B websites feel like they were art-directed by a
-human design studio (Swiss modernist clarity, Japanese spatial restraint, editorial pacing, and
-Linear/Aesop-grade micro-craft). Apply these 7 universal principles across **every** preset
-(`engineering-precision`, `calm-authority`, `editorial-atelier`, `modern-product`, `global-trade`,
-`dark-tech-platform`, `editorial-research`).
+human design studio. This file is a **craft bar**, not a single visual style. The design family
+chosen in `03-visual-direction.md §3.3` determines which principles dominate:
 
-## 1. Swiss Grid & Mathematical Discipline (Müller-Brockmann / Vignelli)
-- **Strict 12-column asymmetrical grid**: Prefer `7/5`, `5/7`, `8/4`, and `4/8` splits over timid
-  50/50 or 3-equal-column repetition.
-- **Wide outer margins as a confidence signal**: Give desktop layouts generous outer margins
-  (`--container-pad: clamp(1.25rem, 4.5vw, 3.5rem)`). Crowded edges signal anxiety; calm margins
-  signal authority.
-- **Vignelli Hairlines (`1px` rules)**: Use thin structural rules as grounding baselines under
-  images, section dividers, and table mastheads. **Rule of thumb**: if a border is the first thing
-  your eye notices, it is too harsh — lower its contrast.
-- **One earned grid break**: Break the grid intentionally at most once per page (e.g. a `100vw`
-  full-bleed hero, an edge-bleed visual, or a staggered vertical gallery offset) to create tension.
+- **Editorial / Frameless** → whitespace, serif scale, image pacing, optical typography.
+- **Soft Product / Floating** → soft depth, layered surfaces, motion, product-canvas composition.
+- **Technical / Industrial** → grid discipline, hairline data, density, drawing precision.
+- **Warm Institutional** → calm surfaces, narrative pacing, credential weight, restraint.
+
+Do not apply one family's rules as universal law. The red lines (contrast, responsive, no clipping,
+facts, no AI tropes) are in `03-visual-direction.md §3.1`; everything below is craft guidance that
+must be adapted, not copied.
+
+## 1. Grid Discipline (family-specific, not one universal grid)
+- **Editorial / Technical:** strict asymmetric grid (`7/5`, `5/7`, `8/4`, `4/8`) with generous outer
+  margins (`--container-pad: clamp(1.25rem, 4.5vw, 3.5rem)`). Crowded edges signal anxiety.
+- **Soft Product:** a centered 12-column canvas with a wide product field is valid; asymmetry can
+  come from a floating pill nav and a large UI canvas rather than from text columns.
+- **Warm Institutional:** 12-column but calmer; consistent left alignment and fewer grid breaks.
+- **Vignelli hairlines:** a tool, not a law. Hairline rules suit editorial/technical families; soft
+  product may use soft shadows and surface separation instead. If a border is the first thing the eye
+  notices, lower its contrast or remove it.
+- **One earned grid break**: break the grid intentionally at most once per page (full-bleed hero,
+  edge-bleed visual, staggered gallery, or a full-width product canvas).
 
 ## 2. Japanese *Ma* (間) — Active Negative Space & Pacing (Aesop / Pentagram)
 - **Density alternation**: Never stack two dense text/table sections back to back. Alternate a
@@ -57,35 +64,59 @@ Linear/Aesop-grade micro-craft). Apply these 7 universal principles across **eve
 - **CTA pairing**: Pair **one** solid primary CTA with a **minimal underlined text secondary action**
   (`Explore Global Projects —`) rather than two competing boxed buttons side by side. Keep button
   labels in calm sentence case (reserve uppercase strictly for tiny `11–12px` tracked labels).
-- **Swiss hairline tables**: Horizontal `1px` rules only (never vertical cell grids), `11–12px`
-  tracked uppercase column headers, right-aligned numeric columns in `tabular-nums`, generous
-  `14–16px` vertical cell padding.
+- **Tables follow the family**: technical/editorial use horizontal `1px` rules and no vertical grid;
+  soft product may use a filled table or a comparison card with soft row separators; warm
+  institutional uses restrained hairlines. Always use `tabular-nums` and a readable cell rhythm.
+  Never use a heavy grid cage just because it is a table.
 - **Tactile form inputs**: Slightly recessed/clean surface, `1px` border with crisp focus ring,
   `12–14px` vertical padding, clear accessible labels above each field.
-- **Adaptive header**: `72–80px` height, ≤ 6 links. On full-bleed hero pages, float transparently
-  over the hero (supply a light/inverted logo via `overlayLogoSrc`) and transition smoothly to
-  frosted surface on scroll.
+- **Institutional header (not a petting-zoo bar)**: Desktop height `80–96px` (overlay `96px`,
+  shrinking to `72–76px` on scroll), logo `32–40px` tall, primary links `15–16px` with `32–44px`
+  gaps, CTA `≥44px` tall with `24px` horizontal padding. Optional `36–40px` utility strip above the
+  main bar for phone/email/certifications/locale. Never use `12–13px` links or a `28px` button in the
+  primary header — it reads as a small workshop, not an institution. Mobile: `68–76px` bar and a
+  full-screen menu with `22–24px` links, not a cramped dropdown.
+- **Grand footer (not a link dump)**: A premium B2B footer is a closing act, not an afterthought.
+  Structure it as: (1) a masthead with the wordmark and a `40–64px` closing statement or positioning
+  line; (2) a prominent contact block with `20–26px` email/phone; (3) 3–4 link columns at `15–16px`;
+  (4) a legal bar with `12–13px` meta and `/llms.txt`; (5) optional oversized brand watermark at
+  `6–10%` opacity. Desktop padding `≥96px` top and `≥32px` bottom. If the footer is shorter than
+  `320px` on desktop, it is almost certainly too small.
+- **Consistent chrome**: Header and footer share the same container width, link hover language, and
+  hairline contrast. A grand hero followed by a `34px`-tall footer is the classic "虎头蛇尾" failure.
 
-## 6. De-Boxed Media & One Domain Signature Detail
-- **Frameless imagery**: Present real photography directly on the canvas (`0–4px` radius) with
-  museum-placard captions (hairline + mono metadata + serif/grotesk title) underneath — never trap
-  editorial photos inside white bordered boxes with heavy drop shadows.
+## 6. De-Boxed Media, Visual Quota & One Domain Signature Detail
+- **Media treatment follows the family**: editorial uses frameless plates (`0–2px`) with museum
+  placards; soft product may use a 12–24px rounded product canvas or screenshot; technical uses
+  technical drawings, macro photography, and figure notes. Never trap editorial photos inside white
+  bordered boxes with heavy drop shadows, and never force a product screenshot into an industrial
+  `SHOT XX` frame.
+- **Visual density floor (Anti-Dryness)**: Every Home page and Style Tile must carry **3–5
+  dedicated visual/media moments** (~35–45% visual area) across **all** industries — never stack
+  more than 2 text/table-only sections consecutively. For SaaS, AI, and consulting sites without
+  factory photography, fill visual slots with product UI canvases, tonally unified scenario
+  photography, publication covers, and full-bleed atmospheric visual bands (see `03 §6c`).
 - **One signature moment per site**: Define one memorable, domain-authentic detail (never generic
   purple gradients or floating 3D blobs) — e.g., a Ken Burns `1.1s` hero settle + subtle CSS
   scroll-driven parallax (`@supports (animation-timeline: view())`), an interactive finish/spec
   selector, or a bespoke technical SVG schematic.
+- **No template echo**: The page skeleton must be re-derived per project (see
+  [03c-design-variation.md](03c-design-variation.md)). Reusing a preset's section order, a
+  showcase's markup, or demo copy is a blocker even when the colours and fonts differ. Run
+  `scripts/check_design_variation.mjs`; a "clean" page that mirrors a shipped demo is a failed page.
 
-## 7. Studio Finish Bar (10-Point Polish Check Before Gate 4)
+## 7. Studio Finish Bar (11-Point Polish Check Before Gate 4)
 1. Hero H1 creates ≥ 3.5× scale contrast (or decisive typographic tension) vs body copy.
 2. Zero `#000000` or untinted sterile grays; neutrals harmonize with the brand's temperature.
 3. Borders are whisper-quiet; depth comes from surface shifts and hairlines, not muddy shadows.
 4. Quiet visual breather sections alternate with dense spec/data sections (Japanese *Ma*).
 5. Zero eyebrow spam (≤ 3 kickers per page).
-6. Photography is frameless/de-boxed with consistent aspect ratios and tone.
+6. Visual density meets the anti-dryness floor (≥ 3–5 visual/media slots, no >2 consecutive text-only bands), and photography/UI plates are frameless with consistent ratios and tone.
 7. Primary solid CTA paired with understated text-underline secondary action.
 8. True punctuation (`—`, `·`), `text-wrap: balance`, and `tabular-nums` applied everywhere.
-9. Tables use Swiss horizontal hairlines only (zero heavy grid cages).
-10. Exactly one domain-authentic signature detail elevates the page beyond a template.
+9. Tables and cards match the family's material language (hairline, filled, bordered, or frameless); no heavy grid cages and no universal 6px radius.
+10. Exactly one domain-authentic signature detail elevates the page beyond a template, and the page skeleton is not a clone of a shipped demo (`check_design_variation.mjs` clean).
+11. Header and footer carry the same weight as the hero: desktop header ≥80px, footer ≥320px with a masthead/contact block, and no 12px primary navigation or footer links.
 
 
 ## 8. Post-Build Visual Review (P4.5)
@@ -94,10 +125,12 @@ The bar above is only real if it is checked after the site is built. Before P5:
 
 1. Run `node <skill>/scripts/check_aesthetics.mjs --url http://localhost:4321 --out .site-brief/design-review`.
 2. Open the desktop (1440) and mobile (390) full-page screenshots.
-3. Answer the 10 questions in `references/04b-design-review.md` and fill
+3. Answer the 14 questions in `references/04b-design-review.md` and fill
    `templates/design-review.template.md`.
-4. Fix every hard blocker: pure black surfaces, >4 eyebrows, H1/body <3.0×, >8 card-chrome
-   elements, <3 compositions, consecutive duplicate compositions.
+4. Fix every hard blocker: pure black surfaces (`A1`), >4 eyebrows (`A2`), H1/body <3.0× (`A3`),
+   >8 card-chrome elements (`A4`), <3 compositions (`A5`), consecutive duplicate compositions (`A6`),
+   <3 real visual/media slots on Home (`V1`), desktop L/R margin drift ≥32px (`V2`), and mobile
+   390px edge-touching text <12px (`V3`).
 5. Re-run once. Record the final score and accepted advisories.
 
 A site with a 100/100 automated score can still be boring. The score is a floor, not a substitute

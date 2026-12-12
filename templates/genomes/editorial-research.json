@@ -1,0 +1,36 @@
+{
+  "preset": "editorial-research",
+  "defaults": {
+    "page_model": "field-notes",
+    "hero": "editorial-type-only",
+    "rhythm": [
+      "hero-editorial",
+      "proof-band",
+      "process-rail",
+      "editorial-split",
+      "gallery-stagger",
+      "cta-close"
+    ],
+    "grid": "baseline-editorial",
+    "type_pair": "editorial-serif+inter",
+    "surface_sequence": [
+      "light",
+      "dark",
+      "light",
+      "alt",
+      "light"
+    ],
+    "proof_device": "quote-led",
+    "media_treatment": "duotone",
+    "nav": "minimal-top",
+    "copy_voice": "field-report",
+    "density_curve": "quiet-open→dense-evidence→quiet-narrative→dense-citations→quiet-close",
+    "signature_detail": "lab notebook / paper plate",
+    "footer_model": "index+legal",
+    "design_family": "editorial-frameless",
+    "geometry": "frameless-0",
+    "label_policy": "none",
+    "image_badge_policy": "museum-placard",
+    "card_model": "frameless-plate"
+  }
+}

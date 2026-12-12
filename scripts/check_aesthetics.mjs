@@ -9,9 +9,9 @@
  *
  * Exit codes: 0 = no hard blockers; 1 = hard blockers; 2 = usage / launch failure.
  *
- * Only four checks are hard blockers. Everything else is advisory so a false positive
- * never blocks delivery. The goal is to catch the recurring failure modes of AI-built
- * sites: pure black, eyebrow spam, timid type scale, and card floods.
+ * Hard blockers cover pure black (A1), eyebrow spam (A2), timid type scale (A3), card floods (A4),
+ * composition monotony (A5-A6), visual dryness (V1 few-pictures), desktop margin asymmetry
+ * (V2 off-centre), and mobile edge-touching text (V3 edge-text). Everything else is advisory.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -103,7 +103,11 @@ function collectMetrics() {
     return (hi + 0.05) / (lo + 0.05);
   };
 
-  const sections = Array.from(root.querySelectorAll(':scope > section')).filter(isVisible);
+  // Count top-level sections even when a page wraps them in layout <div>s.
+  // Exclude sections nested inside another section to avoid double-counting.
+  const sections = Array.from(root.querySelectorAll('section'))
+    .filter((s) => !s.parentElement?.closest('section'))
+    .filter(isVisible);
   const bodyBg = parseRgb(cs(document.body).backgroundColor);
   const htmlBg = parseRgb(cs(document.documentElement).backgroundColor);
   const pageBg = bodyBg && bodyBg.a > 0.5 ? bodyBg : htmlBg;
@@ -179,7 +183,112 @@ function collectMetrics() {
     return s.paddingTop + s.paddingBottom < 112;
   }).length;
 
+  const isRealVisual = (el) => {
+    if (!isVisible(el)) return false;
+    const r = el.getBoundingClientRect();
+    if (el.tagName === 'IMG') {
+      const natW = el.naturalWidth || 0;
+      const natH = el.naturalHeight || 0;
+      const loaded = !el.complete || natW > 0;
+      return loaded && r.width >= 160 && r.height >= 100 && !(natW > 0 && natW < 120 && natH < 120);
+    }
+    return r.width >= 200 && r.height >= 120;
+  };
+  // Real visuals: photographs, video, canvas, art plates, and explicit UI/media frames.
+  // Decorative icons and inline SVGs alone do not satisfy the anti-dryness visual quota.
+  const visualNodes = Array.from(
+    root.querySelectorAll('img,video,canvas,[data-art-plate],[data-visual-slot],.media-frame,.ui-canvas')
+  ).filter(isRealVisual);
+  // Deduplicate nested media (e.g. an <img> inside a .media-frame counts once).
+  const realVisualNodes = visualNodes.filter(
+    (el) => !visualNodes.some((other) => other !== el && other.contains(el))
+  );
+  const realVisuals = realVisualNodes.length;
   const imagery = root.querySelectorAll('img,[data-art-plate],svg[role="img"]').length;
+
+  // Max consecutive visible sections with zero real visual anchors (excluding proof strips).
+  let maxConsecutiveTextSections = 0;
+  let textRun = 0;
+  for (const s of sections) {
+    const comp = s.getAttribute('data-composition') || '';
+    const hasVisual = realVisualNodes.some((v) => s.contains(v)) || s.querySelector('svg[role="img"]');
+    if (hasVisual || comp === 'proof-band') {
+      textRun = 0;
+    } else {
+      textRun += 1;
+      if (textRun > maxConsecutiveTextSections) maxConsecutiveTextSections = textRun;
+    }
+  }
+
+  // V2 off-centre: check L/R outer margin symmetry of primary containers on desktop.
+  const vw = window.innerWidth;
+  let maxMarginDrift = 0;
+  let offCentreCount = 0;
+  if (vw >= 1024) {
+    for (const s of sections) {
+      const candidate =
+        s.querySelector(':scope > .container, :scope > [class*="container"], :scope > [class*="inner"], :scope > div') || s;
+      if (!isVisible(candidate)) continue;
+      const r = candidate.getBoundingClientRect();
+      // Skip full-bleed bands or tiny sub-elements.
+      if (r.width >= vw - 8 || r.width < 480) continue;
+      const left = Math.max(0, r.left);
+      const right = Math.max(0, vw - r.right);
+      const drift = Math.abs(left - right);
+      if (drift > maxMarginDrift) maxMarginDrift = drift;
+      if (drift >= 16) offCentreCount += 1;
+    }
+  }
+
+  // V3 edge-text: check mobile text elements crowding the viewport edge.
+  let edgeTextCount = 0;
+  let minEdgeGap = 999;
+  if (vw <= 480) {
+    const textEls = Array.from(root.querySelectorAll('h1,h2,h3,h4,p,li,a,button')).filter((el) => {
+      if (!isVisible(el)) return false;
+      if (el.closest('table,[data-scroll-x]')) return false;
+      return (el.textContent || '').trim().length >= 4;
+    });
+    for (const el of textEls) {
+      const r = el.getBoundingClientRect();
+      if (r.width >= vw - 4) continue;
+      const gap = Math.min(r.left, vw - r.right);
+      if (gap < 14) {
+        edgeTextCount += 1;
+        if (gap < minEdgeGap) minEdgeGap = gap;
+      }
+    }
+  }
+
+  // V4 blank-gap: largest empty vertical stretch inside <main> on desktop.
+  let maxBlankGap = 0;
+  if (vw >= 1024) {
+    const blocks = Array.from(
+      root.querySelectorAll('h1,h2,h3,h4,p,img,video,canvas,table,form,button,a,[data-art-plate],[data-visual-slot],.media-frame,.ui-canvas,svg')
+    )
+      .filter((el) => {
+        if (!isVisible(el)) return false;
+        const r = el.getBoundingClientRect();
+        return r.width >= 24 && r.height >= 16;
+      })
+      .map((el) => {
+        const r = el.getBoundingClientRect();
+        return [r.top + window.scrollY, r.bottom + window.scrollY];
+      })
+      .sort((a, b) => a[0] - b[0]);
+    if (blocks.length >= 2) {
+      let curEnd = blocks[0][1];
+      for (let i = 1; i < blocks.length; i += 1) {
+        const [start, end] = blocks[i];
+        if (start > curEnd) {
+          const gap = start - curEnd;
+          if (gap > maxBlankGap) maxBlankGap = gap;
+        }
+        if (end > curEnd) curEnd = end;
+      }
+    }
+  }
+
   const darkSections = sectionData.filter((s) => s.surface === 'dark').length;
   const compositions = sectionData.map((s) => s.composition).filter(Boolean);
   const distinctCompositions = new Set(compositions).size;
@@ -191,7 +300,27 @@ function collectMetrics() {
   const firstSection = sections[0];
   const aboveFoldCtas = firstSection ? firstSection.querySelectorAll('.btn-primary,[data-primary-cta]').length : 0;
 
+  // Chrome scale: header/footer must carry the same weight as the hero (anti "petty nav / small footer").
+  const header = document.querySelector('header[data-site-header]') || document.querySelector('header');
+  const footer = document.querySelector('footer');
+  const headerHeight = header && isVisible(header) ? header.getBoundingClientRect().height : 0;
+  const footerHeight = footer && isVisible(footer) ? footer.getBoundingClientRect().height : 0;
+  const navLinks = header
+    ? Array.from(header.querySelectorAll('nav a')).filter((el) => isVisible(el) && (el.textContent || '').trim().length > 0)
+    : [];
+  const navLinkMin = navLinks.length
+    ? Math.min(...navLinks.map((el) => parseFloat(cs(el).fontSize) || 0))
+    : 0;
+  const footerLinks = footer
+    ? Array.from(footer.querySelectorAll('nav a, ul a')).filter((el) => isVisible(el) && (el.textContent || '').trim().length > 0)
+    : [];
+  const footerLinkMin = footerLinks.length
+    ? Math.min(...footerLinks.map((el) => parseFloat(cs(el).fontSize) || 0))
+    : 0;
+
   return {
+    viewportWidth: window.innerWidth,
+    family: document.body.dataset.family || '',
     sectionCount: sections.length,
     compositions,
     distinctCompositions,
@@ -210,14 +339,25 @@ function collectMetrics() {
     measureOutliers,
     smallSections,
     imagery,
+    realVisuals,
+    maxConsecutiveTextSections,
+    maxMarginDrift,
+    offCentreCount,
+    edgeTextCount,
+    minEdgeGap: edgeTextCount > 0 ? minEdgeGap : null,
+    maxBlankGap,
     pureBlackText,
     pureBlackBackgrounds: sectionData.filter((s) => s.bg && s.bg.a > 0.9 && s.bg.r === 0 && s.bg.g === 0 && s.bg.b === 0).length,
     aboveFoldCtas,
+    headerHeight,
+    footerHeight,
+    navLinkMin,
+    footerLinkMin,
     horizontalOverflow: document.documentElement.scrollWidth > window.innerWidth + 1,
   };
 }
 
-function evaluatePage(m, page) {
+function evaluatePage(m, mobile, page) {
   const blockers = [];
   const advisories = [];
 
@@ -230,8 +370,9 @@ function evaluatePage(m, page) {
   if (m.h1Size > 0 && m.typeRatio < 3.0) blockers.push(`A3 type scale: H1/body = ${m.typeRatio.toFixed(2)}× (<3.0)`);
   else if (m.h1Size > 0 && m.typeRatio < 3.2) advisories.push(`A3 type scale: ${m.typeRatio.toFixed(2)}× (target ≥3.2)`);
 
-  if (m.cards > 8) blockers.push(`A4 card flood: ${m.cards} card-chrome elements (>8)`);
-  else if (m.cards > 4) advisories.push(`A4 card chrome: ${m.cards} elements (target ≤4)`);
+  const cardLimit = m.family === 'soft-product' ? 16 : m.family === 'editorial-frameless' ? 4 : 8;
+  if (m.cards > cardLimit) blockers.push(`A4 card flood: ${m.cards} card-chrome elements (>${cardLimit} for ${m.family || 'default'})`);
+  else if (m.cards > Math.max(4, cardLimit - 4)) advisories.push(`A4 card chrome: ${m.cards} elements (target ≤${Math.max(4, cardLimit - 4)})`);
 
   if (page === pages[0]) {
     if (m.distinctCompositions < 3) blockers.push(`A5 composition variety: ${m.distinctCompositions} types (<3)`);
@@ -239,16 +380,73 @@ function evaluatePage(m, page) {
   }
   if (m.consecutiveDuplicates > 0) blockers.push(`A6 consecutive duplicate composition: ${m.consecutiveDuplicates} pair(s)`);
 
-  if (m.radiusFlood > 0.15) advisories.push(`A7 radius flood: ${(m.radiusFlood * 100).toFixed(0)}% of elements ≥12px (target <15%)`);
+  // V1–V5: Visual density & layout alignment checks (anti-dryness / anti-drift)
+  if (page === pages[0] && m.sectionCount >= 3) {
+    if (m.realVisuals < 3) {
+      blockers.push(`V1 few-pictures: only ${m.realVisuals} real visual/media slot(s) on home (min 3, target 4–5; inline SVG icons excluded)`);
+    } else if (m.realVisuals < 4) {
+      advisories.push(`V1 few-pictures: ${m.realVisuals} real visual/media slots on home (target 4–5)`);
+    }
+  }
+  if (m.maxMarginDrift >= 32) {
+    blockers.push(`V2 off-centre: ${m.offCentreCount} section(s) misaligned on desktop (max L/R drift ${Math.round(m.maxMarginDrift)}px, limit 32px)`);
+  } else if (m.maxMarginDrift >= 16) {
+    advisories.push(`V2 off-centre: desktop L/R margin drift ${Math.round(m.maxMarginDrift)}px (target <16px)`);
+  }
+  if (mobile && mobile.edgeTextCount > 0) {
+    const gap = Math.round(mobile.minEdgeGap ?? 0);
+    if (gap < 12) {
+      blockers.push(`V3 edge-text (390px): ${mobile.edgeTextCount} text element(s) within ${gap}px of viewport edge (min 12px)`);
+    } else {
+      advisories.push(`V3 edge-text (390px): ${mobile.edgeTextCount} text element(s) within ${gap}px of viewport edge (target ≥16px)`);
+    }
+  }
+  if (m.maxBlankGap >= 360) {
+    advisories.push(`V4 blank-gap: ${Math.round(m.maxBlankGap)}px empty vertical stretch inside <main> (target <320px)`);
+  }
+  if (m.maxConsecutiveTextSections > 2) {
+    advisories.push(`V5 text-wall: ${m.maxConsecutiveTextSections} consecutive sections with no visual anchor (max 2)`);
+  }
+
+  const radiusLimit = m.family === 'soft-product' ? 0.25 : 0.15;
+  if (m.radiusFlood > radiusLimit) advisories.push(`A7 radius flood: ${(m.radiusFlood * 100).toFixed(0)}% of elements ≥12px (target <${Math.round(radiusLimit * 100)}% for ${m.family || 'default'})`);
   if (m.harshBorders > 0) advisories.push(`A8 harsh borders: ${m.harshBorders} section border(s) >2.2:1`);
   if (m.glass > 2) advisories.push(`A9 glass surfaces: ${m.glass} (target ≤2)`);
   if (m.families.length > 3) advisories.push(`A10 font families: ${m.families.length} (${m.families.join(' / ')})`);
   if (m.measureOutliers > 0) advisories.push(`A11 measure: ${m.measureOutliers}/${m.paragraphs} paragraph(s) outside 30–90ch`);
   if (m.smallSections > 0) advisories.push(`A12 section padding: ${m.smallSections} section(s) under 112px total`);
-  if (m.sectionCount >= 4 && m.imagery === 0) advisories.push('A13 no imagery / art plate');
+  if (m.sectionCount >= 4 && m.imagery === 0 && page !== pages[0]) advisories.push('A13 no imagery / art plate');
   if (m.darkSections === 0) advisories.push('A14 no dark-surface section');
   if (m.aboveFoldCtas > 1) advisories.push(`A15 above-fold CTAs: ${m.aboveFoldCtas} solid buttons (target 1)`);
-  if (m.horizontalOverflow) advisories.push('A16 horizontal overflow on this viewport');
+  if (m.horizontalOverflow || mobile?.horizontalOverflow) {
+    const vp = m.horizontalOverflow && mobile?.horizontalOverflow ? 'desktop & 390px' : m.horizontalOverflow ? 'desktop' : '390px';
+    advisories.push(`A16 horizontal overflow on ${vp}`);
+  }
+
+  // C1–C4: chrome scale. A grand hero with a 64px nav and a 34px footer is the classic "虎头蛇尾".
+  const desktop = (m.viewportWidth || 1440) >= 1024;
+  if (desktop && m.headerHeight > 0) {
+    const softChrome = m.family === 'soft-product';
+    const blockH = softChrome ? 56 : 64;
+    const targetH = softChrome ? 64 : 80;
+    if (m.headerHeight < blockH) blockers.push(`C1 header height: ${Math.round(m.headerHeight)}px (<${blockH}px; target ≥${targetH}px)`);
+    else if (m.headerHeight < targetH) advisories.push(`C1 header height: ${Math.round(m.headerHeight)}px (target ${targetH}–96px)`);
+  }
+  if (desktop && m.footerHeight > 0) {
+    if (m.footerHeight < 240) blockers.push(`C2 footer height: ${Math.round(m.footerHeight)}px (<240px; target ≥320px with masthead/contact)`);
+    else if (m.footerHeight < 320) advisories.push(`C2 footer height: ${Math.round(m.footerHeight)}px (target ≥320px)`);
+  }
+  if (desktop && m.navLinkMin > 0) {
+    if (m.navLinkMin < 13) blockers.push(`C3 nav link size: ${m.navLinkMin.toFixed(1)}px (<13px; target 15–16px)`);
+    else if (m.navLinkMin < 14) advisories.push(`C3 nav link size: ${m.navLinkMin.toFixed(1)}px (target 15–16px)`);
+  }
+  if (desktop && m.footerLinkMin > 0) {
+    if (m.footerLinkMin < 12.5) blockers.push(`C4 footer link size: ${m.footerLinkMin.toFixed(1)}px (<12.5px; target 15–16px)`);
+    else if (m.footerLinkMin < 14) advisories.push(`C4 footer link size: ${m.footerLinkMin.toFixed(1)}px (target 15–16px)`);
+  }
+  if (!desktop && mobile?.headerHeight > 0 && mobile.headerHeight < 56) {
+    advisories.push(`C1 mobile header height: ${Math.round(mobile.headerHeight)}px (target ≥64px)`);
+  }
 
   const score = Math.max(0, 100 - blockers.length * 25 - advisories.length * 3);
   return { blockers, advisories, score };
@@ -265,10 +463,10 @@ function markdownReport(results, baseUrl) {
   const blockers = results.reduce((n, r) => n + r.blockers.length, 0);
   lines.push(`**Overall score:** ${worst}/100 · **Hard blockers:** ${blockers}`);
   lines.push('');
-  lines.push('| Page | Score | Blockers | Advisories | H1/body | Compositions | Eyebrows | Cards |');
-  lines.push('|---|---|---|---|---|---|---|---|');
+  lines.push('| Page | Score | Blockers | Advisories | H1/body | Visuals | L/R Drift | Compositions | Eyebrows | Cards | Header | Footer |');
+  lines.push('|---|---|---|---|---|---|---|---|---|---|---|---|');
   for (const r of results) {
-    lines.push(`| \`${r.page}\` | ${r.score} | ${r.blockers.length} | ${r.advisories.length} | ${r.metrics.typeRatio.toFixed(2)}× | ${r.metrics.distinctCompositions} | ${r.metrics.eyebrows} | ${r.metrics.cards} |`);
+    lines.push(`| \`${r.page}\` | ${r.score} | ${r.blockers.length} | ${r.advisories.length} | ${r.metrics.typeRatio.toFixed(2)}× | ${r.metrics.realVisuals} | ${Math.round(r.metrics.maxMarginDrift)}px | ${r.metrics.distinctCompositions} | ${r.metrics.eyebrows} | ${r.metrics.cards} | ${Math.round(r.metrics.headerHeight)}px | ${Math.round(r.metrics.footerHeight)}px |`);
   }
   for (const r of results) {
     lines.push('');
@@ -335,7 +533,7 @@ try {
     const mobileMetrics = await mpage.evaluate(collectMetrics);
     await mobile.close();
 
-    const verdict = evaluatePage(metrics, pagePath);
+    const verdict = evaluatePage(metrics, mobileMetrics, pagePath);
     results.push({
       page: pagePath,
       url: target,
@@ -344,6 +542,11 @@ try {
       mobile: {
         typeRatio: mobileMetrics.typeRatio,
         eyebrows: mobileMetrics.eyebrows,
+        edgeTextCount: mobileMetrics.edgeTextCount,
+        minEdgeGap: mobileMetrics.minEdgeGap,
+        headerHeight: mobileMetrics.headerHeight,
+        footerHeight: mobileMetrics.footerHeight,
+        navLinkMin: mobileMetrics.navLinkMin,
         horizontalOverflow: mobileMetrics.horizontalOverflow,
       },
     });

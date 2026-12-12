@@ -67,7 +67,13 @@
   --measure: 62ch;                  /* body copy line length */
   --grid-cols: 12;
 
-  /* ---- Spacing / radius / shadow ---- */
+  /* ---- Spacing / radius / shadow ----
+     GEOMETRY FAMILY: pick one block, do not mix. The values below are the `sharp` family.
+       sharp-0-2      : radius 0 / 1 / 2 / 2px, hairlines, shadow-plate none
+       warm-2-8       : radius 2 / 4 / 6 / 8px, calm surfaces, soft card shadow
+       soft-12-24     : radius 12 / 16 / 20 / 24px, layered soft shadows, pill allowed
+       frameless-0    : radius 0 everywhere, no borders, shadow-plate none
+       technical-0-2  : radius 0 / 1 / 2 / 2px, grid lines, dark HUD panels */
   --spacing: 0.25rem;               /* Tailwind v4 base unit (4px) */
   --radius-xs: 1px;
   --radius-sm: 2px;
@@ -78,6 +84,11 @@
   --shadow-raised: 0 10px 28px rgb(20 24 27 / 0.07);
   --shadow-plate: none;             /* hierarchy comes from hairlines + surface shifts */
   --shadow-on-dark: 0 1px 2px rgb(0 0 0 / 0.35);
+  /* soft-12-24 alternative:
+     --radius-xs: 8px; --radius-sm: 12px; --radius-md: 16px; --radius-lg: 24px;
+     --shadow-card: 0 2px 8px rgb(20 24 27 / .06);
+     --shadow-raised: 0 18px 48px rgb(20 24 27 / .12);
+     --shadow-plate: 0 24px 70px rgb(20 24 27 / .10); */
 
   /* ---- Layout ---- */
   --container-max: 77.5rem;         /* 1240px content width */

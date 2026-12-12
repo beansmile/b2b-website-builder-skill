@@ -1,0 +1,38 @@
+{
+  "preset": "global-trade",
+  "defaults": {
+    "page_model": "dispatch-log",
+    "hero": "bottom-anchored-overlay",
+    "rhythm": [
+      "hero-image-overlay",
+      "proof-band",
+      "bento",
+      "spec-table",
+      "trust-wall",
+      "dark-statement",
+      "cta-close"
+    ],
+    "grid": "12-col-asymmetric",
+    "type_pair": "humanist+mono",
+    "surface_sequence": [
+      "dark",
+      "light",
+      "alt",
+      "light",
+      "dark",
+      "light"
+    ],
+    "proof_device": "cert-wall",
+    "media_treatment": "full-bleed",
+    "nav": "utility-bar",
+    "copy_voice": "spec-sheet",
+    "density_curve": "open-route→dense-capability→dense-matrix→quiet-cert→quiet-close",
+    "signature_detail": "route / coverage map",
+    "footer_model": "masthead+columns",
+    "design_family": "technical-industrial",
+    "geometry": "sharp-0-2",
+    "label_policy": "mono-spec",
+    "image_badge_policy": "figure-note",
+    "card_model": "table"
+  }
+}

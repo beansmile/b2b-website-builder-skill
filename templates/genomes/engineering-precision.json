@@ -1,0 +1,38 @@
+{
+  "preset": "engineering-precision",
+  "defaults": {
+    "page_model": "spec-dossier",
+    "hero": "asymmetric-split-7-5",
+    "rhythm": [
+      "hero-spec",
+      "proof-band",
+      "bento",
+      "process-rail",
+      "spec-table",
+      "dark-statement",
+      "cta-close"
+    ],
+    "grid": "12-col-asymmetric",
+    "type_pair": "grotesk+inter",
+    "surface_sequence": [
+      "light",
+      "dark",
+      "light",
+      "alt",
+      "light",
+      "dark"
+    ],
+    "proof_device": "spec-table",
+    "media_treatment": "diagram",
+    "nav": "sticky-split",
+    "copy_voice": "engineer-precise",
+    "density_curve": "dense-open→dense-proof→dense-spec→quiet-close",
+    "signature_detail": "technical drawing + tolerance rail",
+    "footer_model": "masthead+columns",
+    "design_family": "technical-industrial",
+    "geometry": "technical-0-2",
+    "label_policy": "mono-spec",
+    "image_badge_policy": "figure-note",
+    "card_model": "table"
+  }
+}

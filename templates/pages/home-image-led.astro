@@ -1,0 +1,148 @@
+---
+/**
+ * IMAGE-LED HOME PAGE RECIPE — use when the client supplies real photography or video.
+ *
+ * ONE VALID ARRANGEMENT, NOT A TEMPLATE. Do not copy this import list or section order; re-derive
+ * the rhythm from .site-brief/design-genome.json (references/03c) and clear
+ * check_design_variation.mjs before Gate 3 and P4.5.
+ *
+ * Required assets (register every file in `.site-brief/assets.json`):
+ *   public/images/hero-1.webp … hero-3.webp      (1920×1250, ≤300 KB each)
+ *   public/images/split-1.webp                    (4:5 or 4:3, ≤200 KB)
+ *   public/images/band-1.webp                     (1600×1000, ≤250 KB)
+ *   public/media/factory.mp4 + public/images/hero-poster.webp   (optional video hero, ≤5 MB)
+ *
+ * Replace every DEMO_COPY block and all placeholder paths before shipping. Never present stock
+ * photography as the client's real facility, product, or people.
+ *
+ * Alternative heroes — swap <HeroCarousel> for one of:
+ *   <HeroVideo src poster alt eyebrow headline lede primaryCta secondaryLink specs />
+ *   <HeroImageOverlay src alt eyebrow headline lede primaryCta route proofs />
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import HeroCarousel from '../sections/HeroCarousel.astro';
+import ProofBand from '../sections/ProofBand.astro';
+import ImageSplit from '../sections/ImageSplit.astro';
+import ImageBand from '../sections/ImageBand.astro';
+import GalleryStagger from '../sections/GalleryStagger.astro';
+import CtaClose from '../sections/CtaClose.astro';
+
+const navItems = [
+  { label: 'Capabilities', href: '/capabilities/' },
+  { label: 'Projects', href: '/projects/' },
+  { label: 'Company', href: '/about/' },
+];
+
+const footerColumns = [
+  { heading: 'Company', links: [
+    { label: 'About', href: '/about/' },
+    { label: 'Contact', href: '/contact/' },
+    { label: 'Privacy', href: '/privacy/' },
+  ]},
+];
+---
+
+<!-- DEMO_COPY: replace all copy, metrics and image paths with client-verified content. -->
+<BaseLayout
+  title="Company — image-led B2B home page"
+  description="Replace with a one-sentence GEO summary naming the legal entity, capability and served markets."
+  lang="en"
+  preloadFonts={['mono']}
+>
+  <Header
+    slot="header"
+    lang="en"
+    navItems={navItems}
+    ctaLabel="Request a quote"
+    ctaHref="/contact/"
+    utilityItems={[
+      { label: 'CE · UL · ISO 14001' },
+      { label: '20+ markets' },
+      { label: 'sales@example.com', href: 'mailto:sales@example.com' },
+    ]}
+  />
+
+  <HeroCarousel
+    eyebrow="Capability · Since 2001"
+    headline="Precision at production scale."
+    lede="Replace this with one answer-first paragraph: what you make, for whom, and the proof that matters to the buyer."
+    primaryCta={{ label: 'Request a quote', href: '/contact/' }}
+    secondaryLink={{ label: 'View projects', href: '/projects/' }}
+    slides={[
+      { src: '/images/hero-1.webp', alt: 'Describe the real facility or project shown (1)', label: 'Project name · 2025<br />Capability / material' },
+      { src: '/images/hero-2.webp', alt: 'Describe the real facility or project shown (2)', label: 'Project name · 2024<br />Process / finish' },
+      { src: '/images/hero-3.webp', alt: 'Describe the real facility or project shown (3)', label: 'Project name · 2024<br />Location / scope' },
+    ]}
+  />
+
+  <ProofBand
+    items={[
+      { value: '00', unit: '', label: 'Verified metric 1' },
+      { value: '00', unit: '', label: 'Verified metric 2' },
+      { value: '00', unit: '', label: 'Verified metric 3' },
+      { value: '00', unit: '', label: 'Verified metric 4' },
+    ]}
+  />
+
+  <ImageSplit
+    eyebrow="How we work"
+    heading="One argument, carried by one photograph."
+    paragraphs={[
+      'Keep this section to one photo and one argument. Put dense specifications in the table or FAQ below, not here.',
+      'Use the hairline stats for the three numbers a buyer actually compares, then link to the proof page.',
+    ]}
+    stats={[
+      { label: 'Tolerance', value: '±0.005 mm' },
+      { label: 'Lead time', value: '12 days' },
+      { label: 'Inspection', value: '100% CMM' },
+    ]}
+    link={{ label: 'Read the quality handbook', href: '/quality/' }}
+    src="/images/split-1.webp"
+    alt="Describe the real process, machine or team shown"
+    caption="Placeholder caption · replace with unit / project"
+    ratio="4 / 5"
+  />
+
+  <GalleryStagger
+    heading="Selected work"
+    note="Three frameless plates with museum-placard captions. Replace with authorised project photography."
+    items={[
+      { src: '/images/hero-1.webp', alt: 'Project photo 1', title: 'Project one', meta: 'Location / year' },
+      { src: '/images/split-1.webp', alt: 'Project photo 2', title: 'Project two', meta: 'Detail / unit' },
+      { src: '/images/band-1.webp', alt: 'Project photo 3', title: 'Project three', meta: 'Material / scope' },
+    ]}
+  />
+
+  <ImageBand
+    src="/images/band-1.webp"
+    alt="Describe the real facility, port or project shown"
+    eyebrow="Quality"
+    heading="Short statement over the image, not a paragraph."
+    note="One supporting line. Put the full story on a dedicated page."
+    link={{ label: 'Talk to an engineer', href: '/contact/' }}
+    metrics={[
+      { value: '±0.005 mm', label: 'Achievable tolerance' },
+      { value: '100%', label: 'Inspection coverage' },
+      { value: 'Lot-level', label: 'Traceability' },
+    ]}
+    credit="Placeholder image · replace with client photo"
+    height="min(680px, 80svh)"
+  />
+
+  <CtaClose
+    headline="Start with the part, the drawing or the target market."
+    note="Replace with the real response-time promise and what the buyer should send."
+    primaryCta={{ label: 'Request a quote', href: '/contact/' }}
+    secondaryLink={{ label: 'Download capability deck', href: '/resources/capability-deck/' }}
+  />
+
+  <Footer
+    slot="footer"
+    lang="en"
+    columns={footerColumns}
+    headline="Built to be specified. Delivered to be trusted."
+    note="Engineering, fabrication and installation for production-scale projects."
+  />
+</BaseLayout>

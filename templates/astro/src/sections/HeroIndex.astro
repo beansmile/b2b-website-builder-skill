@@ -1,0 +1,141 @@
+---
+/**
+ * HeroIndex — type-led masthead with a numbered archive instead of a photographic hero.
+ * Use when the genome chooses hero: index-led or editorial-type-only.
+ */
+export interface IndexItem {
+  no?: string;
+  title: string;
+  meta?: string;
+  href?: string;
+}
+
+export interface Props {
+  eyebrow?: string;
+  headline: string;
+  lede?: string;
+  primaryCta?: { label: string; href: string };
+  secondaryLink?: { label: string; href: string };
+  items: IndexItem[];
+  note?: string;
+  tone?: 'light' | 'dark';
+}
+const {
+  eyebrow,
+  headline,
+  lede,
+  primaryCta,
+  secondaryLink,
+  items,
+  note,
+  tone = 'light',
+} = Astro.props;
+---
+
+<section class:list={['hero-index', tone === 'dark' && 'hero-index-dark']} data-composition="hero-index" data-surface={tone}>
+  <div class="container hero-index-grid">
+    <div class="hero-index-copy">
+      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      <h1 set:html={headline} />
+      {lede && <p class="hero-index-lede">{lede}</p>}
+      {(primaryCta || secondaryLink) && (
+        <div class="hero-index-actions">
+          {primaryCta && <a href={primaryCta.href} class="btn-primary">{primaryCta.label}</a>}
+          {secondaryLink && (
+            <a href={secondaryLink.href} class="link-underline">
+              {secondaryLink.label}<span class="arw" aria-hidden="true">→</span>
+            </a>
+          )}
+        </div>
+      )}
+      {note && <p class="hero-index-note">{note}</p>}
+    </div>
+
+    <ol class="hero-index-list" aria-label={eyebrow || 'Index'}>
+      {items.map((item, i) => (
+        <li>
+          <a href={item.href || '#'} class="hero-index-row">
+            <span class="hero-index-no">{item.no ?? String(i + 1).padStart(2, '0')}</span>
+            <span class="hero-index-title">{item.title}</span>
+            {item.meta && <span class="hero-index-meta">{item.meta}</span>}
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .hero-index {
+    padding-block: clamp(5.5rem, 11vw, 10rem) clamp(4rem, 8vw, 7rem);
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-line);
+  }
+  .hero-index-dark {
+    background: var(--color-surface-dark);
+    color: var(--color-ink-on-dark);
+    border-bottom-color: var(--color-line-dark);
+  }
+  .hero-index-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(20rem, 0.85fr);
+    gap: clamp(3rem, 7vw, 7rem);
+    align-items: end;
+  }
+  .hero-index h1 {
+    margin: 0;
+    max-width: 18ch;
+    font-family: var(--font-display);
+    font-size: clamp(2.75rem, 5.6vw, 5.5rem);
+    font-weight: 500;
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .hero-index-lede {
+    margin: 1.75rem 0 0;
+    max-width: 48ch;
+    color: var(--color-ink-muted);
+    font-size: clamp(1rem, 1.2vw, 1.125rem);
+    line-height: 1.7;
+  }
+  .hero-index-dark .hero-index-lede { color: var(--color-ink-on-dark-muted); }
+  .hero-index-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; margin-top: 2.25rem; }
+  .hero-index-note {
+    margin: 2.5rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-ink-muted);
+  }
+  .hero-index-dark .hero-index-note { color: var(--color-ink-on-dark-muted); }
+
+  .hero-index-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-line-strong); }
+  .hero-index-dark .hero-index-list { border-top-color: var(--color-line-dark); }
+  .hero-index-row {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr) auto;
+    gap: 1rem;
+    align-items: baseline;
+    padding: 1.125rem 0;
+    border-bottom: 1px solid var(--color-line);
+    color: inherit;
+    text-decoration: none;
+    transition: padding-left var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
+  }
+  .hero-index-dark .hero-index-row { border-bottom-color: var(--color-line-dark); }
+  .hero-index-row:hover { padding-left: 0.5rem; color: var(--color-brand); }
+  .hero-index-no { font-family: var(--font-mono); font-size: 0.625rem; letter-spacing: 0.1em; color: var(--color-ink-muted); }
+  .hero-index-title { font-family: var(--font-display); font-size: clamp(1.1rem, 1.5vw, 1.35rem); letter-spacing: -0.02em; }
+  .hero-index-meta { font-family: var(--font-mono); font-size: 0.625rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-muted); }
+  .hero-index-dark .hero-index-no,
+  .hero-index-dark .hero-index-meta { color: var(--color-ink-on-dark-muted); }
+
+  @media (max-width: 900px) {
+    .hero-index-grid { grid-template-columns: 1fr; gap: 3rem; align-items: start; }
+    .hero-index h1 { font-size: clamp(2.5rem, 11vw, 3.75rem); }
+    .hero-index-row { grid-template-columns: 2.5rem minmax(0, 1fr); }
+    .hero-index-meta { display: none; }
+  }
+</style>

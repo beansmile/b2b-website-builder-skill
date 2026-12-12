@@ -17,34 +17,60 @@ Then copy the starter files from [templates/astro/](../templates/astro/) into th
 `src/components/RfqForm.astro`, `src/components/FaqSection.astro`, `src/components/SpecSelector.astro`,
 `src/components/Seo.astro`, `src/components/Fact.astro`,
 `src/sections/ArtPlate.astro`, `src/sections/HeroSpec.astro`, `src/sections/HeroEditorial.astro`,
+`src/sections/HeroCarousel.astro`, `src/sections/HeroVideo.astro`, `src/sections/HeroImageOverlay.astro`,
+`src/sections/HeroIndex.astro`, `src/sections/ImageSplit.astro`, `src/sections/ImageBand.astro`,
+`src/sections/HorizontalRail.astro`, `src/sections/PinnedStory.astro`, `src/sections/SplitCompare.astro`,
+`src/sections/DashboardPanel.astro`,
 `src/sections/ProofBand.astro`, `src/sections/CapabilityBento.astro`, `src/sections/ProcessRail.astro`,
 `src/sections/SpecTable.astro`, `src/sections/DarkStatement.astro`, `src/sections/EditorialSplit.astro`,
 `src/sections/GalleryStagger.astro`, `src/sections/TrustWall.astro`, `src/sections/ProjectIndex.astro`,
 `src/sections/CtaClose.astro`,
-`src/lib/facts.ts`, `src/lib/llms.ts`, `src/lib/robots.ts`, `src/pages/llms.txt.ts`,
-`src/pages/llms.[locale].txt.ts`, `src/pages/llms-full.txt.ts`, `src/pages/robots.txt.ts`,
+`src/lib/facts.ts`, `src/lib/llms.ts`, `src/lib/robots.ts`, `src/pages/llms.txt.ts`,`src/pages/llms.[locale].txt.ts`, `src/pages/llms-full.txt.ts`, `src/pages/robots.txt.ts`,
 `src/styles/fonts.css`, `public/logo.svg`, `public/logo-light.svg` (overlay header), `public/favicon.svg`, `public/og-image.png`,
 `public/fonts/*` (self-hosted Latin faces + OFL), `public/_headers`, `wrangler.jsonc`), and replace the `@theme` +
 `:root` blocks in `global.css` with the frozen
 `.site-brief/tokens.css` (or `@import "../../.site-brief/tokens.css";`). Both files declare the
-same token names, so no utility class should lose its variable after the swap. Use the copied
-components as the visual baseline (adapting copy, SVG schematics, and props to the approved
-direction). Start from the matching page recipe in `templates/pages/` instead of writing bare
-wireframe HTML: `home-industrial`, `home-export`, or `home-atelier`; `product-detail` and `about`
-cover inner pages. Change at least three things in a recipe (brand colour, font role, visual
-anchor) before shipping it.
+same token names, so no utility class should lose its variable after the swap. Treat the shipped
+sections as **optional reference blocks**, not a closed kit. The approved direction may require a
+new section component: write it in `src/sections/` with the same token contract, `data-composition`,
+responsive rules, and a11y semantics. Do not write bare wireframe HTML; compose the page in the
+order recorded in `design-genome.json`. `templates/pages/` is a worked example, not a page contract.
+Change at least five structural axes (family, hero, rhythm, grid, geometry, surface sequence, proof
+device, media treatment, nav, footer) plus one signature detail before shipping — colour/font swaps
+do not count.
 
-### 1.5 Choose a page recipe (do not start from a blank page)
-Copy the closest file from [templates/pages/](../templates/pages/) to the project's `src/pages/`:
-`home-industrial` (precision manufacturing), `home-atelier` (furniture / materials / spatial),
-`home-export` (export / logistics / OEM), plus `product-detail` and `about` for inner pages.
-Keep the import paths (`../layouts/...`, `../sections/...`). Then:
+**Optional non-linear reference modules (not a required kit):**
+`HeroIndex`, `HorizontalRail`, `PinnedStory`, `SplitCompare`, `DashboardPanel`.
+They are examples of compositions that break the stacked-band default. If the direction needs a
+different structure (e.g. a draggable before/after, a map canvas, a full-screen product configurator),
+write a new component rather than flattening the design to these five.
 
-- Change at least three things: brand colour, font role, and the visual anchor (drawing / photo /
-  diagram). Never ship a recipe verbatim.
-- Replace every block marked `DEMO_COPY` with client copy and verified facts.
-- Keep the section order unless the approved `ui-architecture/<page>.md` says otherwise; it is the
-  composition rhythm that makes the page look designed.
+### 1.5 Compose the page from the genome (do not copy a finished page)
+Use [templates/pages/](../templates/pages/) as **worked examples only** (`home-industrial` for
+precision manufacturing, `home-atelier` for furniture / materials / spatial, `home-export` for
+export / logistics / OEM, `home-image-led` for carousel / video / overlay heroes when real
+photography exists; `product-detail` and `about` for inner pages). Your layout comes from
+`.site-brief/design-genome.json` and `ui-architecture/<page>.md`, not from the example's order.
+
+- Do **not** copy the recipe's import list or section order. Compose the page from the shipped
+  sections **or new components you write**, in the order recorded in `design-genome.json`.
+- New components are first-class: create `src/sections/<Name>.astro`, set its `data-composition`,
+  use the frozen tokens, add mobile rules, and register the composition in
+  `ui-architecture/<page>.md`. A tile that needs a new component is not a failed tile.
+- Change at least **five structural axes** (hero, rhythm, grid, surface sequence, proof device,
+  media treatment, nav) plus one signature detail. Brand colour and font swap are cosmetic and do
+  not count.
+- Replace every block marked `DEMO_COPY` and every demo sentence with client copy and verified
+  facts. Run `check_design_variation.mjs`; a recipe-order clone fails N1/N2.
+- Never ship a recipe verbatim. If the page still reads like `home-atelier.astro` with new colours,
+  the build is rejected.
+
+When the client supplies usable photography or video, lead with an image-led hero instead of a
+text-only one: `HeroCarousel` (2–4 flagship images), `HeroVideo` (muted factory/process loop with
+poster + pause control), or `HeroImageOverlay` (one bottom-anchored image with copy over it). Add at
+least one `ImageSplit` and one `ImageBand` further down. With no usable assets, keep the SVG/data/
+ArtPlate strategy from `03-visual-direction.md §6`; never substitute stock photos for the client's
+real facility or people.
 
 For **images**, register every file under `public/images/` in `.site-brief/assets.json` (from
 `templates/assets.template.json`) with `status`, `source`, `license`, `isRealClientAsset`,
@@ -101,6 +127,16 @@ worker/rfq.ts              # only when the client has no backend (see 07-deploy-
 ## 4. Requirements checklist
 - **Semantics**: one `<h1>` per page, ordered headings, landmarks (`header/nav/main/footer`),
   skip link to `#main`, `lang` attribute (`zh-CN` / `en`).
+- **Top-level sections**: keep each page section as a direct `<main>` child. If you need an anchor id,
+  insert a zero-height `<span id="...">` instead of wrapping the section in a `<div>` — the aesthetic
+  gate measures top-level section compositions, and wrappers historically hid 6 of 8 sections. (The
+  checker now tolerates div wrappers, but the flat structure is still the house style.)
+- **Visible numbers are claims**: every number in copy, tables, FAQ answers **and decorative SVG
+  text** must trace to a `facts.json` entry. Do not put unsourced dimensions/efficiencies in a
+  drawing; do not do arithmetic in an FAQ answer (e.g. “1 MWh ≈ 5 cabinets + 12–15 m²”) unless the
+  derived value is added as a fact with its assumption. Verifiers flag these as unbacked claims.
+- **CTA text contrast**: the accent fill is not automatically a white-text surface. For a light/lime
+  accent, set the button text to a dark ink token and re-check with axe; never assume `#fff`.
 - **Images**: Explicit `width`/`height` and meaningful `alt` (decorative ⇒ `alt=""`), hero image
   `loading="eager" fetchpriority="high"`, below-the-fold images `loading="lazy" decoding="async"`.
   Prefer `astro:assets` `<Image>` (from `src/assets/`) for automatic WebP/AVIF & responsive resizing;

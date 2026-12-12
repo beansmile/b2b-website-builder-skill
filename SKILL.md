@@ -24,23 +24,34 @@ P1 Facts ─[Gate 1]─▶ P2 Sitemap & SEO/GEO ─[Gate 2]─▶ P3 Visual & Mo
    awards, locations, team, quotes) must trace to a fact in `.site-brief/facts.json` whose status is
    `verified` or `client_confirmed`. Anything else is not rendered. Missing content becomes a
    visible gap reported to the user, not invented copy.
-2. **Stop at gates.** After P1, P2, P3, and **before P6 Cloudflare deployment** (Gate 4), present
+2. **No template cloning.** Presets are grammars, and `templates/pages/*` are worked examples — not
+   layout contracts. Every project must write `.site-brief/design-genome.json`, derive its own
+   section rhythm, and clear `scripts/check_design_variation.mjs` before Gate 3 and again in P4.5.
+   Never copy the markup, class list, section order, or demo copy of `docs/showcase/*`,
+   `demo-preview/*`, or a previous client site.
+3. **Stop at gates.** After P1, P2, P3, and **before P6 Cloudflare deployment** (Gate 4), present
    the deliverable / authorization prompt, list open questions, and **end the turn**. Continue only
    after explicit user/client approval. Record approvals in `.site-brief/decisions.md` (date + what
    was approved + changes requested).
-3. **Read the phase reference before doing the phase.** References are loaded on demand:
+4. **Read the phase reference before doing the phase.** References are loaded on demand:
 
 | Phase | Read first | Output in `.site-brief/` |
 |---|---|---|
 | P1 Company facts | [references/01-company-research.md](references/01-company-research.md) | `facts.json`, `research-notes.md` |
 | P2 Sitemap, SEO & GEO | [references/02-sitemap-content.md](references/02-sitemap-content.md) | `sitemap.md`, `content/<page>.md` |
-| P3 Visual direction, UI architecture & motion | [references/03-visual-direction.md](references/03-visual-direction.md), [references/03b-aesthetic-craft.md](references/03b-aesthetic-craft.md), [references/04-motion.md](references/04-motion.md), `templates/designs/*.md` | `visual-reference-brief.md` (opt.), `DESIGN.md`, `visual-direction.md`, `tokens.css`, `style-tiles/index.html`, `ui-architecture/<page>.md` |
+| P3 Visual direction, UI architecture & motion | [references/03-visual-direction.md](references/03-visual-direction.md), [references/03b-aesthetic-craft.md](references/03b-aesthetic-craft.md), [references/03c-design-variation.md](references/03c-design-variation.md), [references/04-motion.md](references/04-motion.md), `templates/designs/*.md` | `design-genome.json`, `visual-reference-brief.md` (opt.), `DESIGN.md`, `visual-direction.md`, `tokens.css`, `style-tiles/index.html`, `ui-architecture/<page>.md` |
 | P4 Build | [references/05-build-astro.md](references/05-build-astro.md) | the Astro site (`wrangler.jsonc`, `llms.txt`, `llms-full.txt`, JSON-LD) |
-| P4.5 Design review | [references/04b-design-review.md](references/04b-design-review.md) | `design-review/report.md` + screenshots + `record.md` |
+| P4.5 Design review | [references/04b-design-review.md](references/04b-design-review.md), [references/03c-design-variation.md](references/03c-design-variation.md) | `design-review/report.md`, `design-review/design-variation.md` + screenshots + `record.md` |
 | P5 Browser verification | [references/06-browser-verification.md](references/06-browser-verification.md) | `verification/` report + screenshots |
 | P6 Cloudflare deploy | [references/07-deploy-cloudflare.md](references/07-deploy-cloudflare.md) | live / preview URL + smoke check |
 
 ## Phase summary
+
+> **Design acceptance mode (optional).** When the goal is to evaluate this skill's design output
+> (sales demo, pitch, capability review) rather than ship a real client site, follow
+> [docs/design-acceptance-method.md](docs/design-acceptance-method.md): pick a new industry, build
+> internally consistent demo facts, produce 3 industry-matched directions + 1 full home page, run
+> P4.5/P5, and keep Gate 3 `pending` until the user picks a direction. Never deploy.
 
 ### P0 Intake (no gate)
 Collect: company name, primary domain, target markets/languages, client-provided materials
@@ -48,6 +59,7 @@ Collect: company name, primary domain, target markets/languages, client-provided
 hiring, investor trust…), primary conversion action, deadline, hosting constraints.
 Create `.site-brief/` and copy templates from [templates/](templates/). Ask only for what is
 missing; do not start research before the company identity (legal name + domain) is unambiguous.
+P3 will also use `templates/design-genome.template.json`.
 
 ### P1 Company facts → Gate 1
 Build `facts.json` from client materials, then cross-check against the official site and public
@@ -67,41 +79,70 @@ presents the sitemap, the term mapping, per-page section list, CTA map, and cont
 
 ### P3 Visual direction, UI architecture & motion → Gate 3
 Optionally distill 2–3 user-confirmed benchmark sites into `.site-brief/visual-reference-brief.md`
-(references/03 §1.5), then pick 2–3 matching presets from `templates/designs/` (adapted to Brand VI)
-and bundle them into **one single self-contained HTML comparison viewer** (`.site-brief/style-tiles/index.html`)
-with a Motion Foundation (`04-motion.md §0`). Run one **designer self-critique pass** (`03 §8.5`)
-to fix obvious craft flaws, then **automatically open `.site-brief/style-tiles/index.html` in the
-user's browser** before stopping at Gate 3. After approval, freeze `.site-brief/DESIGN.md` (Active
-Baseline) and `tokens.css`, and write `.site-brief/ui-architecture/<page>.md` (`03 §9.5`, no
-HTML/CSS) to lock each flagship page's visual throughline, section compositions, visual anchors,
-and Motion Intent before P4 code starts.
+(references/03 §1.5), then **generate `.site-brief/design-genome.json` first** with the seeded
+variation engine (references/03c §2):
+```bash
+node <skill>/scripts/generate_design_genome.mjs \
+  --domain <client-domain> --industry <furniture|industrial|saas|export|...> \
+  --goal <lead-gen|distributor|hiring|investor-trust> \
+  --history .site-brief/../design-history \
+  --out .site-brief/design-genome.json
+```
+Review the 18 axes and each direction's rationale; adjust only with a recorded reason. The engine
+rotates the design family (editorial / soft product / technical / warm institutional), geometry,
+nav, hero, rhythm, proof device, media, footer, label and card language — not just colour and type.
+It also rotates presets, type pairings, surface sequences, and signature details, and guarantees
+≥3 structural-axis differences from same-industry history. Then **select and assemble 3
+industry-matched directions** using the generated A/B/C genomes and the candidate pool in
+`03 §2.1` — never reuse the same trio for the same industry — and bundle them into **one single
+self-contained HTML comparison viewer** (`.site-brief/style-tiles/index.html`) with a Motion
+Foundation (`04-motion.md §0`). The three directions must differ on ≥3 **structural** axes
+(family, hero, rhythm, grid, geometry, surface sequence, proof device, media, nav, footer), not only
+colour/type. Run one **designer self-critique pass** (`03 §8.5`) and the anti-clone gate (`03c §6`),
+then **automatically open** `.site-brief/style-tiles/index.html` in the user's browser before
+stopping at Gate 3. After approval, freeze `.site-brief/DESIGN.md` (Active Baseline) and
+`tokens.css`, write `.site-brief/ui-architecture/<page>.md` (`03 §9.5`, no HTML/CSS) to lock each
+flagship page's visual throughline, section compositions, visual anchors, and Motion Intent before
+P4 code starts, and persist the chosen genome to `design-history/<domain>.json` so the next project
+in the same industry is forced to differ.
 
 ### P4 Build
-Scaffold Astro + Tailwind, copy the closest page recipe from `templates/pages/` (industrial,
-atelier, or export; `product-detail` / `about` for inner pages), and change at least three things
-(brand colour, font role, visual anchor). Replace every `DEMO_COPY` block. Export publishable
-facts into the site data layer:
+Scaffold Astro + Tailwind, then compose the approved Home page from
+`templates/astro/src/sections/*` **in the order recorded in `design-genome.json`** and matching
+`DESIGN.md` / `ui-architecture/home.md` (`templates/pages/*` are worked examples only — do not copy
+their import list or section order). Change at least **five structural axes** and one signature
+detail; cosmetic changes (brand colour, font swap) do not count as variation. Replace every
+`DEMO_COPY` block and all demo sentences. Export publishable facts into the site data layer:
 ```bash
 node <skill>/scripts/check_facts.mjs .site-brief/facts.json --export src/data/company.json
 ```
 Components read company data **only** from `src/data/company.json`. Implement motion only from the
-approved budget. Copy `templates/astro/src/sections/*` and `src/components/*`; do not write bare
-wireframe HTML or reintroduce rounded card grids as the default hierarchy.
+approved budget. The shipped `src/sections/*` and `src/components/*` are optional reference blocks:
+compose from them **or write new section components** when the approved direction needs a structure
+that does not exist. A new section must use the frozen tokens, set `data-composition`, include its
+own mobile rules, and be registered in `ui-architecture/<page>.md`. Never fall back to a generic
+card grid just to avoid writing a component. Keep `Header` / `Footer` on their grand defaults
+(≈88px bar with 15px links; footer with masthead + contact block + legal bar) — do not shrink them
+back to a 64px bar or a 34px legal strip.
 
 ### P4.5 Design review (no gate)
-Build, preview, and run the aesthetic gate:
+Build, preview, and run the aesthetic + anti-clone gates:
 ```bash
 node <skill>/scripts/check_aesthetics.mjs --url http://localhost:4321 \
   --start "npm run preview" --out .site-brief/design-review --pages /
+node <skill>/scripts/check_design_variation.mjs --url http://localhost:4321 --pages / \
+  --against <skill>/docs/showcase,<skill>/demo-preview \
+  --history .site-brief/../design-history --genome .site-brief/design-genome.json --stage site \
+  --out .site-brief/design-review
 ```
-Open the desktop/mobile screenshots, answer the 10 visual questions in
+Open the desktop/mobile screenshots, answer the 14 visual questions in
 `templates/design-review.template.md`, fix every hard blocker (pure black, eyebrow spam, timid type
-scale, card flood, <3 compositions, consecutive repeats), then re-run. Two rounds maximum. Record
-the final score and accepted advisories in `.site-brief/design-review/record.md`. Only then proceed
-to P5.
+scale, card flood, <3 compositions, consecutive repeats, **N1–N7/G1 clone findings, C1–C4 chrome
+scale**), then re-run. Two rounds maximum. Record the final score and accepted advisories in
+`.site-brief/design-review/record.md`. Only then proceed to P5.
 
 ### P5 Browser verification → Gate 4 (Cloudflare authorization)
-Run the full verification suite (pass `--start "npm run preview"` so the script starts and stops the preview server cleanly). It re-runs the aesthetic review and merges the score into the report:
+Run the full verification suite (pass `--start "npm run preview"` so the script starts and stops the preview server cleanly). It re-runs the aesthetic review + anti-clone gate and merges both scores into the report:
 ```bash
 npm run build && bash <skill>/scripts/run_verification.sh --project . --url http://localhost:4321 --start "npm run preview"
 ```

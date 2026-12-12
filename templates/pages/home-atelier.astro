@@ -1,8 +1,10 @@
 ---
 /**
  * REFERENCE IMPLEMENTATION — atelier / spatial product home page.
- * Copy to src/pages/index.astro and change at least three things:
- * brand colour, font role, and the visual anchor (project photography / art plate).
+ *
+ * ONE VALID ARRANGEMENT, NOT A TEMPLATE. Do not copy this import list or section order.
+ * Re-derive the rhythm from .site-brief/design-genome.json (references/03c), then compose from
+ * templates/astro/src/sections/*. Clear check_design_variation.mjs before Gate 3 and P4.5.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
@@ -159,5 +161,11 @@ const footerColumns = [
     </Fragment>
   </CtaClose>
 
-  <Footer slot="footer" lang="zh-CN" columns={footerColumns} />
+  <Footer
+    slot="footer"
+    lang="zh-CN"
+    columns={footerColumns}
+    headline="把每一次收口，做成可被引用的细节。"
+    note="整宅木作、固定家具与材料系统定制，按项目周期排期。"
+  />
 </BaseLayout>

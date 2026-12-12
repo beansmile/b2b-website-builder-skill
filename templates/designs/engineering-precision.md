@@ -1,5 +1,9 @@
 # DESIGN.md · Engineering Precision (工业精密)
 
+> **Grammar, not a page plan.** The sample rhythm below is one worked example. Write
+> `.site-brief/design-genome.json` and re-derive the section order; never reuse this preset's
+> sequence verbatim (references/03c-design-variation.md).
+
 **Fits:** Industrial manufacturing, valves/pumps, CNC/precision components, robotics, semiconductors, new materials, OEM/ODM equipment.
 **Trust goal:** Signal German/Japanese-grade engineering rigor, verifiable tolerances, and factory-floor reliability — eliminate any "small workshop" impression.
 
