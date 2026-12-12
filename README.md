@@ -27,19 +27,20 @@ B2B 买家会核对你的数据，AI 搜索会引用你的内容，客户会在 
 
 ## 设计案例
 
-同一份 XUMU 木作内容，生成 **3 套完全不同的设计骨相**：导航、Hero、几何、信息模块、Footer 全部不同。
+三个不同行业，三套不同的设计骨相：导航、Hero、几何、信息模块、Footer 全部不同。
 
-<a href="demo-redesign/compare-side.jpg">
-  <img src="demo-redesign/compare-side.jpg" alt="三种设计家族并排对比：无框编辑、软质产品、技术工业" width="100%" />
+<a href="showcase-industries/compare-side.jpg">
+  <img src="showcase-industries/compare-side.jpg" alt="三个行业的设计对比：建筑表面、工业装备、AI 基础设施" width="100%" />
 </a>
 
-| A · Editorial / Frameless | B · Soft Product / Floating | C · Technical / Industrial |
+| A · 建筑表面 · Editorial | B · 工业装备 · Technical | C · AI 基础设施 · Soft Product |
 |---|---|---|
-| <a href="demo-redesign/a-desktop.jpg"><img src="demo-redesign/a-desktop.jpg" alt="Direction A" width="100%" /></a> | <a href="demo-redesign/b-desktop.jpg"><img src="demo-redesign/b-desktop.jpg" alt="Direction B" width="100%" /></a> | <a href="demo-redesign/c-desktop.jpg"><img src="demo-redesign/c-desktop.jpg" alt="Direction C" width="100%" /></a> |
-| 衬线大字 · 索引 Hero · 无框图版 | 悬浮胶囊 · 配置器画布 · 大圆角 Bento | 技术立面 · 规格矩阵 · 交互节点 |
-| [HTML 源码](demo-redesign/index.html) | [HTML 源码](demo-redesign/b.html) | [HTML 源码](demo-redesign/c.html) |
+| <a href="showcase-industries/architecture-desktop.jpg"><img src="showcase-industries/architecture-desktop.jpg" alt="SORAIA 建筑表面官网" width="100%" /></a> | <a href="showcase-industries/industrial-desktop.jpg"><img src="showcase-industries/industrial-desktop.jpg" alt="KESTREL THERMAL 工业装备官网" width="100%" /></a> | <a href="showcase-industries/saas-desktop.jpg"><img src="showcase-industries/saas-desktop.jpg" alt="LATTICE AI 基础设施官网" width="100%" /></a> |
+| **SORAIA** · 罗马洞石 / 微水泥 | **KESTREL THERMAL** · 液冷温控 / 热管理 | **LATTICE** · AI 推理基础设施 |
+| 衬线大字 · 索引 Hero · 摄影图版 | 技术立面 · 规格矩阵 · 交互节点 | 悬浮胶囊 · 产品控制台 · 大圆角 Bento |
+| [HTML 源码](showcase-industries/architecture.html) | [HTML 源码](showcase-industries/industrial.html) | [HTML 源码](showcase-industries/saas.html) |
 
-本地打开 [demo-redesign/compare.html](demo-redesign/compare.html)，可以切换 A/B/C、并排对比、1440/390 视口。
+本地打开 [showcase-industries/compare.html](showcase-industries/compare.html)，可以切换 A/B/C、并排对比、1440/390 视口。
 
 > 示例图片为 Unsplash 授权占位图，仅用于设计演示；真实项目会使用客户实拍或明确标注的示意图。
 
