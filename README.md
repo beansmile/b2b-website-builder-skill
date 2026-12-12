@@ -42,6 +42,21 @@ B2B 买家会核对你的数据，AI 搜索会引用你的内容，客户会在 
 
 本地打开 [showcase-industries/compare.html](showcase-industries/compare.html)，可以切换 A/B/C、并排对比、1440/390 视口。
 
+### 更多行业
+
+<a href="showcase-industries/compare-more-side.jpg">
+  <img src="showcase-industries/compare-more-side.jpg" alt="更多行业设计对比：咨询、生物科技、全球物流" width="100%" />
+</a>
+
+| D · 咨询 · Warm Institutional | E · 生物科技 · Editorial Research | F · 全球物流 · Global Trade |
+|---|---|---|
+| <a href="showcase-industries/consulting-desktop.jpg"><img src="showcase-industries/consulting-desktop.jpg" alt="MERIDIAN 咨询官网" width="100%" /></a> | <a href="showcase-industries/biotech-desktop.jpg"><img src="showcase-industries/biotech-desktop.jpg" alt="HELIX BIO 生物科技官网" width="100%" /></a> | <a href="showcase-industries/logistics-desktop.jpg"><img src="showcase-industries/logistics-desktop.jpg" alt="HANSEATIC 全球物流官网" width="100%" /></a> |
+| **MERIDIAN** · 战略 / 组织 / 增长 | **HELIX BIO** · 肿瘤 / 免疫管线 | **HANSEATIC** · 海运 / 清关 / 末端 |
+| 衬线大字 · 董事会议题 · 客户案例 | 暖纸质感 · 研发管线 · 证据链 | 深蓝航线 · 服务矩阵 · 可追踪网络 |
+| [HTML 源码](showcase-industries/consulting.html) | [HTML 源码](showcase-industries/biotech.html) | [HTML 源码](showcase-industries/logistics.html) |
+
+本地打开 [showcase-industries/compare-more.html](showcase-industries/compare-more.html) 查看这三套的并排对比。
+
 > 示例图片为 Unsplash 授权占位图，仅用于设计演示；真实项目会使用客户实拍或明确标注的示意图。
 
 ---

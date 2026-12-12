@@ -1,4 +1,6 @@
-# Three industries, three design bones
+# Six industries, six design bones
+
+## Set 1
 
 | | A · Architecture | B · Industrial equipment | C · AI infrastructure |
 |---|---|---|---|
@@ -9,8 +11,20 @@
 | Geometry | 0px, frameless | 0–2px, technical | 12–24px, soft |
 | Footer | editorial masthead + watermark | compact technical grid | rounded footer card |
 
-Open `compare.html` for the interactive A/B/C viewer. Standalone pages:
-`architecture.html`, `industrial.html`, `saas.html`.
+Open `compare.html` for the first three. Pages: `architecture.html`, `industrial.html`, `saas.html`.
+
+## Set 2
+
+| | D · Consulting | E · Biotech | F · Logistics |
+|---|---|---|---|
+| Brand | MERIDIAN | HELIX BIO | HANSEATIC |
+| Family | Warm Institutional | Editorial / Research | Technical / Global Trade |
+| Hero | index + selected mandates | type-led + pipeline index | split hero + route network |
+| Signature | partner note + 90-day plan | evidence chain + pipeline | interactive coverage map |
+| Geometry | warm 2–8px | frameless 0px | technical 0–2px |
+| Footer | masthead + contact | publication/legal grid | navy technical grid |
+
+Open `compare-more.html` for the second three. Pages: `consulting.html`, `biotech.html`, `logistics.html`.
 
 ## Gates
 
@@ -19,5 +33,8 @@ Open `compare.html` for the interactive A/B/C viewer. Standalone pages:
 | Architecture | 97/100 · 0 blockers | 96/100 · 0 blockers |
 | Industrial | 97/100 · 0 blockers | 100/100 · 0 blockers |
 | AI infrastructure | 91/100 · 0 blockers | 100/100 · 0 blockers |
+| Consulting | 97/100 · 0 blockers | 100/100 · 0 blockers |
+| Biotech | 97/100 · 0 blockers | 100/100 · 0 blockers |
+| Logistics | 97/100 · 0 blockers | 100/100 · 0 blockers |
 
 Demo photography is licensed Unsplash stand-in, not client work.
