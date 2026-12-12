@@ -22,13 +22,12 @@
         },
         "rhythm": {
           "value": [
-            "hero-index",
+            "hero-split",
             "proof-band",
-            "horizontal-rail",
-            "spec-table",
-            "editorial-split",
-            "image-band",
-            "pinned-story",
+            "process-rail",
+            "case-ledger",
+            "image-split",
+            "trust-wall",
             "cta-close"
           ],
           "rationale": ""
@@ -119,13 +118,11 @@
         },
         "rhythm": {
           "value": [
-            "hero-index",
+            "hero-type",
             "proof-band",
-            "horizontal-rail",
-            "spec-table",
-            "editorial-split",
-            "image-band",
-            "pinned-story",
+            "publication-grid",
+            "data-figure",
+            "image-split",
             "cta-close"
           ],
           "rationale": ""
@@ -216,13 +213,12 @@
         },
         "rhythm": {
           "value": [
-            "hero-split",
-            "proof-band",
-            "horizontal-rail",
-            "process-rail",
-            "spec-table",
-            "signature-detail",
-            "dark-statement",
+            "hero-image-overlay",
+            "lane-proof",
+            "service-bento",
+            "route-map",
+            "port-matrix",
+            "trust-wall",
             "cta-close"
           ],
           "rationale": ""

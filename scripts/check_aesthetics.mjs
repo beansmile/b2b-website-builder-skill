@@ -225,6 +225,7 @@ function collectMetrics() {
   let maxMarginDrift = 0;
   let offCentreCount = 0;
   if (vw >= 1024) {
+    const rootRect = root.getBoundingClientRect();
     for (const s of sections) {
       const candidate =
         s.querySelector(':scope > .container, :scope > [class*="container"], :scope > [class*="inner"], :scope > div') || s;
@@ -232,8 +233,8 @@ function collectMetrics() {
       const r = candidate.getBoundingClientRect();
       // Skip full-bleed bands or tiny sub-elements.
       if (r.width >= vw - 8 || r.width < 480) continue;
-      const left = Math.max(0, r.left);
-      const right = Math.max(0, vw - r.right);
+      const left = Math.max(0, r.left - rootRect.left);
+      const right = Math.max(0, rootRect.right - r.right);
       const drift = Math.abs(left - right);
       if (drift > maxMarginDrift) maxMarginDrift = drift;
       if (drift >= 16) offCentreCount += 1;
