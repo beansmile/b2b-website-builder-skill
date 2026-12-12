@@ -24,36 +24,54 @@ P0 需求采集 ─▶ P1 事实核查 ─[Gate 1]─▶ P2 站点与 SEO/GEO �
 
 ## 设计案例展示（Showcase）
 
-以下 3 套旧版 showcase（`docs/showcase/`）保留为历史对比样本；它们仍共享一套瑞士细线组件，正是新版要解决的问题。重构后的纯外壳对比器与 3 套独立骨相示例见 [demo-redesign/compare.html](demo-redesign/compare.html)（无框编辑 / 软质产品 / 技术工业，支持并排与 `1440px / 390px` 切换）：
+### 新版 · 三种不同骨相（重构后）
+
+同一份 XUMU 木作内容，分别用 **Editorial / Frameless**、**Soft Product / Floating**、**Technical / Industrial** 三个家族生成。导航、Hero、几何、信息模块、Footer 全部不同：
+
+<a href="demo-redesign/compare-side.jpg">
+  <img src="demo-redesign/compare-side.jpg" alt="三种设计家族并排对比：无框编辑、软质产品、技术工业" width="100%" />
+</a>
+
+| A · Editorial / Frameless | B · Soft Product / Floating | C · Technical / Industrial |
+|---|---|---|
+| <a href="demo-redesign/a-desktop.jpg"><img src="demo-redesign/a-desktop.jpg" alt="Direction A" width="100%" /></a> | <a href="demo-redesign/b-desktop.jpg"><img src="demo-redesign/b-desktop.jpg" alt="Direction B" width="100%" /></a> | <a href="demo-redesign/c-desktop.jpg"><img src="demo-redesign/c-desktop.jpg" alt="Direction C" width="100%" /></a> |
+| 衬线大字 · 索引 Hero · 无框图版 | 悬浮胶囊 · 配置器画布 · 大圆角 Bento | 技术立面 · 规格矩阵 · 紧凑技术 Footer |
+| [完整 HTML](demo-redesign/index.html) | [完整 HTML](demo-redesign/b.html) | [完整 HTML](demo-redesign/c.html) |
+
+本地打开 [demo-redesign/compare.html](demo-redesign/compare.html) 可切换 A/B/C、并排、1440/390 视口。
+
+### 旧版 · 共享瑞士细线组件（历史对比）
+
+以下 3 套旧版 showcase（`docs/showcase/`）保留为历史对比样本；它们仍共享一套瑞士细线组件，正是新版要解决的问题。
 
 <table>
   <tr>
     <td width="33.3%" valign="top">
-      <a href="docs/showcase/01-engineering-precision__desktop.png">
-        <img src="docs/showcase/01-engineering-precision__desktop.png" alt="Showcase 01 · Engineering Precision — Kestrel Thermal Systems" width="100%" />
+      <a href="docs/showcase/01-engineering-precision__desktop.jpg">
+        <img src="docs/showcase/01-engineering-precision__desktop.jpg" alt="Showcase 01 · Engineering Precision — Kestrel Thermal Systems" width="100%" />
       </a>
       <br />
       <b>01 · 精密工业（浅灰网格）</b><br />
       <code>engineering-precision</code> · 储能液冷装备<br />
-      <a href="docs/showcase/01-engineering-precision__desktop.png">桌面全页</a> · <a href="docs/showcase/01-engineering-precision__mobile.png">移动 390px</a> · <a href="docs/showcase/01-engineering-precision.html">HTML</a>
+      <a href="docs/showcase/01-engineering-precision__desktop.jpg">桌面全页</a> · <a href="docs/showcase/01-engineering-precision__mobile.jpg">移动 390px</a> · <a href="docs/showcase/01-engineering-precision.html">HTML</a>
     </td>
     <td width="33.3%" valign="top">
-      <a href="docs/showcase/02-editorial-atelier__desktop.png">
-        <img src="docs/showcase/02-editorial-atelier__desktop.png" alt="Showcase 02 · Editorial Atelier — Soraia Architectural Surfaces" width="100%" />
+      <a href="docs/showcase/02-editorial-atelier__desktop.jpg">
+        <img src="docs/showcase/02-editorial-atelier__desktop.jpg" alt="Showcase 02 · Editorial Atelier — Soraia Architectural Surfaces" width="100%" />
       </a>
       <br />
       <b>02 · 建筑空间（暖石材画廊）</b><br />
       <code>editorial-atelier</code> · 建筑微水泥与石材<br />
-      <a href="docs/showcase/02-editorial-atelier__desktop.png">桌面全页</a> · <a href="docs/showcase/02-editorial-atelier__mobile.png">移动 390px</a> · <a href="docs/showcase/02-editorial-atelier.html">HTML</a>
+      <a href="docs/showcase/02-editorial-atelier__desktop.jpg">桌面全页</a> · <a href="docs/showcase/02-editorial-atelier__mobile.jpg">移动 390px</a> · <a href="docs/showcase/02-editorial-atelier.html">HTML</a>
     </td>
     <td width="33.3%" valign="top">
-      <a href="docs/showcase/03-dark-tech-platform__desktop.png">
-        <img src="docs/showcase/03-dark-tech-platform__desktop.png" alt="Showcase 03 · Dark Tech Platform — Helix Compute Fabric" width="100%" />
+      <a href="docs/showcase/03-dark-tech-platform__desktop.jpg">
+        <img src="docs/showcase/03-dark-tech-platform__desktop.jpg" alt="Showcase 03 · Dark Tech Platform — Helix Compute Fabric" width="100%" />
       </a>
       <br />
       <b>03 · AI 算力平台（深色原生）</b><br />
       <code>dark-tech-platform</code> · GPU 推理与调度<br />
-      <a href="docs/showcase/03-dark-tech-platform__desktop.png">桌面全页</a> · <a href="docs/showcase/03-dark-tech-platform__mobile.png">移动 390px</a> · <a href="docs/showcase/03-dark-tech-platform.html">HTML</a>
+      <a href="docs/showcase/03-dark-tech-platform__desktop.jpg">桌面全页</a> · <a href="docs/showcase/03-dark-tech-platform__mobile.jpg">移动 390px</a> · <a href="docs/showcase/03-dark-tech-platform.html">HTML</a>
     </td>
   </tr>
 </table>
