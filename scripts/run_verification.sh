@@ -6,7 +6,7 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-PROJECT="."; URL=""; FACTS=""; OUT=""; PAGES=""; START_CMD=""; LH=1; AESTH=1; VARIATION=1; LH_ARGS=(); EXTRA=()
+PROJECT="."; URL=""; FACTS=""; OUT=""; PAGES=""; START_CMD=""; DIRECTION=""; LH=1; AESTH=1; VARIATION=1; LH_ARGS=(); EXTRA=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --project) PROJECT="$2"; shift 2;;
@@ -14,6 +14,7 @@ while [[ $# -gt 0 ]]; do
     --facts) FACTS="$2"; shift 2;;
     --out) OUT="$2"; shift 2;;
     --pages) PAGES="$2"; shift 2;;
+    --direction) DIRECTION="$2"; shift 2;;
     --start) START_CMD="$2"; shift 2;;
     --limit) LH_ARGS+=(--limit "$2"); shift 2;;
     --max-pages) EXTRA+=(--max-pages "$2"); shift 2;;
@@ -90,12 +91,27 @@ fi
 if [[ $VARIATION -eq 1 ]]; then
   VAR_ARGS=(--url "$URL" --out "$OUT/design-review" --stage site)
   [[ -n "$PAGES" ]] && VAR_ARGS+=(--pages "$PAGES")
-  [[ -n "$BRIEF" && -f "$BRIEF/design-genome.json" ]] && VAR_ARGS+=(--genome "$BRIEF/design-genome.json")
+  if [[ -z "$DIRECTION" && -n "$BRIEF" ]]; then
+    DIRECTION=$(grep -hioE 'direction[[:space:]]+\*{0,2}[A-F]\b' "$BRIEF/DESIGN.md" "$BRIEF/decisions.md" 2>/dev/null | grep -oE '[A-F]$' | head -1)
+  fi
+  if [[ -n "$BRIEF" && -f "$BRIEF/design-genome.json" && -n "$DIRECTION" ]]; then
+    VAR_ARGS+=(--genome "$BRIEF/design-genome.json" --direction "$DIRECTION")
+  elif [[ -n "$BRIEF" && -f "$BRIEF/design-genome.json" ]]; then
+    echo "No active A/B/C direction found in DESIGN.md; skipping genome G1 (set --direction)." >&2
+  fi
   [[ -n "$BRIEF" && -d "$BRIEF/../design-history" ]] && VAR_ARGS+=(--history "$BRIEF/../design-history")
   VAR_STATUS=0
   node "$HERE/check_design_variation.mjs" "${VAR_ARGS[@]}" || VAR_STATUS=$?
   [[ $VAR_STATUS -eq 1 ]] && echo "Design variation gate found clone blockers; fix them before delivery." >&2
   [[ $VAR_STATUS -gt 1 ]] && echo "Design variation review could not run (exit $VAR_STATUS); skipped." >&2
+fi
+
+if [[ -n "$BRIEF" && -d "$BRIEF/ui-architecture" ]]; then
+  ARCH_ARGS=(--brief "$BRIEF" --url "$URL" --out "$OUT")
+  [[ -n "$PAGES" ]] && ARCH_ARGS+=(--pages "$PAGES")
+  ARCH_STATUS=0
+  node "$HERE/check_page_architecture.mjs" "${ARCH_ARGS[@]}" || ARCH_STATUS=$?
+  [[ $ARCH_STATUS -gt 1 ]] && echo "Page architecture check could not run (exit $ARCH_STATUS); skipped." >&2
 fi
 
 if [[ $LH -eq 1 ]]; then

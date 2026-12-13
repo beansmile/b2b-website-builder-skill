@@ -198,10 +198,40 @@ Rules:
   least one non-linear composition (pinned scroll, horizontal rail, map, slider, or dashboard) on
   every Home page unless the genome records a deliberate reason not to.
 
-## 6. Imagery plan when the client has no good photos (the common case)
+## 6. Imagery plan: harvest the legacy site before falling back
 
-Most B2B clients cannot supply usable photography. Do **not** fill the gap with stock photos or
-invented facility renders. Pick from these, in order of preference:
+Most B2B clients already have real photography on their current site, CMS, WeChat, or a press kit —
+they just have not handed it over. **Audit those sources before declaring "no photos"**:
+
+1. Crawl the old site's `/images`, `/uploads`, `wp-content/uploads`, CDN paths, OG images and news
+   articles; download the originals, not the thumbnails.
+2. Build a contact sheet, dedupe, and tag each usable frame (facility / process / product / team /
+   certificate). Record `source`, `license`, `consent`, dimensions and alt in `.site-brief/assets.json`.
+3. Use the real frames where trust matters first: hero, capability cards, process, quality.
+   Manufacturing, export and spatial brands need at least one real facility/process photo on the
+   home page and one on each proof page; a schematic-only manufacturing site is a delivery blocker.
+4. Optimize: WebP/AVIF, hero ≈1600–2000px, cards ≈800–1200px, target ≤200KB, explicit width/height,
+   `loading="lazy"` below the fold and `fetchpriority="high"` for the LCP hero. Localize alt text.
+5. If no usable photography exists after this audit, write a **media debt** line (what is missing,
+   who owns it, target date) and only then use the fallbacks below.
+
+Do **not** fill a real gap with stock photos or invented facility renders. Fallbacks, in order:
+
+1. **Technical SVG diagrams** — process flow, system architecture, cross-section, exploded view.
+   Inline SVG, `role="img"` + `<title>`/`<desc>`, drawn with the token colors (brand, line,
+   ink-muted). These age well and are the highest-trust asset for engineering buyers.
+2. **Data graphics** — bar/line comparisons, tolerance ranges, capacity charts. Use real verified
+   numbers from `facts.json` only; label axes and units. Prefer inline SVG or CSS over a chart
+   library (zero JS budget).
+3. **Icon-led capability tiles** — one Lucide/Tabler icon + heading + 2 lines. Only where a
+   diagram would be meaningless.
+4. **Spec tables as the visual** — a well-typeset `<table>` with tabular numerals and hairline
+   rules reads as premium in industrial/engineering contexts.
+5. **Treated real photos** — if the client has mediocre photos: crop tight on the subject, apply
+   a consistent duotone or slight desaturation via CSS (`filter`), add generous padding, and use
+   the same treatment on every photo. Never mix treated and untreated photos.
+6. **Generated concept visuals** — only with explicit client consent, never presented as the
+   company's real facility/product/people, and always labeled as an illustration in the alt text.
 
 1. **Technical SVG diagrams** — process flow, system architecture, cross-section, exploded view.
    Inline SVG, `role="img"` + `<title>`/`<desc>`, drawn with the token colors (brand, line,

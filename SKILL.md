@@ -92,7 +92,8 @@ Review the 18 axes and each direction's rationale; adjust only with a recorded r
 rotates the design family (editorial / soft product / technical / warm institutional), geometry,
 nav, hero, rhythm, proof device, media, footer, label and card language — not just colour and type.
 It also rotates presets, type pairings, surface sequences, and signature details, and guarantees
-≥3 structural-axis differences from same-industry history. Then **select and assemble 3
+≥3 structural-axis differences from same-industry history. **Before styling, harvest the legacy
+site/CMS/press kit (03 §6): real facility/product/people photography beats SVG placeholders.** Then **select and assemble 3
 industry-matched directions** using the generated A/B/C genomes and the candidate pool in
 `03 §2.1` — never reuse the same trio for the same industry — and bundle them into **one single
 self-contained HTML comparison viewer** (`.site-brief/style-tiles/index.html`) with a Motion
@@ -129,24 +130,29 @@ back to a 64px bar or a 34px legal strip.
 Build, preview, and run the aesthetic + anti-clone gates:
 ```bash
 node <skill>/scripts/check_aesthetics.mjs --url http://localhost:4321 \
-  --start "npm run preview" --out .site-brief/design-review --pages /
+  --start "npm run preview" --out .site-brief/design-review --pages / --min-score 85
 node <skill>/scripts/check_design_variation.mjs --url http://localhost:4321 --pages / \
   --against <skill>/docs/showcase,<skill>/demo-preview \
-  --history .site-brief/../design-history --genome .site-brief/design-genome.json --stage site \
+  --history .site-brief/../design-history --genome .site-brief/design-genome.json --direction C --stage site \
   --out .site-brief/design-review
+node <skill>/scripts/check_page_architecture.mjs --brief .site-brief --url http://localhost:4321 \
+  --pages / --out .site-brief/verification
 ```
 Open the desktop/mobile screenshots, answer the 14 visual questions in
 `templates/design-review.template.md`, fix every hard blocker (pure black, eyebrow spam, timid type
 scale, card flood, <3 compositions, consecutive repeats, **N1–N7/G1 clone findings, C1–C4 chrome
-scale**), then re-run. Two rounds maximum. Record the final score and accepted advisories in
-`.site-brief/design-review/record.md`. Only then proceed to P5.
+scale**, **score < 85**, **V1/V6 media deficits**), then re-run. The page-architecture gate is part
+of the same contract: update `ui-architecture/<page>.md` when the built sections change. Two rounds
+maximum. Record the final score and accepted advisories in `.site-brief/design-review/record.md`.
+Only then proceed to P5.
 
 ### P5 Browser verification → Gate 4 (Cloudflare authorization)
 Run the full verification suite (pass `--start "npm run preview"` so the script starts and stops the preview server cleanly). It re-runs the aesthetic review + anti-clone gate and merges both scores into the report:
 ```bash
 npm run build && bash <skill>/scripts/run_verification.sh --project . --url http://localhost:4321 --start "npm run preview"
 ```
-Fix every **blocker** (including aesthetic hard blockers), re-run until clean, then present
+Fix every **blocker** (aesthetic hard blockers, score < 85, i18n leaks, missing primary-nav coverage,
+page-architecture drift, media deficit), re-run until clean, then present
 `verification/report.md` with screenshots, the aesthetic score, and **pause at Gate 4** to request Cloudflare deployment authorization (account, target domain vs.
 preview URL, overwrite impact, DNS ownership). Never run `wrangler deploy` before explicit approval.
 

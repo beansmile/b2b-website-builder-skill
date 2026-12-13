@@ -25,7 +25,11 @@
 | 2 | Proof Strip | Dark | #2 Hairline data band | Tabular numerals + 1px rules | 4 verified metrics (`[[fact:...]]`) | Staggered `data-reveal` (60ms, ≤4 items) | 2×2 grid |
 | 3 | Core Offer | Light alt | #3 Bento or Gallery | Real product plates / micro-diagrams | Concise titles + 1–2 line captions | Subtle image zoom `scale(1.03)` on hover | Single column |
 | 4 | Specs / Process | Light | #4 Sticky rail or #5 Table | Semantic `<table>` with hairline rules | Verified specs (`[[fact:...]]`) | Zero motion on dense data | Horizontal scroll table |
-| 5 | Closing CTA | Dark | #6 Full-bleed dark statement | Clean typography + hairline accent | 1 decision line + primary CTA | Single `data-reveal` | Compact vertical padding |
+| 5 | Closing CTA | Dark | #6 Full-bleed dark statement (`cta-close`) | Clean typography + hairline accent | 1 decision line + primary CTA | Single `data-reveal` | Compact vertical padding |
+
+> The Composition column must name the exact `data-composition` ID in backticks. The P3.5 gate
+> (`check_page_architecture.mjs`) reads this table and compares it with the built page. Free-form
+> names are mapped by keyword as a fallback, but exact IDs keep the contract unambiguous.
 
 ## 3. Rhythm & Redline Pre-Flight Check
 - [ ] **Genome-derived order**: the section order matches `design-genome.json.axes.rhythm`, not a preset example or a `templates/pages/*` recipe.

@@ -295,12 +295,12 @@ function compare(candidate, ref) {
   };
 }
 
-function evaluate(candidate, refs, genomeRhythm = null) {
+function evaluate(candidate, refs, genomeRhythm = null, enforceMinSections = true) {
   const blockers = [];
   const advisories = [];
 
   // Internal monotony / completeness.
-  if (candidate.sectionCount < LIMITS.minSections) {
+  if (enforceMinSections && candidate.sectionCount < LIMITS.minSections) {
     blockers.push(`N5 too few sections: ${candidate.sectionCount} (<${LIMITS.minSections}); this is not a designed page`);
   }
   const distinct = new Set(candidate.compositions).size;
@@ -533,7 +533,11 @@ async function main() {
       isDir = false;
     }
     if (isDir) {
-      for (const f of walkHtml(p)) {
+      const files = walkHtml(p);
+      const pageFiles = files.length > 1
+        ? files.filter((f) => !/(^|\/)(index|compare[^/]*)\.html$/i.test(f))
+        : files;
+      for (const f of (pageFiles.length ? pageFiles : files)) {
         const html = readLocal(f) || '';
         // Viewer shells (style-tile index pages) are not design candidates.
         if (/<iframe\b/i.test(html)) continue;
@@ -562,24 +566,31 @@ async function main() {
     (r) => !candidateReal || path.resolve(String(r.label)) !== candidateReal
   );
 
+  const isHomePath = (p) => p === '/' || /^\/[a-z]{2}(-[a-z]{2})?\/?$/i.test(String(p));
   const results = [];
   const fps = [];
   for (const t of targets) {
     const fp = fingerprint(t.html, t.page);
     fps.push(fp);
-    const verdict = evaluate(fp, usableRefs, genomeRhythm);
+    // The genome rhythm is the Home contract. Applying it to every subpage
+    // (products, quality, articles) produces false G1 blockers.
+    const pageRhythm = !url || targets.length === 1 || isHomePath(t.page) ? genomeRhythm : null;
+    // A blog/contact subpage is allowed to have 3 sections; N5 completeness is a Home check.
+    const enforceMinSections = !url || targets.length === 1 || isHomePath(t.page);
+    const verdict = evaluate(fp, usableRefs, pageRhythm, enforceMinSections);
     results.push({
       page: t.page,
       sectionCount: fp.sectionCount,
       compositions: fp.compositions,
-      genomeRhythm,
+      genomeRhythm: pageRhythm,
       direction,
       ...verdict,
     });
   }
 
-  // Sibling directions must also differ from each other (A/B/C of the same project).
-  for (let i = 0; i < results.length; i += 1) {
+  // Sibling directions must also differ from each other. In URL mode these are
+  // pages of one site (home, product, quality, /en/), not A/B/C directions.
+  if (!url) for (let i = 0; i < results.length; i += 1) {
     for (let j = i + 1; j < results.length; j += 1) {
       const a = fps[i];
       const b = fps[j];

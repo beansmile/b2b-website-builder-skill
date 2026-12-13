@@ -6,12 +6,14 @@
  *   node scripts/check_aesthetics.mjs --url http://localhost:4321 --out .site-brief/design-review
  *   node scripts/check_aesthetics.mjs --url http://localhost:4321 --pages /,/products/
  *   node scripts/check_aesthetics.mjs --url http://localhost:4321 --start "npm run preview"
+ *   node scripts/check_aesthetics.mjs --url http://localhost:4321 --pages /,/products/ --min-score 85
  *
- * Exit codes: 0 = no hard blockers; 1 = hard blockers; 2 = usage / launch failure.
+ * Exit codes: 0 = pass (no blockers and every page ≥ --min-score); 1 = gate fail; 2 = usage / launch failure.
  *
  * Hard blockers cover pure black (A1), eyebrow spam (A2), timid type scale (A3), card floods (A4),
- * composition monotony (A5-A6), visual dryness (V1 few-pictures), desktop margin asymmetry
- * (V2 off-centre), and mobile edge-touching text (V3 edge-text). Everything else is advisory.
+ * composition monotony (A5-A6), visual dryness (V1, every page), photo deficit (V6), desktop margin
+ * asymmetry (V2), and mobile edge-touching text (V3). Every page below --min-score (default 85) also fails.
+ * Text grids marked data-visual-slot do not count as imagery.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,9 +35,14 @@ const pages = String(arg('pages', '/'))
   .filter(Boolean);
 const startCommand = arg('start', null);
 const asJson = Boolean(arg('json', false));
+const minScore = Number(arg('min-score', 85));
+const allowSchematic = Boolean(arg('allow-schematic', false));
 
 if (arg('help', false)) {
-  console.log('Usage: node check_aesthetics.mjs --url <base> [--out dir] [--pages /,/products/] [--start "npm run preview"] [--json]');
+  console.log(
+    'Usage: node check_aesthetics.mjs --url <base> [--out dir] [--pages /,/products/] ' +
+      '[--start "npm run preview"] [--min-score 85] [--allow-schematic] [--json]'
+  );
   process.exit(0);
 }
 
@@ -59,14 +66,36 @@ async function waitForServer(base, timeoutMs = 45000) {
 }
 
 async function settle(page) {
-  await page.waitForTimeout(350);
+  // Measure the settled state, never a mid-reveal frame. Reduced motion makes
+  // [data-reveal] content visible immediately; forcing the class covers pages
+  // whose reveal CSS does not honor the media query.
+  await page.emulateMedia({ reducedMotion: 'reduce' }).catch(() => {});
+  await page.waitForTimeout(300);
   const height = await page.evaluate(() => document.body.scrollHeight);
   for (let y = 0; y < height; y += 700) {
     await page.evaluate((v) => window.scrollTo(0, v), y);
     await page.waitForTimeout(45);
   }
+  await page.evaluate(() => {
+    document.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('is-visible'));
+  });
+  await page.evaluate(() => {
+    const pending = [...document.images].filter((img) => !img.complete);
+    if (!pending.length) return;
+    return Promise.all(
+      pending.map(
+        (img) =>
+          new Promise((resolve) => {
+            const done = () => resolve(true);
+            img.addEventListener('load', done, { once: true });
+            img.addEventListener('error', done, { once: true });
+            setTimeout(done, 1500);
+          })
+      )
+    );
+  });
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.waitForTimeout(250);
+  await page.waitForTimeout(600);
 }
 
 /** Runs inside the page. Returns raw measurements only — no scoring. */
@@ -114,10 +143,16 @@ function collectMetrics() {
   const sectionData = sections.map((s) => {
     const style = cs(s);
     const ownBg = parseRgb(style.backgroundColor);
+    const bg = ownBg && ownBg.a > 0.5 ? ownBg : pageBg;
+    const declared = s.getAttribute('data-surface') || null;
+    // Derive polarity from the rendered background. Generated pages often omit
+    // data-surface; without this, dark sections are invisible to A14.
+    const lum = bg ? luminance(bg) : null;
+    const derived = lum == null ? declared : lum < 0.36 ? 'dark' : lum > 0.7 ? 'light' : 'alt';
     return {
       composition: s.getAttribute('data-composition') || null,
-      surface: s.getAttribute('data-surface') || null,
-      bg: ownBg && ownBg.a > 0.5 ? ownBg : pageBg,
+      surface: derived || declared,
+      bg,
       paddingTop: parseFloat(style.paddingTop) || 0,
       paddingBottom: parseFloat(style.paddingBottom) || 0,
       borderColor: parseRgb(style.borderTopColor),
@@ -183,28 +218,50 @@ function collectMetrics() {
     return s.paddingTop + s.paddingBottom < 112;
   }).length;
 
-  const isRealVisual = (el) => {
+  const dedupe = (nodes) => nodes.filter((el) => !nodes.some((other) => other !== el && other.contains(el)));
+  const isPhotoNode = (el) => {
     if (!isVisible(el)) return false;
     const r = el.getBoundingClientRect();
     if (el.tagName === 'IMG') {
       const natW = el.naturalWidth || 0;
       const natH = el.naturalHeight || 0;
-      const loaded = !el.complete || natW > 0;
-      return loaded && r.width >= 160 && r.height >= 100 && !(natW > 0 && natW < 120 && natH < 120);
+      // Logos and icons are not photographs. Require a loaded, reasonably large raster.
+      return el.complete && natW > 0 && r.width >= 160 && r.height >= 100 && !(natW < 120 && natH < 120);
     }
-    return r.width >= 200 && r.height >= 120;
+    if (el.tagName === 'VIDEO') return r.width >= 200 && r.height >= 120;
+    return false;
   };
-  // Real visuals: photographs, video, canvas, art plates, and explicit UI/media frames.
-  // Decorative icons and inline SVGs alone do not satisfy the anti-dryness visual quota.
-  const visualNodes = Array.from(
-    root.querySelectorAll('img,video,canvas,[data-art-plate],[data-visual-slot],.media-frame,.ui-canvas')
-  ).filter(isRealVisual);
-  // Deduplicate nested media (e.g. an <img> inside a .media-frame counts once).
-  const realVisualNodes = visualNodes.filter(
-    (el) => !visualNodes.some((other) => other !== el && other.contains(el))
-  );
+  const photoNodes = Array.from(root.querySelectorAll('img,video')).filter(isPhotoNode);
+  // Raster CSS backgrounds count; gradients, SVG patterns and data-URI noise do not.
+  const bgPhotoNodes = Array.from(root.querySelectorAll('*')).filter((el) => {
+    if (!isVisible(el)) return false;
+    const r = el.getBoundingClientRect();
+    if (r.width < 300 || r.height < 200) return false;
+    const bg = cs(el).backgroundImage;
+    if (!bg || bg === 'none' || !bg.includes('url(') || bg.includes('data:image')) return false;
+    return /\.(jpe?g|png|webp|avif)([?#]|$)/i.test(bg);
+  });
+  const photoNodesAll = dedupe([...photoNodes, ...bgPhotoNodes]);
+
+  const isSchematicNode = (el) => {
+    if (!isVisible(el)) return false;
+    if (el.closest('img,video')) return false;
+    const r = el.getBoundingClientRect();
+    if (el.tagName.toLowerCase() === 'svg') return r.width >= 200 && r.height >= 80;
+    return r.width >= 200 && r.height >= 120 && !el.querySelector('img,video');
+  };
+  const schematicNodes = Array.from(
+    root.querySelectorAll('[data-art-plate],.ui-canvas,.media-frame,svg[role="img"]')
+  ).filter(isSchematicNode);
+  const schematicNodesAll = dedupe(schematicNodes);
+
+  // Photographs and schematics are counted separately. A text grid marked with
+  // data-visual-slot is not imagery; that attribute is intent, not a rendered medium.
+  const photoVisuals = photoNodesAll.length;
+  const schematicVisuals = schematicNodesAll.length;
+  const realVisualNodes = [...photoNodesAll, ...schematicNodesAll];
   const realVisuals = realVisualNodes.length;
-  const imagery = root.querySelectorAll('img,[data-art-plate],svg[role="img"]').length;
+  const imagery = realVisuals;
 
   // Max consecutive visible sections with zero real visual anchors (excluding proof strips).
   let maxConsecutiveTextSections = 0;
@@ -341,6 +398,8 @@ function collectMetrics() {
     smallSections,
     imagery,
     realVisuals,
+    photoVisuals,
+    schematicVisuals,
     maxConsecutiveTextSections,
     maxMarginDrift,
     offCentreCount,
@@ -375,19 +434,45 @@ function evaluatePage(m, mobile, page) {
   if (m.cards > cardLimit) blockers.push(`A4 card flood: ${m.cards} card-chrome elements (>${cardLimit} for ${m.family || 'default'})`);
   else if (m.cards > Math.max(4, cardLimit - 4)) advisories.push(`A4 card chrome: ${m.cards} elements (target ≤${Math.max(4, cardLimit - 4)})`);
 
-  if (page === pages[0]) {
+  if (m.sectionCount >= 4) {
     if (m.distinctCompositions < 3) blockers.push(`A5 composition variety: ${m.distinctCompositions} types (<3)`);
     else if (m.distinctCompositions < 4) advisories.push(`A5 composition variety: ${m.distinctCompositions} types (target ≥4)`);
   }
   if (m.consecutiveDuplicates > 0) blockers.push(`A6 consecutive duplicate composition: ${m.consecutiveDuplicates} pair(s)`);
 
-  // V1–V5: Visual density & layout alignment checks (anti-dryness / anti-drift)
-  if (page === pages[0] && m.sectionCount >= 3) {
-    if (m.realVisuals < 3) {
-      blockers.push(`V1 few-pictures: only ${m.realVisuals} real visual/media slot(s) on home (min 3, target 4–5; inline SVG icons excluded)`);
-    } else if (m.realVisuals < 4) {
-      advisories.push(`V1 few-pictures: ${m.realVisuals} real visual/media slots on home (target 4–5)`);
+  // V1/V6: visual density and real-photo coverage, on every content page.
+  const pagePath = (() => {
+    try {
+      return new URL(page, url).pathname;
+    } catch {
+      return page;
     }
+  })();
+  const segments = pagePath.split('/').filter(Boolean);
+  const isHome = pagePath === '/' || (segments.length === 1 && /^[a-z]{2}(-[a-z]{2})?$/i.test(segments[0]));
+  const isUtility = /(privacy|terms|legal|cookie|contact)/i.test(pagePath);
+  const isArticle = /\/(blog|news|insights|articles?)\//i.test(pagePath);
+  const isProof = /(product|manufactur|quality|capabilit|service|solution|factory|case|project|export|logistic)/i.test(pagePath);
+  const minVisuals = isUtility ? 0 : isHome ? 3 : isProof ? 2 : isArticle ? 1 : 1;
+  const minPhotos = isUtility ? 0 : isHome ? 2 : isProof ? 1 : 0;
+
+  if (minVisuals > 0 && m.sectionCount >= 3) {
+    if (m.realVisuals < minVisuals) {
+      blockers.push(
+        `V1 few-pictures: only ${m.realVisuals} real visual/media slot(s) on ${pagePath} ` +
+          `(min ${minVisuals}${isHome ? ', target 4–5' : ''}; text grids marked data-visual-slot do not count)`
+      );
+    } else if (m.realVisuals < minVisuals + 1) {
+      advisories.push(`V1 few-pictures: ${m.realVisuals} real visual/media slots on ${pagePath} (target ${minVisuals + 1}+)`);
+    }
+  }
+
+  if (minPhotos > 0 && m.photoVisuals < minPhotos) {
+    const msg =
+      `V6 photo-deficit: ${m.photoVisuals} real photograph(s) on ${pagePath} (min ${minPhotos}); ` +
+      `schematics/art plates do not substitute for facility, product or people photography`;
+    if (allowSchematic) advisories.push(msg + ' — allowed by --allow-schematic');
+    else blockers.push(msg + '. Add real media or pass --allow-schematic with a recorded media plan.');
   }
   if (m.maxMarginDrift >= 32) {
     blockers.push(`V2 off-centre: ${m.offCentreCount} section(s) misaligned on desktop (max L/R drift ${Math.round(m.maxMarginDrift)}px, limit 32px)`);
@@ -557,7 +642,16 @@ try {
 
   const overall = Math.min(...results.map((r) => r.score));
   const blockers = results.reduce((n, r) => n + r.blockers.length, 0);
-  const report = { generatedAt: new Date().toISOString(), baseUrl: url, overallScore: overall, hardBlockers: blockers, pages: results };
+  const belowThreshold = results.filter((r) => r.score < minScore);
+  const report = {
+    generatedAt: new Date().toISOString(),
+    baseUrl: url,
+    overallScore: overall,
+    hardBlockers: blockers,
+    scoreThreshold: minScore,
+    belowThreshold: belowThreshold.map((r) => ({ page: r.page, score: r.score })),
+    pages: results,
+  };
   fs.writeFileSync(path.join(outDir, 'report.json'), JSON.stringify(report, null, 2));
   fs.writeFileSync(path.join(outDir, 'report.md'), markdownReport(results, url));
 
@@ -565,14 +659,19 @@ try {
     console.log(JSON.stringify(report, null, 2));
   } else {
     console.log(`Aesthetic review → ${path.join(outDir, 'report.md')}`);
-    console.log(`Overall: ${overall}/100 · hard blockers: ${blockers}`);
+    console.log(`Overall: ${overall}/100 · hard blockers: ${blockers} · threshold: ${minScore}`);
     for (const r of results) {
       console.log(`  ${r.page}: score ${r.score} · blockers ${r.blockers.length} · advisories ${r.advisories.length}`);
       r.blockers.forEach((b) => console.log(`    BLOCKER ${b}`));
     }
+    if (belowThreshold.length) {
+      console.log(
+        `FAIL score threshold: ${belowThreshold.map((r) => `${r.page} ${r.score}`).join(', ')} (<${minScore})`
+      );
+    }
   }
 
-  process.exitCode = blockers > 0 ? 1 : 0;
+  process.exitCode = blockers > 0 || belowThreshold.length > 0 ? 1 : 0;
 } catch (error) {
   console.error(`check_aesthetics failed: ${error.message}`);
   process.exitCode = 2;

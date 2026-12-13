@@ -103,7 +103,9 @@ Build the Home page rhythm as a constraint-satisfaction exercise:
    - no more than 2 consecutive text/table-only sections;
    - exactly one dark statement / full-bleed visual band at the emotional midpoint;
    - the proof device sits where the buyer's scepticism peaks, not automatically at position 2.
-4. Write the resulting array into `design-genome.json` **before** writing markup.
+4. Write the resulting array into `design-genome.json` **before** writing markup. This rhythm is the
+   **Home** contract; each secondary page gets its own exact map in `ui-architecture/<page>.md` and is
+   checked by `check_page_architecture.mjs`.
 5. In P4, render sections in that order. Do not reorder back to the recipe's order "because it
    flows better".
 

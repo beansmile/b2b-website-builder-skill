@@ -36,7 +36,13 @@ if (design) {
     for (const b of r.blockers) issues.push({ severity: 'blocker', area: 'aesthetics', page: r.page, message: b });
     for (const a of r.advisories) issues.push({ severity: 'warning', area: 'aesthetics', page: r.page, message: a });
   }
-  if (design.overallScore < 85) issues.push({ severity: 'warning', area: 'aesthetics', page: '/', message: `aesthetic score ${design.overallScore} < 85` });
+  const minAesthetic = Number(design.scoreThreshold || 85);
+  if (design.overallScore < minAesthetic) {
+    issues.push({ severity: 'blocker', area: 'aesthetics', page: '/', message: `aesthetic score ${design.overallScore} < ${minAesthetic}` });
+  }
+  for (const p of design.belowThreshold || []) {
+    if (p.score < minAesthetic) issues.push({ severity: 'blocker', area: 'aesthetics', page: p.page, message: `aesthetic score ${p.score} < ${minAesthetic}` });
+  }
 }
 
 if (variation) {
@@ -45,6 +51,14 @@ if (variation) {
     for (const a of r.advisories) issues.push({ severity: 'warning', area: 'design-variation', page: r.page, message: a });
   }
   if (variation.overallScore < 85) issues.push({ severity: 'warning', area: 'design-variation', page: '/', message: `design variation score ${variation.overallScore} < 85` });
+}
+
+const archFile = path.join(OUT, 'page-architecture.json');
+if (fs.existsSync(archFile)) {
+  const arch = JSON.parse(fs.readFileSync(archFile, 'utf8'));
+  for (const r of arch.results || []) {
+    for (const b of r.blockers || []) issues.push({ severity: 'blocker', area: 'page-architecture', page: r.page, message: b });
+  }
 }
 
 const blockers = issues.filter((x) => x.severity === 'blocker');

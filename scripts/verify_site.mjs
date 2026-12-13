@@ -3,6 +3,9 @@
 // Usage:
 //   node verify_site.mjs --url http://localhost:4321 [--pages /,/about] [--facts .site-brief/facts.json]
 //                        [--out .site-brief/verification] [--max-pages 40] [--skip-external]
+//                        [--skip-coverage] [--skip-external]
+// Locale purity (zh pages with English-only blocks), primary-nav coverage, and
+// same-locale alt consistency are blockers; translated alt text across locales is allowed.
 // Writes <out>/site.json and <out>/screenshots/*.png. Exit code is always 0 unless the run itself
 // crashes; severity aggregation happens in make_report.mjs.
 import fs from 'node:fs';
@@ -235,6 +238,8 @@ const browser = await chromium.launch();
 const pagesVisited = [];
 const allLinks = new Map(); // href -> Set(pages)
 const allImages = new Map(); // normalizedPath -> { alts: Set<string>, pages: Set<string> }
+const navPaths = new Set(); // primary-nav paths that must be covered by the run
+const SKIP_COVERAGE = flag('skip-coverage');
 const queue = PAGES_ARG ? PAGES_ARG.split(',').map((p) => p.trim()) : ['/'];
 const seen = new Set(queue);
 const crawl = !PAGES_ARG;
@@ -298,6 +303,69 @@ try {
     }
     if (seo.h1 !== 1) add('blocker', 'seo', p, `Expected exactly one <h1>, found ${seo.h1}`);
     if (!seo.lang) add('blocker', 'seo', p, 'Missing <html lang>');
+
+    // Locale purity: a Chinese page full of English section copy is not a bilingual
+    // delivery. Check visible main-content blocks, not just html[lang] or llms files.
+    const localeBlocks = await page.evaluate(() => {
+      const main = document.querySelector('main') || document.body;
+      const isVisible = (el) => {
+        const s = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && s.display !== 'none' && s.visibility !== 'hidden';
+      };
+      return [...main.querySelectorAll('h1,h2,h3,p,li,button,summary,figcaption')]
+        .filter(isVisible)
+        .map((el) => ({ tag: el.tagName.toLowerCase(), text: (el.innerText || '').replace(/\s+/g, ' ').trim() }))
+        .filter((x) => x.text.length >= 8);
+    });
+    const isZhPage = /^zh/i.test(seo.lang) || p.startsWith('/zh/');
+    const isEnPage = /^en/i.test(seo.lang) || p.startsWith('/en/');
+    if (isZhPage) {
+      const leaks = localeBlocks.filter(({ tag, text }) => {
+        // H1 may be an English display headline on a design-led Chinese page.
+        if (tag === 'h1') return false;
+        if (/[\u4e00-\u9fff]/.test(text)) return false;
+        const words = text.match(/[A-Za-z]{2,}/g) || [];
+        if (words.length < (tag.startsWith('h') ? 2 : 6)) return false;
+        const letters = text.replace(/[^A-Za-z]/g, '');
+        const caps = letters ? (letters.match(/[A-Z]/g) || []).length / letters.length : 0;
+        return !(text.length < 40 && caps > 0.6);
+      });
+      if (leaks.length) {
+        add(
+          'blocker',
+          'i18n',
+          p,
+          `Chinese page contains ${leaks.length} English-only content block(s)`,
+          leaks.slice(0, 5).map((l) => `${l.tag}: ${l.text.slice(0, 90)}`).join(' | ')
+        );
+      }
+    } else if (isEnPage) {
+      const leaks = localeBlocks.filter(({ text }) => (text.match(/[\u4e00-\u9fff]/g) || []).length >= 4);
+      if (leaks.length) {
+        add('warning', 'i18n', p, `English page contains ${leaks.length} CJK-heavy content block(s)`, leaks.slice(0, 3).map((l) => l.text.slice(0, 90)).join(' | '));
+      }
+    }
+
+    // Primary-nav coverage: a 5-page subset must not silently skip the factory,
+    // quality, guide or about pages. Crawl mode also records nav gaps.
+    const headerHrefs = navPaths.size === 0
+      ? await page.evaluate(() =>
+          [...document.querySelectorAll('header nav a[href], header a[href]')]
+            .map((a) => a.getAttribute('href'))
+            .filter((h) => h && !h.startsWith('#') && !/^(mailto:|tel:|javascript:)/i.test(h))
+        )
+      : [];
+    for (const href of headerHrefs) {
+      try {
+        const u = new URL(href, url);
+        if (u.origin !== new URL(url).origin) continue;
+        if (/\.(pdf|zip|jpe?g|png|webp|avif|svg)$/i.test(u.pathname)) continue;
+        const norm = u.pathname.replace(/\/+$/, '') || '/';
+        navPaths.add(norm);
+      } catch { /* ignore malformed href */ }
+    }
+
     if (!seo.canonical) add('blocker', 'seo', p, 'Missing canonical link');
     else { try { siteOrigins.add(new URL(seo.canonical, base).origin); } catch {} }
     if (seo.jsonLd.length === 0) add('warning', 'geo', p, 'Missing JSON-LD structured data (Organization / page schema)');
@@ -439,8 +507,13 @@ try {
       if (!img.src) continue;
       let imgPath = img.src;
       try { const u = new URL(img.src, base); if (u.origin === base.origin) imgPath = u.pathname; } catch {}
-      if (!allImages.has(imgPath)) allImages.set(imgPath, { alts: new Set(), pages: new Set() });
-      if (img.alt) allImages.get(imgPath).alts.add(img.alt);
+      if (!allImages.has(imgPath)) allImages.set(imgPath, { alts: new Set(), pages: new Set(), byLocale: new Map() });
+      const imgLocale = /^\/zh(\/|$)/.test(p) ? 'zh' : /^\/en(\/|$)/.test(p) ? 'en' : 'und';
+      if (img.alt) {
+        allImages.get(imgPath).alts.add(img.alt);
+        if (!allImages.get(imgPath).byLocale.has(imgLocale)) allImages.get(imgPath).byLocale.set(imgLocale, new Set());
+        allImages.get(imgPath).byLocale.get(imgLocale).add(img.alt);
+      }
       allImages.get(imgPath).pages.add(p);
       if (ASSETS && imgPath.startsWith('/images/')) {
         const rec = assetsMap.get(imgPath);
@@ -654,6 +727,26 @@ try {
 
   if (crawl && queue.length) add('warning', 'crawl', '*', `Stopped at --max-pages ${MAX_PAGES}; ${queue.length} page(s) not checked`);
 
+  if (!SKIP_COVERAGE && navPaths.size > 0) {
+    const visited = new Set(pagesVisited.map((r) => {
+      try {
+        return new URL(r.path, base).pathname.replace(/\/+$/, '') || '/';
+      } catch {
+        return r.path;
+      }
+    }));
+    const missing = [...navPaths].filter((x) => !visited.has(x));
+    if (missing.length) {
+      add(
+        crawl ? 'warning' : 'blocker',
+        'coverage',
+        '*',
+        `${missing.length} primary-nav page(s) were not checked`,
+        missing.join(', ')
+      );
+    }
+  }
+
   // ===== Site-level SEO/GEO endpoints =====
   const reqCtx = await browser.newContext({ ignoreHTTPSErrors: true });
   const req = reqCtx.request;
@@ -746,8 +839,12 @@ try {
 
     // ===== Image consistency & unused asset hygiene =====
     for (const [imgPath, info] of allImages) {
-      if (info.alts.size > 1 && imgPath.startsWith('/images/')) {
-        add('blocker', 'assets', [...info.pages].join(', '), `Same image ${imgPath} used with ${info.alts.size} conflicting alt texts`, [...info.alts]);
+      if (!imgPath.startsWith('/images/')) continue;
+      // Alt text SHOULD differ across locales (zh/en translations). It must not
+      // differ between two pages of the same locale.
+      const conflicts = [...(info.byLocale || new Map())].filter(([, alts]) => alts.size > 1);
+      for (const [locale, alts] of conflicts) {
+        add('blocker', 'assets', [...info.pages].join(', '), `Same image ${imgPath} used with ${alts.size} conflicting ${locale} alt texts`, [...alts]);
       }
     }
     if (PUBLIC_DIR) {

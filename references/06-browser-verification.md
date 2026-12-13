@@ -8,8 +8,13 @@ says only what the fact base allows. The site is not "done" until the report has
 npm run build
 bash <skill>/scripts/run_verification.sh --project . --url http://localhost:4321 \
      --start "npm run preview" \
-     [--facts .site-brief/facts.json] [--out .site-brief/verification] [--no-lighthouse]
+     [--facts .site-brief/facts.json] [--out .site-brief/verification] [--no-lighthouse] \
+     [--direction C] [--skip-coverage]
 ```
+
+`--direction` selects the active A/B/C genome for G1; if omitted, the script reads it from
+`DESIGN.md`/`decisions.md`. Never let it silently default to A. `--skip-coverage` is only for a
+deliberate partial audit; it disables the primary-nav coverage blocker.
 Passing `--start "npm run preview"` starts the preview server and terminates it automatically when
 verification finishes (no orphan processes). Steps run by the script:
 1. `verify_site.mjs` — crawls same-origin pages from the base URL (or `--pages /,/about`) with
@@ -19,6 +24,18 @@ verification finishes (no orphan processes). Steps run by the script:
    `verification/screenshots/<page>__<viewport>.png`.
 
 Exit code `1` if any blocker exists.
+
+### Page architecture gate
+
+`check_page_architecture.mjs` makes the P3.5 Section Map executable. It reads
+`.site-brief/ui-architecture/<page>.md`, parses the Section Map table, and compares the expected
+composition order with the built page's `data-composition` attributes. A missing or reordered
+section is a blocker; one extra section is allowed for legitimate additions (e.g. a visible FAQ),
+two or more is drift. When you change a page's sections, update its architecture doc in the same
+change — post-hoc "realised as" prose is not a substitute for the map.
+
+The checker runs automatically inside `run_verification.sh` when `ui-architecture/` exists, and
+writes `page-architecture.json` / `.md` into the verification output.
 
 ## 2. Checks and severity
 
@@ -34,9 +51,13 @@ Exit code `1` if any blocker exists.
 | Motion | With `prefers-reduced-motion: reduce`: no running animations > 50ms; all `[data-reveal]` visible | blocker |
 | Motion | CLS after full scroll ≥ 0.05 | blocker (≥ 0.1) / warning |
 | Motion | Running keyframes animate layout props (width/height/top/left/margin) | warning |
-| Assets | Every rendered `/images/*` registered in `.site-brief/assets.json` as `verified`/`client_confirmed` (with `consent: true` for real client photos); same `src` never used with conflicting `alt` texts; unused files in `public/images/` | unregistered/unverified/conflicting alt: blocker; unused file: warning |
+| Assets | Every rendered `/images/*` registered in `.site-brief/assets.json` as `verified`/`client_confirmed` (with `consent: true` for real client photos); same `src` never used with conflicting `alt` texts **within one locale** (zh/en translations are allowed); unused files in `public/images/` | unregistered/unverified/conflicting alt: blocker; unused file: warning |
+| i18n | Chinese page contains English-only H2/H3/paragraph/FAQ blocks (H1 display type is exempt); English page contains CJK-heavy blocks | zh leak: blocker; en leak: warning |
+| Coverage | An explicit `--pages` list omits a path in the primary header nav | blocker |
+| Page architecture | Built `data-composition` sequence misses/reorders a P3.5 Section Map entry, or adds more than 1 unexpected section | blocker |
 | Links | Internal links return 200; `mailto:`/`tel:` well-formed; external links ≥ 400; generic anchor text (`Learn more`/`点击这里`) | internal: blocker, external/generic anchor: warning |
 | Visual rhythm | Multi-section pages include ≥ 1 dark-surface section, ≤ 1 card-grid section, no two consecutive card-grid sections (§5 heuristic) | warning |
+| Aesthetic score | Every checked page ≥ `--min-score` (default 85); V1 visual density on every page; V6 real-photo minimum (home ≥2, product/manufacturing/quality ≥1) | blocker; `--allow-schematic` downgrades V6 only when a media-debt plan is recorded |
 | Forms | Each form has an action/handler, every input has an accessible label, empty submit is blocked by validation | blocker |
 | Content | Placeholder text or raw source leaks (`TODO`, `Lorem`, `PENDING`, `待确认`, `{{`, `undefined`, `NaN`, `Astro.redirect(`) | blocker |
 | Content | Preset eyebrow leak (e.g. `RESEARCH NOTE ·`) or low-contrast inline `<svg><text>` (< 2.2:1) | preset leak: warning; low-contrast SVG text: blocker |
