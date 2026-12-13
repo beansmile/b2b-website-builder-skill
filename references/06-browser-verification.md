@@ -57,7 +57,7 @@ writes `page-architecture.json` / `.md` into the verification output.
 | Page architecture | Built `data-composition` sequence misses/reorders a P3.5 Section Map entry, or adds more than 1 unexpected section | blocker |
 | Links | Internal links return 200; `mailto:`/`tel:` well-formed; external links ≥ 400; generic anchor text (`Learn more`/`点击这里`) | internal: blocker, external/generic anchor: warning |
 | Visual rhythm | Multi-section pages include ≥ 1 dark-surface section, ≤ 1 card-grid section, no two consecutive card-grid sections (§5 heuristic) | warning |
-| Aesthetic score | Every checked page ≥ `--min-score` (default 85); V1 visual density on every page; V6 real-photo minimum (home ≥2, product/manufacturing/quality ≥1) | blocker; `--allow-schematic` downgrades V6 only when a media-debt plan is recorded |
+| Aesthetic score | Every checked page ≥ `--min-score` (default 85); V1 visual density on every page; V6 real-photo minimum (home ≥2, product/manufacturing/quality ≥1) | blocker; `--allow-schematic` downgrades V6 only when `media-plan.md` records the debt + client waiver |
 | Forms | Each form has an action/handler, every input has an accessible label, empty submit is blocked by validation | blocker |
 | Content | Placeholder text or raw source leaks (`TODO`, `Lorem`, `PENDING`, `待确认`, `{{`, `undefined`, `NaN`, `Astro.redirect(`) | blocker |
 | Content | Preset eyebrow leak (e.g. `RESEARCH NOTE ·`) or low-contrast inline `<svg><text>` (< 2.2:1) | preset leak: warning; low-contrast SVG text: blocker |

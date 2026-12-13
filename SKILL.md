@@ -70,6 +70,22 @@ node <skill>/scripts/check_facts.mjs .site-brief/facts.json
 Gate 1 presents: publishable facts count, `pending` / `conflict` list with the exact question for
 each, and which planned sections are blocked by missing facts.
 
+### P1.5 Legacy media audit (before P3)
+Ask for the old site URL, CMS/WordPress uploads, WeChat articles, press kit and any client photo
+folder. Run the media harvester and review its output **before** deciding on SVG-only visuals:
+```bash
+node <skill>/scripts/fetch_site_media.mjs \
+  --url https://client.example \
+  --pages /,/products/,/about/,/news/ \
+  --out public/images --assets .site-brief/assets.json \
+  --min-width 800 --min-bytes 25000 --max 24
+```
+Open `.site-brief/legacy-media-contact-sheet.html` (the harvester writes it automatically), reject
+logos/banners/duplicates, map usable frames to hero / capability / process / product / certificate
+slots, and set `client_confirmed` + `consent: true` + final alt in `assets.json`. Use `templates/media-plan.template.md` when a slot has no usable photo; do not start
+P3 with a schematic-only plan until this audit is done. Manufacturing, export and spatial sites need
+real facility/process photography, not only SVG schematics.
+
 ### P2 Sitemap & content → Gate 2
 Choose pages from the B2B page catalog by the site goal, **build the search-term & AI prompt-intent
 mapping first** (references/02 §4), define one primary CTA per page, and write **UI-ready**

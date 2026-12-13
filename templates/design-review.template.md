@@ -28,6 +28,8 @@ Score each question from the screenshots and the running site. Record the concre
 | 12 | 首页 section 顺序是否来自 `design-genome.json`，而不是 `templates/pages/*`？ | | | |
 | 13 | 顶栏是否撑得起首屏（≥80px、15px 导航、≥44px CTA），而不是 64px 小条？ | | | |
 | 14 | Footer 是否是一个完整收尾（masthead / 联系 / 多列 / 法务），而不是 34px 链接条？ | | | |
+| 15 | 是否先审计了旧站/CMS 的真实照片（`fetch_site_media.mjs`），并登记为 `client_confirmed`？ | | | |
+| 16 | 若没有真实照片，`media-plan.md` 是否记录了缺口、责任人和客户豁免？ | | | |
 
 ## Round log
 
@@ -57,3 +59,6 @@ Score each question from the screenshots and the running site. Record the concre
 - [ ] `check_design_variation.mjs` clean (N1–N5, G1, no banned demo copy)
 - [ ] Header ≥80px and footer ≥320px on desktop (C1/C2)
 - [ ] `grep -rn "DEMO_COPY" src/` is empty
+- [ ] Legacy site/CMS audited with `fetch_site_media.mjs`; usable photos imported and registered
+- [ ] No published image left as `pending` / `consent: false` in `assets.json`
+- [ ] If no real photos, `media-plan.md` records the debt + waiver

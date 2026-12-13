@@ -88,7 +88,17 @@ for (const p of PAGES) {
     const html = await res.text();
     for (const m of html.matchAll(/<img\b[^>]*>/gi)) {
       const tag = m[0];
-      const src = (tag.match(/\b(?:data-src|src)=["']([^"']+)["']/i) || [])[1];
+      let src = (tag.match(/\b(?:data-src|src)=["']([^"']+)["']/i) || [])[1];
+      // WordPress/CMS often ships a thumbnail in src and the real file in srcset.
+      const srcset = (tag.match(/\bsrcset=["']([^"']+)["']/i) || [])[1];
+      if (srcset) {
+        const best = srcset
+          .split(',')
+          .map((part) => part.trim().split(/\s+/))
+          .map(([u, w]) => ({ u, w: parseInt(String(w || '').replace(/\D/g, ''), 10) || 0 }))
+          .sort((a, b) => b.w - a.w)[0];
+        if (best?.u) src = best.u;
+      }
       const alt = ((tag.match(/\balt=["']([^"']*)["']/i) || [])[1] || '').trim();
       if (!src || src.startsWith('data:')) continue;
       let u;
@@ -146,6 +156,31 @@ for (const [imgUrl, meta] of found) {
     console.log(`  Saved ${filename} (${kb}KB${dims ? `, ${dims.width}x${dims.height}` : ''})${sizeNote}`);
   } catch { /* ignore individual failures */ }
 }
+
+// A zero-dependency contact sheet so the agent/client can review candidates before
+// promoting them to client_confirmed. Kept in .site-brief, never in the deploy.
+const sheetPath = path.resolve(opt('sheet', path.join(path.dirname(ASSETS_OUT), 'legacy-media-contact-sheet.html')));
+const rel = path.relative(path.dirname(sheetPath), OUT_DIR).split(path.sep).join('/');
+const cards = assets.map((a) => {
+  const name = path.basename(a.path);
+  return `<figure><img src="${rel}/${name}" alt="${String(a.alt).replace(/"/g, '&quot;')}" loading="lazy"><figcaption><b>${name}</b><span>${a.notes || ''}</span></figcaption></figure>`;
+}).join('\n');
+const sheet = `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Legacy media audit</title>
+<style>
+body{margin:0;background:#f4f4ef;color:#111;font:14px/1.5 -apple-system,"PingFang SC",sans-serif}
+header{padding:24px 28px;border-bottom:1px solid #ccc}
+h1{margin:0 0 6px;font-size:24px}p{margin:0;color:#666}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;padding:24px 28px}
+figure{margin:0;background:#fff;border:1px solid #ddd;border-radius:8px;overflow:hidden}
+img{display:block;width:100%;height:200px;object-fit:cover;background:#eee}
+figcaption{padding:10px 12px;display:grid;gap:4px;font-size:12px}
+figcaption b{font-size:13px}figcaption span{color:#666}
+</style>
+<header><h1>Legacy media audit · ${base.origin}</h1><p>${assets.length} candidate(s). Review, crop, then set status: client_confirmed + consent: true in assets.json. This file is an audit artifact — do not deploy it.</p></header>
+<div class="grid">${cards}</div></html>`;
+fs.mkdirSync(path.dirname(sheetPath), { recursive: true });
+fs.writeFileSync(sheetPath, sheet);
+console.log(`Contact sheet → ${sheetPath}`);
 
 fs.mkdirSync(path.dirname(ASSETS_OUT), { recursive: true });
 fs.writeFileSync(ASSETS_OUT, JSON.stringify({

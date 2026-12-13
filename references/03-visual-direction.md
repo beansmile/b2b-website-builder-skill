@@ -204,7 +204,16 @@ Most B2B clients already have real photography on their current site, CMS, WeCha
 they just have not handed it over. **Audit those sources before declaring "no photos"**:
 
 1. Crawl the old site's `/images`, `/uploads`, `wp-content/uploads`, CDN paths, OG images and news
-   articles; download the originals, not the thumbnails.
+   articles; download the originals, not the thumbnails. The skill ships the harvester:
+   ```bash
+   node <skill>/scripts/fetch_site_media.mjs --url https://client.example \
+     --pages /,/products/,/about/,/news/ --out public/images \
+     --assets .site-brief/assets.json --min-width 800 --min-bytes 25000 --max 24
+   ```
+   It skips logos/icons/thumbnails, reads `srcset` so it gets the original rather than the thumbnail,
+   drafts `assets.json`, and writes `.site-brief/legacy-media-contact-sheet.html` for visual review.
+   Every candidate stays `pending` until a human confirms rights and alt text. Use `templates/media-plan.template.md` to record sources,
+   slot mapping and media debt.
 2. Build a contact sheet, dedupe, and tag each usable frame (facility / process / product / team /
    certificate). Record `source`, `license`, `consent`, dimensions and alt in `.site-brief/assets.json`.
 3. Use the real frames where trust matters first: hero, capability cards, process, quality.
