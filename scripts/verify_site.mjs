@@ -379,7 +379,11 @@ try {
     for (const raw of brandUrls) {
       let u;
       try { u = new URL(raw, base); } catch { continue; }
-      if (u.origin !== base.origin) continue;
+      // OG/meta URLs often point at the production domain while the audit runs on
+      // localhost. Map the pathname back onto the audit origin and still check it.
+      const local = u.origin === base.origin ? u : new URL(u.pathname, base);
+      if (local.origin !== base.origin) continue;
+      u = local;
       try {
         const r = await page.request.get(u.toString(), { timeout: 10000, failOnStatusCode: false });
         if (!r.ok()) continue;
