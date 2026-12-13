@@ -30,6 +30,7 @@ Score each question from the screenshots and the running site. Record the concre
 | 14 | Footer 是否是一个完整收尾（masthead / 联系 / 多列 / 法务），而不是 34px 链接条？ | | | |
 | 15 | 是否先审计了旧站/CMS 的真实照片（`fetch_site_media.mjs`），并登记为 `client_confirmed`？ | | | |
 | 16 | 若没有真实照片，`media-plan.md` 是否记录了缺口、责任人和客户豁免？ | | | |
+| 17 | Header/favicon/OG 是否来自客户旧官网或品牌手册，而不是 starter ACME / 示例工业？ | | | |
 
 ## Round log
 
@@ -62,3 +63,4 @@ Score each question from the screenshots and the running site. Record the concre
 - [ ] Legacy site/CMS audited with `fetch_site_media.mjs`; usable photos imported and registered
 - [ ] No published image left as `pending` / `consent: false` in `assets.json`
 - [ ] If no real photos, `media-plan.md` records the debt + waiver
+- [ ] Official logo/favicon/OG replace the starter assets (no ACME / 示例工业 / acme-industrial.example)

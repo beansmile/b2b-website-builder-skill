@@ -26,6 +26,19 @@ node <skill>/scripts/fetch_site_media.mjs \
 Review the downloaded files visually, then set `status: "client_confirmed"`, `consent: true`
 and the final `alt` in `.site-brief/assets.json`. Keep `pending` assets out of the build.
 
+## Brand assets
+
+| Asset | Source (old site / brand manual) | Output | Status |
+|---|---|---|---|
+| Header logo (green, transparent) | | `public/logo.png` | |
+| Header logo (light, transparent) | | `public/logo-light.png` | |
+| Favicon mark | | `public/favicon.png` | |
+| OG share card | real photo + logo | `public/og-image.png` | |
+| JSON-LD logo | same as header logo | `/logo.png` | |
+
+Replace the starter `templates/astro/public/logo.svg` / `favicon.svg` / `og-image.png`. A text
+wordmark is not a substitute when the client already has an official logo.
+
 ## Slot map
 
 | Page | Slot | Needed | Candidate file | Status | Owner | Due |

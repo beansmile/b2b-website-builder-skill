@@ -223,6 +223,11 @@ they just have not handed it over. **Audit those sources before declaring "no ph
    `loading="lazy"` below the fold and `fetchpriority="high"` for the LCP hero. Localize alt text.
 5. If no usable photography exists after this audit, write a **media debt** line (what is missing,
    who owns it, target date) and only then use the fallbacks below.
+6. **Brand assets are not optional.** Pull the client's real header/footer logo, favicon, OG image
+   and brand cover from the old site or brand manual. Produce transparent light/dark logo variants,
+   a 64px favicon and a 1200×630 OG card. Replace the starter `public/logo.*`, `favicon.*` and
+   `og-image.*`; update the JSON-LD `logo`. A text wordmark is a fallback, not a substitute for an
+   existing official logo.
 
 Do **not** fill a real gap with stock photos or invented facility renders. Fallbacks, in order:
 

@@ -53,6 +53,7 @@ writes `page-architecture.json` / `.md` into the verification output.
 | Motion | Running keyframes animate layout props (width/height/top/left/margin) | warning |
 | Assets | Every rendered `/images/*` registered in `.site-brief/assets.json` as `verified`/`client_confirmed` (with `consent: true` for real client photos); same `src` never used with conflicting `alt` texts **within one locale** (zh/en translations are allowed); unused files in `public/images/` | unregistered/unverified/conflicting alt: blocker; unused file: warning |
 | i18n | Chinese page contains English-only H2/H3/paragraph/FAQ blocks (H1 display type is exempt); English page contains CJK-heavy blocks | zh leak: blocker; en leak: warning |
+| Brand | Header logo, favicon or OG image is still the skill starter placeholder; visible `ACME Industrial` / `示例工业科技有限公司` / `acme-industrial.example` copy | blocker |
 | Coverage | An explicit `--pages` list omits a path in the primary header nav | blocker |
 | Page architecture | Built `data-composition` sequence misses/reorders a P3.5 Section Map entry, or adds more than 1 unexpected section | blocker |
 | Links | Internal links return 200; `mailto:`/`tel:` well-formed; external links ≥ 400; generic anchor text (`Learn more`/`点击这里`) | internal: blocker, external/generic anchor: warning |

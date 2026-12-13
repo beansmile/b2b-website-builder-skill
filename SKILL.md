@@ -86,6 +86,12 @@ slots, and set `client_confirmed` + `consent: true` + final alt in `assets.json`
 P3 with a schematic-only plan until this audit is done. Manufacturing, export and spatial sites need
 real facility/process photography, not only SVG schematics.
 
+**Brand assets are part of the same audit.** Fetch the old site's header/footer logo, favicon, OG
+image and brand cover. Rebuild light/dark transparent variants and replace `public/logo.png`,
+`public/logo-light.png`, `public/favicon.png`, `public/og-image.png`; update the Organization
+JSON-LD `logo`. Never ship the starter `ACME` / `示例工业` placeholders — `verify_site.mjs` now
+blocks them.
+
 ### P2 Sitemap & content → Gate 2
 Choose pages from the B2B page catalog by the site goal, **build the search-term & AI prompt-intent
 mapping first** (references/02 §4), define one primary CTA per page, and write **UI-ready**

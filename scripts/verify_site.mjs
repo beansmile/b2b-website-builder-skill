@@ -10,6 +10,8 @@
 // crashes; severity aggregation happens in make_report.mjs.
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 import { chromium } from 'playwright';
 import { AxeBuilder } from '@axe-core/playwright';
 
@@ -240,6 +242,22 @@ const allLinks = new Map(); // href -> Set(pages)
 const allImages = new Map(); // normalizedPath -> { alts: Set<string>, pages: Set<string> }
 const navPaths = new Set(); // primary-nav paths that must be covered by the run
 const SKIP_COVERAGE = flag('skip-coverage');
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const SKILL_ROOT = path.resolve(HERE, '..');
+
+// Starter brand assets shipped by the template. A delivered site must replace them;
+// otherwise the header/favicon/OG still say ACME / 示例工业.
+const TEMPLATE_BRAND = [
+  'templates/astro/public/logo.svg',
+  'templates/astro/public/logo-light.svg',
+  'templates/astro/public/favicon.svg',
+  'templates/astro/public/og-image.png',
+].map((rel) => path.join(SKILL_ROOT, rel));
+const hashOf = (p) => {
+  try { return createHash('sha256').update(fs.readFileSync(p)).digest('hex'); } catch { return null; }
+};
+const TEMPLATE_HASHES = new Set(TEMPLATE_BRAND.map(hashOf).filter(Boolean));
+const BRAND_PLACEHOLDER = /(ACME Industrial|acme-industrial\.example|示例工业科技有限公司|Example Industrial)/i;
 const queue = PAGES_ARG ? PAGES_ARG.split(',').map((p) => p.trim()) : ['/'];
 const seen = new Set(queue);
 const crawl = !PAGES_ARG;
@@ -345,6 +363,32 @@ try {
       if (leaks.length) {
         add('warning', 'i18n', p, `English page contains ${leaks.length} CJK-heavy content block(s)`, leaks.slice(0, 3).map((l) => l.text.slice(0, 90)).join(' | '));
       }
+    }
+
+    // Brand assets: the starter logo/favicon/OG must be replaced, not shipped.
+    const brand = await page.evaluate(() => ({
+      icons: [...document.querySelectorAll('link[rel~="icon"]')].map((l) => l.href),
+      logos: [...document.querySelectorAll('header img, .nav-logo, .nav-logo-light, .nav-logo-default')].map((i) => i.src),
+      og: document.querySelector('meta[property="og:image"]')?.getAttribute('content') || '',
+      text: document.body.innerText,
+    }));
+    if (BRAND_PLACEHOLDER.test(brand.text)) {
+      add('blocker', 'brand', p, 'Starter brand copy is still visible (ACME / 示例工业 / Example Industrial)');
+    }
+    const brandUrls = [...new Set([...brand.icons, ...brand.logos, brand.og].filter(Boolean))];
+    for (const raw of brandUrls) {
+      let u;
+      try { u = new URL(raw, base); } catch { continue; }
+      if (u.origin !== base.origin) continue;
+      try {
+        const r = await page.request.get(u.toString(), { timeout: 10000, failOnStatusCode: false });
+        if (!r.ok()) continue;
+        const buf = Buffer.from(await r.body());
+        const hash = createHash('sha256').update(buf).digest('hex');
+        const text = buf.toString('utf8', 0, Math.min(buf.length, 4096));
+        const isPlaceholder = TEMPLATE_HASHES.has(hash) || (/\.svg(\?|$)/i.test(u.pathname) && BRAND_PLACEHOLDER.test(text));
+        if (isPlaceholder) add('blocker', 'brand', p, `Starter brand asset still in use: ${u.pathname}`);
+      } catch { /* individual brand asset failures are handled by runtime/links */ }
     }
 
     // Primary-nav coverage: a 5-page subset must not silently skip the factory,
