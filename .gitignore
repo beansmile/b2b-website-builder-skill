@@ -2,6 +2,14 @@ node_modules/
 dist/
 .astro/
 .site-brief/verification/
-.tests/
-.workbuddy/
 .DS_Store
+
+# Local AI workspace & review artifacts
+.workbuddy/
+**/design-review*/
+**/review-*/
+
+# Uncompressed showcase PNGs (committed versions use .jpg)
+docs/showcase/*.png
+showcase-styles/*.png
+showcase-industries/*.png
