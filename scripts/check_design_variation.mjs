@@ -9,13 +9,13 @@
  * Usage — style tile:
  *   node check_design_variation.mjs \
  *     --candidate .site-brief/style-tiles/direction-a.html \
- *     --against docs/showcase,demo-preview \
+ *     --against docs/showcase \
  *     --history .site-brief/../design-history \
  *     --stage tile --out .site-brief/design-review
  *
  * Usage — built site:
  *   node check_design_variation.mjs --url http://localhost:4321 --pages / \
- *     --against docs/showcase,demo-preview --stage site --out .site-brief/design-review
+ *     --against docs/showcase --stage site --out .site-brief/design-review
  *
  * Exit codes: 0 = no blockers; 1 = blockers; 2 = usage / read failure.
  *
@@ -449,7 +449,7 @@ function markdown(results) {
 }
 
 function loadReferences() {
-  const defaults = [path.join(SKILL_ROOT, 'docs/showcase'), path.join(SKILL_ROOT, 'demo-preview')];
+  const defaults = [path.join(SKILL_ROOT, 'docs/showcase')];
   const roots = againstArgs.length ? againstArgs : defaults.filter((p) => fs.existsSync(p));
   const files = [];
   for (const root of roots) {

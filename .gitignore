@@ -9,7 +9,6 @@ dist/
 **/design-review*/
 **/review-*/
 
-# Uncompressed showcase PNGs (committed versions use .jpg)
+# Uncompressed showcase exports (committed versions use .webp)
 docs/showcase/*.png
-showcase-styles/*.png
 showcase-industries/*.png

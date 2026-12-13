@@ -29,13 +29,13 @@ B2B 买家会核对你的数据，AI 搜索会引用你的内容，客户会在 
 
 六个行业，六种视觉语言与六套骨相：导航、Hero、数字表达、图片角色、Footer 全部不同。
 
-<a href="showcase-industries/compare-side.jpg">
-  <img src="showcase-industries/compare-side.jpg" alt="三个行业的设计对比：建筑表面、工业装备、AI 基础设施" width="100%" />
+<a href="showcase-industries/compare-side.webp">
+  <img src="showcase-industries/compare-side.webp" alt="三个行业的设计对比：建筑表面、工业装备、AI 基础设施" width="100%" />
 </a>
 
 | A · 建筑表面 · Maximalist Collage | B · 工业装备 · Brutalist | C · AI 基础设施 · Space-age |
 |---|---|---|
-| <a href="showcase-industries/architecture-desktop.jpg"><img src="showcase-industries/architecture-desktop.jpg" alt="SORAIA 建筑表面官网" width="100%" /></a> | <a href="showcase-industries/industrial-desktop.jpg"><img src="showcase-industries/industrial-desktop.jpg" alt="KESTREL THERMAL 工业装备官网" width="100%" /></a> | <a href="showcase-industries/saas-desktop.jpg"><img src="showcase-industries/saas-desktop.jpg" alt="LATTICE AI 基础设施官网" width="100%" /></a> |
+| <a href="showcase-industries/architecture-desktop.webp"><img src="showcase-industries/architecture-desktop.webp" alt="SORAIA 建筑表面官网" width="100%" /></a> | <a href="showcase-industries/industrial-desktop.webp"><img src="showcase-industries/industrial-desktop.webp" alt="KESTREL THERMAL 工业装备官网" width="100%" /></a> | <a href="showcase-industries/saas-desktop.webp"><img src="showcase-industries/saas-desktop.webp" alt="LATTICE AI 基础设施官网" width="100%" /></a> |
 | **SORAIA** · 罗马洞石 / 微水泥 | **KESTREL THERMAL** · 液冷温控 / 热管理 | **LATTICE** · AI 推理基础设施 |
 | 漂浮照片群 · 拼贴材料墙 · 票根 Footer | 超大黑体 · 印章数字 · 巨型字 Footer | 飞行读数 · 仪表盘 · 任务徽章 |
 | [HTML 源码](showcase-industries/architecture.html) | [HTML 源码](showcase-industries/industrial.html) | [HTML 源码](showcase-industries/saas.html) |
@@ -44,20 +44,20 @@ B2B 买家会核对你的数据，AI 搜索会引用你的内容，客户会在 
 
 ### 更多行业
 
-<a href="showcase-industries/compare-more-side.jpg">
-  <img src="showcase-industries/compare-more-side.jpg" alt="更多行业设计对比：咨询、生物科技、全球物流" width="100%" />
+<a href="showcase-industries/compare-more-side.webp">
+  <img src="showcase-industries/compare-more-side.webp" alt="更多行业设计对比：咨询、生物科技、全球物流" width="100%" />
 </a>
 
 | D · 咨询 · Swiss Index | E · 生物科技 · Research Dossier | F · 全球物流 · Documentary |
 |---|---|---|
-| <a href="showcase-industries/consulting-desktop.jpg"><img src="showcase-industries/consulting-desktop.jpg" alt="MERIDIAN 咨询官网" width="100%" /></a> | <a href="showcase-industries/biotech-desktop.jpg"><img src="showcase-industries/biotech-desktop.jpg" alt="HELIX BIO 生物科技官网" width="100%" /></a> | <a href="showcase-industries/logistics-desktop.jpg"><img src="showcase-industries/logistics-desktop.jpg" alt="HANSEATIC 全球物流官网" width="100%" /></a> |
+| <a href="showcase-industries/consulting-desktop.webp"><img src="showcase-industries/consulting-desktop.webp" alt="MERIDIAN 咨询官网" width="100%" /></a> | <a href="showcase-industries/biotech-desktop.webp"><img src="showcase-industries/biotech-desktop.webp" alt="HELIX BIO 生物科技官网" width="100%" /></a> | <a href="showcase-industries/logistics-desktop.webp"><img src="showcase-industries/logistics-desktop.webp" alt="HANSEATIC 全球物流官网" width="100%" /></a> |
 | **MERIDIAN** · 战略 / 组织 / 增长 | **HELIX BIO** · 肿瘤 / 免疫管线 | **HANSEATIC** · 海运 / 清关 / 末端 |
 | 编号索引 · 数字写进句子 · 细线表格 | 文件元数据 · 管线矩阵 · 图版与文献 | 杂志报头 · 全幅港口图 · 航程日志 |
 | [HTML 源码](showcase-industries/consulting.html) | [HTML 源码](showcase-industries/biotech.html) | [HTML 源码](showcase-industries/logistics.html) |
 
 本地打开 [showcase-industries/compare-more.html](showcase-industries/compare-more.html) 查看这三套的并排对比。
 
-> 六个方向来自 [showcase-styles](showcase-styles/) 的四组风格实验：Brutalist、Maximalist Collage、Space-age Technical、Swiss Index。
+> 六套行业案例覆盖 Brutalist、Maximalist Collage、Space-age Technical、Swiss Index 等视觉语言，并各自重新组织版式骨架。
 
 > 示例图片为 Unsplash 授权占位图，仅用于设计演示；真实项目会使用客户实拍或明确标注的示意图。
 
@@ -279,6 +279,7 @@ Gemini / Antigravity、Claude Code、Cursor、Codex，以及其他遵循 Agent S
 ```text
 b2b-website-builder-skill/
 ├── SKILL.md                      # 总控编排：阶段定义、闸门与不可违背规则
+├── NOTICE                        # 第三方字体与演示图片授权
 ├── references/                   # 按阶段加载的操作手册
 │   ├── 01-company-research.md    # 事实核查与证据分级
 │   ├── 02-sitemap-content.md     # 站点地图、搜索词 / GEO 意图映射
@@ -297,6 +298,7 @@ b2b-website-builder-skill/
 │   ├── style-tile.template.html  # 纯对比器外壳（无共享页面 CSS）
 │   ├── pages/                    # 整页参考实现
 │   └── astro/                    # Astro 工程与 RFQ Worker 起始模板
+├── showcase-industries/          # 六套行业设计案例（演示，不是模板）
 └── scripts/
     ├── check_facts.mjs
     ├── check_assets.mjs
@@ -323,7 +325,7 @@ node scripts/check_aesthetics.mjs --url http://localhost:4321 --start "npm run p
 
 # 克隆 / 模板检测
 node scripts/check_design_variation.mjs --url http://localhost:4321 --pages / \
-  --against docs/showcase,demo-preview --stage site --out .site-brief/design-review
+  --against docs/showcase --stage site --out .site-brief/design-review
 
 # 完整验收
 bash scripts/run_verification.sh --project . --url http://localhost:4321 --start "npm run preview"

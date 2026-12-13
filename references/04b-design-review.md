@@ -19,7 +19,7 @@ node <skill>/scripts/check_aesthetics.mjs \
   --pages /,/products/,/about/
 node <skill>/scripts/check_design_variation.mjs \
   --url http://localhost:4321 --pages / \
-  --against <skill>/docs/showcase,<skill>/demo-preview \
+  --against <skill>/docs/showcase \
   --history .site-brief/../design-history --genome .site-brief/design-genome.json \
   --stage site --out .site-brief/design-review
 ```

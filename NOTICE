@@ -1,0 +1,32 @@
+B2B Website Builder Skill
+Copyright (c) 2026 Beansmile
+
+The MIT License in LICENSE covers the source code and documentation in this
+repository. The following third-party assets are included under their own
+licenses.
+
+Fonts
+-----
+The following fonts are bundled in `templates/astro/public/fonts/` and
+`showcase-industries/fonts/` and are licensed under the SIL Open Font
+License, Version 1.1:
+
+- Inter and Inter Tight — Copyright 2020 The Inter Project Authors
+  (https://github.com/rsms/inter)
+- JetBrains Mono — Copyright 2020 The JetBrains Mono Project Authors
+  (https://github.com/JetBrains/JetBrainsMono)
+- Instrument Serif — Copyright 2022 The Instrument Serif Project Authors
+  (https://github.com/Instrument/instrument-serif)
+
+Full license texts are included alongside the font files as `OFL.txt`,
+`OFL-instrument-serif.txt`, and `OFL-jetbrains-mono.txt`.
+
+Demo photography
+----------------
+The photographs in `showcase-industries/assets/` and the screenshots derived
+from them are Unsplash-licensed stand-in imagery, used for design demonstration
+only. They are not client work. Unsplash License:
+https://unsplash.com/license
+
+Brand names, copy, figures, and case studies in `showcase-industries/` and
+`docs/showcase/` are fictional demo content.

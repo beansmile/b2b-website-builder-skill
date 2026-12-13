@@ -27,7 +27,6 @@ contract.** The layout contract is the project's `design-genome.json`, derived p
 Do **not** copy the markup, class list, or section order of:
 
 - `docs/showcase/*.html` (these are capability demos, not templates)
-- `demo-preview/index.html` (a verification artifact)
 - any previous client project
 - a `templates/pages/*.astro` recipe's section order
 
@@ -188,7 +187,7 @@ Run before showing tiles (Gate 3) and again after the build (P4.5):
 ```bash
 node <skill>/scripts/check_design_variation.mjs \
   --candidate .site-brief/style-tiles/index.html \
-  --against <skill>/docs/showcase,<skill>/demo-preview \
+  --against <skill>/docs/showcase \
   --history .site-brief/../design-history \
   --stage tile \
   --out .site-brief/design-review
@@ -203,7 +202,7 @@ For a built site:
 ```bash
 node <skill>/scripts/check_design_variation.mjs \
   --url http://localhost:4321 --pages / \
-  --against <skill>/docs/showcase,<skill>/demo-preview \
+  --against <skill>/docs/showcase \
   --history .site-brief/../design-history \
   --genome .site-brief/design-genome.json \
   --stage site \

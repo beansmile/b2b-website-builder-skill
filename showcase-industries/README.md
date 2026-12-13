@@ -20,7 +20,6 @@ cd showcase-industries
 python3 -m http.server 8790
 ```
 
-- Contact sheet: <http://localhost:8790/index.html> (if present) or open either comparison viewer.
 - Set 1: [compare.html](compare.html) — A / B / C
 - Set 2: [compare-more.html](compare-more.html) — D / E / F
 - Direct pages: `architecture.html`, `industrial.html`, `saas.html`, `consulting.html`, `biotech.html`, `logistics.html`
@@ -55,13 +54,13 @@ Directory-wide variation: **100/100, 0 sibling cloners**.
 
 ```bash
 # aesthetic
-node scripts/check_aesthetics.mjs --url http://localhost:8790 --pages /architecture.html --out showcase-industries/review-architecture
+node scripts/check_aesthetics.mjs --url http://localhost:8790 --pages /architecture.html --out /tmp/showcase-review-architecture
 
 # anti-clone, per page
 node scripts/check_design_variation.mjs --candidate showcase-industries/biotech.html \
-  --against docs/showcase,demo-preview \
+  --against docs/showcase \
   --genome showcase-industries/design-genome-all.json --direction E \
-  --stage site --out showcase-industries/review-biotech
+  --stage site --out /tmp/showcase-review-biotech
 
 # anti-clone, all six siblings
 node scripts/check_design_variation.mjs --candidate showcase-industries \
@@ -70,14 +69,12 @@ node scripts/check_design_variation.mjs --candidate showcase-industries \
 
 ## Build
 
-```bash
-python3 build_v2.py          # six pages
-python3 build_compare.py     # compare.html
-python3 build_compare_more.py
-```
+The HTML is checked in prebuilt; there are no demo build scripts to run. Styles for the four shared
+directions live in `directions/*.css`. Biotech and logistics have their own dossier/documentary CSS
+in the same folder.
 
-Styles for the four shared directions live in `directions/*.css`. Biotech and logistics have their own dossier/documentary CSS in the same folder.
-
-Fonts are Inter, Inter Tight, JetBrains Mono and Instrument Serif, served locally from `fonts/`.
+Images are WebP. Fonts are Inter, Inter Tight, JetBrains Mono and Instrument Serif, served locally
+from `fonts/`; their OFL license texts are in the same folder.
 
 > Demo photography is licensed Unsplash stand-in, not client work. Brands and copy are fictional.
+> These pages are capability demos, not templates — do not copy their markup or section order.

@@ -27,8 +27,8 @@ P1 Facts ─[Gate 1]─▶ P2 Sitemap & SEO/GEO ─[Gate 2]─▶ P3 Visual & Mo
 2. **No template cloning.** Presets are grammars, and `templates/pages/*` are worked examples — not
    layout contracts. Every project must write `.site-brief/design-genome.json`, derive its own
    section rhythm, and clear `scripts/check_design_variation.mjs` before Gate 3 and again in P4.5.
-   Never copy the markup, class list, section order, or demo copy of `docs/showcase/*`,
-   `demo-preview/*`, or a previous client site.
+   Never copy the markup, class list, section order, or demo copy of `docs/showcase/*`
+   or a previous client site.
 3. **Stop at gates.** After P1, P2, P3, and **before P6 Cloudflare deployment** (Gate 4), present
    the deliverable / authorization prompt, list open questions, and **end the turn**. Continue only
    after explicit user/client approval. Record approvals in `.site-brief/decisions.md` (date + what
@@ -154,7 +154,7 @@ Build, preview, and run the aesthetic + anti-clone gates:
 node <skill>/scripts/check_aesthetics.mjs --url http://localhost:4321 \
   --start "npm run preview" --out .site-brief/design-review --pages / --min-score 85
 node <skill>/scripts/check_design_variation.mjs --url http://localhost:4321 --pages / \
-  --against <skill>/docs/showcase,<skill>/demo-preview \
+  --against <skill>/docs/showcase \
   --history .site-brief/../design-history --genome .site-brief/design-genome.json --direction C --stage site \
   --out .site-brief/design-review
 node <skill>/scripts/check_page_architecture.mjs --brief .site-brief --url http://localhost:4321 \

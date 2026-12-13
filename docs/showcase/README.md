@@ -3,8 +3,8 @@
 These three files demonstrate the *ceiling* of the visual system. They are **not** a layout
 library and must not be copied into a client project.
 
-Observed failure mode (Dec 2026): a generated "woodwork atelier" site was served from
-`demo-preview/index.html` almost verbatim — identical markup skeleton, identical composition
+Observed failure mode (Dec 2026): a generated "woodwork atelier" site reused
+`02-editorial-atelier.html` almost verbatim — identical markup skeleton, identical composition
 sequence (`hero-editorial → proof-band → gallery-stagger → image-split → bento → project-index →
 visual-band`), identical demo sentences. The only thing that changed was a few labels. That is a
 reskin, not a design.
@@ -20,7 +20,7 @@ Rules:
 
    ```bash
    node scripts/check_design_variation.mjs \
-     --candidate <page.html> --against docs/showcase,demo-preview --stage site
+     --candidate <page.html> --against docs/showcase --stage site
    ```
 
    A candidate cloned from these files fails N1/N2/N3/N4.
