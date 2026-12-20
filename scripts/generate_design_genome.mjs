@@ -95,47 +95,43 @@ const ALL_PRESETS = fs
   .map((f) => JSON.parse(fs.readFileSync(path.join(GENOME_DIR, f), 'utf8')))
   .reduce((acc, p) => ({ ...acc, [p.preset]: p }), {});
 
+const ALL_MANUFACTURING_PRESETS = ['engineering-precision', 'global-trade', 'editorial-atelier'];
+
+// Traditional manufacturing exporters only. Every segment draws from the same three
+// manufacturing design grammars; precedence controls the seeded anchor rotation.
 const INDUSTRY_PRESETS = {
-  furniture: ['editorial-atelier', 'calm-authority', 'engineering-precision', 'modern-product'],
-  architecture: ['editorial-atelier', 'calm-authority', 'engineering-precision', 'modern-product'],
-  spatial: ['editorial-atelier', 'calm-authority', 'engineering-precision', 'modern-product'],
-  hospitality: ['editorial-atelier', 'calm-authority', 'modern-product'],
-  industrial: ['engineering-precision', 'editorial-atelier', 'global-trade', 'dark-tech-platform'],
-  manufacturing: ['engineering-precision', 'editorial-atelier', 'global-trade', 'dark-tech-platform'],
-  hardware: ['engineering-precision', 'modern-product', 'dark-tech-platform', 'global-trade'],
-  energy: ['engineering-precision', 'editorial-atelier', 'dark-tech-platform'],
-  saas: ['modern-product', 'editorial-research', 'dark-tech-platform', 'calm-authority'],
-  software: ['modern-product', 'editorial-research', 'dark-tech-platform', 'calm-authority'],
-  tech: ['modern-product', 'editorial-research', 'dark-tech-platform', 'calm-authority'],
-  ai: ['dark-tech-platform', 'editorial-research', 'modern-product'],
-  devtools: ['dark-tech-platform', 'editorial-research', 'modern-product'],
-  security: ['dark-tech-platform', 'editorial-research', 'modern-product'],
-  consulting: ['calm-authority', 'editorial-research', 'modern-product'],
-  finance: ['calm-authority', 'editorial-research', 'modern-product'],
-  legal: ['calm-authority', 'editorial-research', 'modern-product'],
-  medical: ['calm-authority', 'editorial-research', 'modern-product'],
-  export: ['global-trade', 'engineering-precision', 'calm-authority', 'editorial-atelier'],
-  logistics: ['global-trade', 'engineering-precision', 'calm-authority', 'editorial-atelier'],
+  industrial: ['engineering-precision', 'global-trade', 'editorial-atelier'],
+  machinery: ['engineering-precision', 'global-trade', 'editorial-atelier'],
+  equipment: ['engineering-precision', 'global-trade', 'editorial-atelier'],
+  precision: ['engineering-precision', 'global-trade', 'editorial-atelier'],
+  components: ['engineering-precision', 'global-trade', 'editorial-atelier'],
+  hardware: ['engineering-precision', 'global-trade', 'editorial-atelier'],
+  automotive: ['engineering-precision', 'global-trade', 'editorial-atelier'],
+  electronics: ['engineering-precision', 'global-trade', 'editorial-atelier'],
+  'new-energy': ['engineering-precision', 'global-trade', 'editorial-atelier'],
+  manufacturing: ['engineering-precision', 'global-trade', 'editorial-atelier'],
   oem: ['global-trade', 'engineering-precision', 'editorial-atelier'],
-  research: ['editorial-research', 'calm-authority', 'dark-tech-platform'],
-  biotech: ['editorial-research', 'calm-authority', 'modern-product'],
+  odm: ['global-trade', 'engineering-precision', 'editorial-atelier'],
+  export: ['global-trade', 'engineering-precision', 'editorial-atelier'],
+  packaging: ['global-trade', 'engineering-precision', 'editorial-atelier'],
+  furniture: ['editorial-atelier', 'engineering-precision', 'global-trade'],
+  materials: ['editorial-atelier', 'engineering-precision', 'global-trade'],
+  'building-materials': ['editorial-atelier', 'engineering-precision', 'global-trade'],
+  lighting: ['editorial-atelier', 'engineering-precision', 'global-trade'],
+  'consumer-goods': ['editorial-atelier', 'global-trade', 'engineering-precision'],
 };
 
 function presetsForIndustry(industry) {
   for (const [key, list] of Object.entries(INDUSTRY_PRESETS)) {
     if (industry.includes(key)) return list;
   }
-  return ['modern-product', 'editorial-research', 'calm-authority', 'engineering-precision'];
+  return ALL_MANUFACTURING_PRESETS;
 }
 
 /* ------------------------------------------------------------------ pools */
 const HEROES = {
   'engineering-precision': ['diagram-led', 'asymmetric-split-7-5', 'index-led', 'product-ui-canvas'],
-  'calm-authority': ['editorial-type-only', 'asymmetric-split-7-5', 'index-led', 'bottom-anchored-overlay'],
-  'modern-product': ['product-ui-canvas', 'asymmetric-split-7-5', 'index-led', 'bottom-anchored-overlay'],
   'global-trade': ['bottom-anchored-overlay', 'asymmetric-split-7-5', 'diagram-led', 'index-led'],
-  'dark-tech-platform': ['asymmetric-split-7-5', 'product-ui-canvas', 'diagram-led', 'video-loop'],
-  'editorial-research': ['editorial-type-only', 'index-led', 'asymmetric-split-7-5', 'diagram-led'],
   'editorial-atelier': ['full-bleed-image', 'bottom-anchored-overlay', 'index-led', 'carousel'],
 };
 
@@ -153,72 +149,48 @@ const HERO_COMP = {
 
 const TYPE_PAIRS = {
   'engineering-precision': ['grotesk+inter', 'condensed-grotesk+inter', 'serif+mono', 'humanist+mono'],
-  'calm-authority': ['editorial-serif+inter', 'serif+mono', 'humanist+mono', 'grotesk+inter'],
-  'modern-product': ['grotesk+inter', 'condensed-grotesk+inter', 'humanist+mono', 'editorial-serif+inter'],
   'global-trade': ['humanist+mono', 'grotesk+inter', 'condensed-grotesk+inter', 'editorial-serif+inter'],
-  'dark-tech-platform': ['grotesk+inter', 'serif+mono', 'condensed-grotesk+inter', 'humanist+mono'],
-  'editorial-research': ['editorial-serif+inter', 'serif+mono', 'humanist+mono', 'grotesk+inter'],
   'editorial-atelier': ['editorial-serif+inter', 'serif+mono', 'grotesk+inter', 'humanist+mono'],
 };
 
 const GRIDS = ['12-col-asymmetric', '16-col-modular', 'baseline-editorial', 'full-bleed-stack', 'bento-modular', 'two-rail', 'offset-marginalia'];
 const PROOFS = ['hairline-metrics', 'spec-table', 'cert-wall', 'timeline', 'quote-led', 'data-chart', 'before-after', 'process-diagram', 'material-swatch'];
-const MEDIA = ['full-bleed', 'frameless-placard', 'duotone', 'plate-grid', 'ui-canvas', 'diagram', 'mixed'];
+const MEDIA = ['full-bleed', 'frameless-placard', 'duotone', 'plate-grid', 'diagram', 'mixed'];
 const NAVS = ['overlay-transparent', 'sticky-split', 'minimal-top', 'utility-bar'];
 const FOOTERS = ['masthead+columns', 'statement+contact', 'index+legal', 'watermark'];
 const VOICES = ['engineer-precise', 'editorial-restrained', 'founder-letter', 'field-report', 'spec-sheet', 'buyer-guide'];
-const FAMILIES = ['editorial-frameless', 'soft-product', 'technical-industrial', 'warm-institutional'];
-const GEOMETRIES = ['sharp-0-2', 'soft-12-24', 'warm-2-8', 'frameless-0', 'technical-0-2'];
-const LABELS = ['none', 'sentence-kicker', 'mono-spec', 'pill-badge'];
-const BADGES = ['none', 'museum-placard', 'figure-note', 'placeholder-only'];
-const CARDS = ['frameless-plate', 'hairline-row', 'soft-bento', 'table', 'mixed'];
+const FAMILIES = ['editorial-frameless', 'technical-industrial', 'export-trade'];
+const GEOMETRIES = ['sharp-0-2', 'warm-2-8', 'frameless-0', 'technical-0-2'];
+const LABELS = ['none', 'sentence-kicker', 'mono-spec'];
+const BADGES = ['none', 'museum-placard', 'figure-note'];
+const CARDS = ['frameless-plate', 'hairline-row', 'table', 'mixed'];
 const FAMILY_DEFAULTS = {
   'editorial-frameless': { geometry: 'frameless-0', label_policy: 'none', image_badge_policy: 'museum-placard', card_model: 'frameless-plate' },
-  'soft-product': { geometry: 'soft-12-24', label_policy: 'pill-badge', image_badge_policy: 'none', card_model: 'soft-bento' },
   'technical-industrial': { geometry: 'technical-0-2', label_policy: 'mono-spec', image_badge_policy: 'figure-note', card_model: 'table' },
-  'warm-institutional': { geometry: 'warm-2-8', label_policy: 'sentence-kicker', image_badge_policy: 'museum-placard', card_model: 'hairline-row' },
+  'export-trade': { geometry: 'sharp-0-2', label_policy: 'sentence-kicker', image_badge_policy: 'museum-placard', card_model: 'hairline-row' },
 };
 const MODELS = ['monograph', 'spec-dossier', 'problem-to-proof', 'product-led', 'case-index', 'field-notes', 'dispatch-log', 'atelier-process', 'comparison-led'];
 
 const SIGNATURES = {
   'engineering-precision': ['technical drawing + tolerance rail', 'interactive spec selector', 'material test coupon rack', 'line-side process animation'],
-  'calm-authority': ['credentials dossier', 'case outcome ledger', 'regulatory jurisdiction map'],
-  'modern-product': ['live product UI canvas', 'workflow animation', 'pricing/deployment configurator', 'API playground snapshot'],
-  'global-trade': ['route / coverage map', 'port-to-door tracker', 'certification passport'],
-  'dark-tech-platform': ['live telemetry panel', 'architecture topology map', 'latency budget chart', 'terminal-style command rail'],
-  'editorial-research': ['lab notebook / paper plate', 'citation index', 'experiment timeline'],
+  'global-trade': ['route / coverage map', 'port-to-door shipment tracker', 'compliance & certification passport'],
   'editorial-atelier': ['material swatch rack', 'detail study index', '1:1 mockup log', 'project monograph'],
 };
 
 const INDUSTRY_SECTIONS = {
-  furniture: ['proof-band', 'gallery-stagger', 'image-split', 'pinned-story', 'horizontal-rail', 'project-index', 'process-rail', 'spec-table', 'editorial-split', 'dark-statement'],
-  spatial: ['proof-band', 'gallery-stagger', 'image-split', 'pinned-story', 'horizontal-rail', 'project-index', 'process-rail', 'spec-table', 'dark-statement'],
-  industrial: ['proof-band', 'bento', 'process-rail', 'spec-table', 'horizontal-rail', 'image-split', 'dashboard-panel', 'dark-statement'],
-  manufacturing: ['proof-band', 'bento', 'process-rail', 'spec-table', 'horizontal-rail', 'image-split', 'dashboard-panel', 'dark-statement'],
-  hardware: ['proof-band', 'bento', 'spec-table', 'horizontal-rail', 'image-split', 'dashboard-panel', 'dark-statement'],
-  energy: ['proof-band', 'bento', 'process-rail', 'spec-table', 'dashboard-panel', 'image-band', 'dark-statement'],
-  saas: ['proof-band', 'bento', 'spec-table', 'image-split', 'dashboard-panel', 'horizontal-rail', 'editorial-split', 'dark-statement'],
-  software: ['proof-band', 'bento', 'spec-table', 'image-split', 'dashboard-panel', 'horizontal-rail', 'editorial-split', 'dark-statement'],
-  tech: ['proof-band', 'bento', 'spec-table', 'image-split', 'dashboard-panel', 'horizontal-rail', 'editorial-split', 'dark-statement'],
-  ai: ['proof-band', 'bento', 'spec-table', 'dashboard-panel', 'image-band', 'pinned-story', 'dark-statement'],
-  devtools: ['proof-band', 'bento', 'spec-table', 'dashboard-panel', 'horizontal-rail', 'dark-statement'],
-  security: ['proof-band', 'bento', 'spec-table', 'dashboard-panel', 'trust-wall', 'dark-statement'],
-  consulting: ['proof-band', 'process-rail', 'editorial-split', 'trust-wall', 'gallery-stagger', 'spec-table', 'dark-statement'],
-  finance: ['proof-band', 'process-rail', 'editorial-split', 'trust-wall', 'spec-table', 'dark-statement'],
-  legal: ['proof-band', 'process-rail', 'editorial-split', 'trust-wall', 'spec-table', 'dark-statement'],
-  medical: ['proof-band', 'process-rail', 'editorial-split', 'trust-wall', 'spec-table', 'dark-statement'],
-  export: ['proof-band', 'bento', 'spec-table', 'trust-wall', 'horizontal-rail', 'image-split', 'dark-statement'],
-  logistics: ['proof-band', 'bento', 'spec-table', 'trust-wall', 'horizontal-rail', 'image-band', 'dark-statement'],
-  oem: ['proof-band', 'bento', 'spec-table', 'trust-wall', 'horizontal-rail', 'image-split', 'dark-statement'],
-  research: ['proof-band', 'process-rail', 'editorial-split', 'gallery-stagger', 'trust-wall', 'dark-statement'],
-  biotech: ['proof-band', 'process-rail', 'editorial-split', 'gallery-stagger', 'trust-wall', 'dark-statement'],
+  industrial: ['proof-band', 'bento', 'process-rail', 'spec-table', 'horizontal-rail', 'image-split', 'trust-wall', 'image-band', 'dark-statement'],
+  manufacturing: ['proof-band', 'bento', 'process-rail', 'spec-table', 'horizontal-rail', 'image-split', 'trust-wall', 'image-band', 'dark-statement'],
+  oem: ['proof-band', 'bento', 'spec-table', 'trust-wall', 'horizontal-rail', 'image-split', 'process-rail', 'dark-statement'],
+  export: ['proof-band', 'bento', 'spec-table', 'trust-wall', 'horizontal-rail', 'image-split', 'process-rail', 'dark-statement'],
+  furniture: ['proof-band', 'gallery-stagger', 'image-split', 'pinned-story', 'horizontal-rail', 'project-index', 'process-rail', 'spec-table', 'image-band', 'dark-statement'],
+  materials: ['proof-band', 'gallery-stagger', 'image-split', 'pinned-story', 'horizontal-rail', 'spec-table', 'process-rail', 'image-band', 'dark-statement'],
 };
 
 function sectionsForIndustry(industry) {
   for (const [key, list] of Object.entries(INDUSTRY_SECTIONS)) {
     if (industry.includes(key)) return list;
   }
-  return ['proof-band', 'bento', 'process-rail', 'spec-table', 'gallery-stagger', 'editorial-split', 'trust-wall', 'dark-statement'];
+  return ['proof-band', 'bento', 'process-rail', 'spec-table', 'gallery-stagger', 'image-split', 'trust-wall', 'image-band', 'dark-statement'];
 }
 
 const ARCS = {
@@ -351,8 +323,7 @@ function buildRhythm({ rng, model, heroComp, pool, proofDevice, mediaTreatment }
 
   const mediaSections = ['gallery-stagger', 'image-split', 'image-band', 'horizontal-rail', 'pinned-story', 'split-compare'];
   if (!rhythm.some((id) => mediaSections.includes(id))) {
-    const preferred = mediaTreatment === 'ui-canvas' ? 'horizontal-rail'
-      : mediaTreatment === 'diagram' ? 'image-split'
+    const preferred = mediaTreatment === 'diagram' ? 'image-split'
       : mediaTreatment === 'full-bleed' ? 'image-band'
       : 'gallery-stagger';
     const mediaPool = pool.filter((id) => mediaSections.includes(id));

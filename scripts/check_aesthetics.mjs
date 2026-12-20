@@ -430,7 +430,7 @@ function evaluatePage(m, mobile, page) {
   if (m.h1Size > 0 && m.typeRatio < 3.0) blockers.push(`A3 type scale: H1/body = ${m.typeRatio.toFixed(2)}× (<3.0)`);
   else if (m.h1Size > 0 && m.typeRatio < 3.2) advisories.push(`A3 type scale: ${m.typeRatio.toFixed(2)}× (target ≥3.2)`);
 
-  const cardLimit = m.family === 'soft-product' ? 16 : m.family === 'editorial-frameless' ? 4 : 8;
+  const cardLimit = m.family === 'editorial-frameless' ? 4 : 8;
   if (m.cards > cardLimit) blockers.push(`A4 card flood: ${m.cards} card-chrome elements (>${cardLimit} for ${m.family || 'default'})`);
   else if (m.cards > Math.max(4, cardLimit - 4)) advisories.push(`A4 card chrome: ${m.cards} elements (target ≤${Math.max(4, cardLimit - 4)})`);
 
@@ -494,7 +494,7 @@ function evaluatePage(m, mobile, page) {
     advisories.push(`V5 text-wall: ${m.maxConsecutiveTextSections} consecutive sections with no visual anchor (max 2)`);
   }
 
-  const radiusLimit = m.family === 'soft-product' ? 0.25 : 0.15;
+  const radiusLimit = 0.15;
   if (m.radiusFlood > radiusLimit) advisories.push(`A7 radius flood: ${(m.radiusFlood * 100).toFixed(0)}% of elements ≥12px (target <${Math.round(radiusLimit * 100)}% for ${m.family || 'default'})`);
   if (m.harshBorders > 0) advisories.push(`A8 harsh borders: ${m.harshBorders} section border(s) >2.2:1`);
   if (m.glass > 2) advisories.push(`A9 glass surfaces: ${m.glass} (target ≤2)`);
@@ -512,11 +512,8 @@ function evaluatePage(m, mobile, page) {
   // C1–C4: chrome scale. A grand hero with a 64px nav and a 34px footer is the classic "虎头蛇尾".
   const desktop = (m.viewportWidth || 1440) >= 1024;
   if (desktop && m.headerHeight > 0) {
-    const softChrome = m.family === 'soft-product';
-    const blockH = softChrome ? 56 : 64;
-    const targetH = softChrome ? 64 : 80;
-    if (m.headerHeight < blockH) blockers.push(`C1 header height: ${Math.round(m.headerHeight)}px (<${blockH}px; target ≥${targetH}px)`);
-    else if (m.headerHeight < targetH) advisories.push(`C1 header height: ${Math.round(m.headerHeight)}px (target ${targetH}–96px)`);
+    if (m.headerHeight < 64) blockers.push(`C1 header height: ${Math.round(m.headerHeight)}px (<64px; target ≥80px)`);
+    else if (m.headerHeight < 80) advisories.push(`C1 header height: ${Math.round(m.headerHeight)}px (target 80–96px)`);
   }
   if (desktop && m.footerHeight > 0) {
     if (m.footerHeight < 240) blockers.push(`C2 footer height: ${Math.round(m.footerHeight)}px (<240px; target ≥320px with masthead/contact)`);

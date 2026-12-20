@@ -5,9 +5,8 @@ human design studio. This file is a **craft bar**, not a single visual style. Th
 chosen in `03-visual-direction.md §3.3` determines which principles dominate:
 
 - **Editorial / Frameless** → whitespace, serif scale, image pacing, optical typography.
-- **Soft Product / Floating** → soft depth, layered surfaces, motion, product-canvas composition.
 - **Technical / Industrial** → grid discipline, hairline data, density, drawing precision.
-- **Warm Institutional** → calm surfaces, narrative pacing, credential weight, restraint.
+- **Export / Trade** → calm proof bands, certification weight, trade-term clarity, restrained chrome.
 
 Do not apply one family's rules as universal law. The red lines (contrast, responsive, no clipping,
 facts, no AI tropes) are in `03-visual-direction.md §3.1`; everything below is craft guidance that
@@ -16,12 +15,11 @@ must be adapted, not copied.
 ## 1. Grid Discipline (family-specific, not one universal grid)
 - **Editorial / Technical:** strict asymmetric grid (`7/5`, `5/7`, `8/4`, `4/8`) with generous outer
   margins (`--container-pad: clamp(1.25rem, 4.5vw, 3.5rem)`). Crowded edges signal anxiety.
-- **Soft Product:** a centered 12-column canvas with a wide product field is valid; asymmetry can
-  come from a floating pill nav and a large UI canvas rather than from text columns.
-- **Warm Institutional:** 12-column but calmer; consistent left alignment and fewer grid breaks.
-- **Vignelli hairlines:** a tool, not a law. Hairline rules suit editorial/technical families; soft
-  product may use soft shadows and surface separation instead. If a border is the first thing the eye
-  notices, lower its contrast or remove it.
+- **Export / Trade:** 12-column but calmer; consistent left alignment, hairline proof rows, fewer
+  cosmetic grid breaks and no playful pills.
+- **Vignelli hairlines:** a tool, not a law. Hairline rules suit editorial/technical/export families;
+  depth comes from surface shifts, not drop shadows. If a border is the first thing the eye notices,
+  lower its contrast or remove it.
 - **One earned grid break**: break the grid intentionally at most once per page (full-bleed hero,
   edge-bleed visual, staggered gallery, or a full-width product canvas).
 
@@ -51,7 +49,7 @@ must be adapted, not copied.
 ## 4. Perceptual Color & Materiality (60-30-10 + Tinted Neutrals)
 - **Never use pure `#000000` or dead neutral grays**: Always tint light and dark neutrals slightly
   toward the brand's color temperature (warm stone/espresso for architectural, furniture, or
-  heritage brands; cool ink-slate for engineering, SaaS, or maritime brands) using `oklch()` or
+  heritage brands; cool ink-slate for engineering, hardware, or maritime/export brands) using `oklch()` or
   `color-mix()` so surfaces read like tactile materials (travertine, paper, anodized aluminum,
   smoked glass).
 - **60-30-10 rule**: 60% calm primary canvas, 30% recessed alt or deep anchor surface, ≤ 10% brand
@@ -64,10 +62,9 @@ must be adapted, not copied.
 - **CTA pairing**: Pair **one** solid primary CTA with a **minimal underlined text secondary action**
   (`Explore Global Projects —`) rather than two competing boxed buttons side by side. Keep button
   labels in calm sentence case (reserve uppercase strictly for tiny `11–12px` tracked labels).
-- **Tables follow the family**: technical/editorial use horizontal `1px` rules and no vertical grid;
-  soft product may use a filled table or a comparison card with soft row separators; warm
-  institutional uses restrained hairlines. Always use `tabular-nums` and a readable cell rhythm.
-  Never use a heavy grid cage just because it is a table.
+- **Tables follow the family**: technical/export use horizontal `1px` rules and no vertical grid;
+  editorial uses restrained hairlines and generous row padding. Always use `tabular-nums` and a
+  readable cell rhythm. Never use a heavy grid cage just because it is a table.
 - **Tactile form inputs**: Slightly recessed/clean surface, `1px` border with crisp focus ring,
   `12–14px` vertical padding, clear accessible labels above each field.
 - **Institutional header (not a petting-zoo bar)**: Desktop height `80–96px` (overlay `96px`,
@@ -87,19 +84,18 @@ must be adapted, not copied.
 
 ## 6. De-Boxed Media, Visual Quota & One Domain Signature Detail
 - **Media treatment follows the family**: editorial uses frameless plates (`0–2px`) with museum
-  placards; soft product may use a 12–24px rounded product canvas or screenshot; technical uses
+  placards; export uses framed documentary factory/port plates with hairline captions; technical uses
   technical drawings, macro photography, and figure notes. Never trap editorial photos inside white
-  bordered boxes with heavy drop shadows, and never force a product screenshot into an industrial
-  `SHOT XX` frame.
+  bordered boxes with heavy drop shadows, and never fake factory imagery with UI mockups.
 - **Visual density floor (Anti-Dryness)**: Every Home page and Style Tile must carry **3–5
-  dedicated visual/media moments** (~35–45% visual area) across **all** industries — never stack
-  more than 2 text/table-only sections consecutively. For SaaS, AI, and consulting sites without
-  factory photography, fill visual slots with product UI canvases, tonally unified scenario
-  photography, publication covers, and full-bleed atmospheric visual bands (see `03 §6c`).
+  dedicated visual/media moments** (~35–45% visual area) across **all** manufacturing segments —
+  never stack more than 2 text/table-only sections consecutively. Fill visual slots with real
+  factory/product/QC photography, technical drawings, product plates, or tonally unified
+  documentary imagery (see `03 §6c`); never invent a factory photo.
 - **One signature moment per site**: Define one memorable, domain-authentic detail (never generic
-  purple gradients or floating 3D blobs) — e.g., a Ken Burns `1.1s` hero settle + subtle CSS
-  scroll-driven parallax (`@supports (animation-timeline: view())`), an interactive finish/spec
-  selector, or a bespoke technical SVG schematic.
+  purple gradients or floating 3D blobs) — e.g., an interactive spec/material selector, a
+  process-flow step-through, a tolerance/parameter table interaction, or a bespoke technical SVG
+  schematic.
 - **No template echo**: The page skeleton must be re-derived per project (see
   [03c-design-variation.md](03c-design-variation.md)). Reusing a preset's section order, a
   showcase's markup, or demo copy is a blocker even when the colours and fonts differ. Run

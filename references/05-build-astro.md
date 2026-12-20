@@ -1,8 +1,8 @@
 # P4 · Build (Astro + Tailwind)
 
-Goal: implement the approved sitemap, UI-ready content, frozen `DESIGN.md` / `tokens.css`,
-`.site-brief/ui-architecture/<page>.md` (section throughline, visual anchors, and Motion Intent),
-and motion budget — nothing more.
+Goal: implement the approved manufacturing-export sitemap (English default), UI-ready content,
+frozen `DESIGN.md` / `tokens.css`, `.site-brief/ui-architecture/<page>.md` (section throughline,
+visual anchors, and Motion Intent), and motion budget — nothing more.
 
 ## 1. Scaffold (in the project root, alongside `.site-brief/`)
 ```bash
@@ -46,10 +46,12 @@ different structure (e.g. a draggable before/after, a map canvas, a full-screen 
 write a new component rather than flattening the design to these five.
 
 ### 1.5 Compose the page from the genome (do not copy a finished page)
+> Note: sample copy inside `templates/pages/*` is Chinese to exercise CJK/LTR edge cases and is illustrative only. Default export sites ship reviewed English copy with `lang="en"`; translate or replace all sample copy from `facts.json`.
+
 Use [templates/pages/](../templates/pages/) as **worked examples only** (`home-industrial` for
-precision manufacturing, `home-atelier` for furniture / materials / spatial, `home-export` for
-export / logistics / OEM, `home-image-led` for carousel / video / overlay heroes when real
-photography exists; `product-detail` and `about` for inner pages). Your layout comes from
+precision manufacturing / equipment, `home-atelier` for furniture / building materials / design-led
+consumer goods, `home-export` for OEM/ODM export factories, `home-image-led` for carousel / video /
+overlay heroes when real factory photography exists; `product-detail` and `about` for inner pages). Your layout comes from
 `.site-brief/design-genome.json` and `ui-architecture/<page>.md`, not from the example's order.
 
 - Do **not** copy the recipe's import list or section order. Compose the page from the shipped
@@ -125,8 +127,12 @@ worker/rfq.ts              # only when the client has no backend (see 07-deploy-
 ```
 
 ## 4. Requirements checklist
+- **Language**: English is the default shipped locale at `/`; optional target languages use
+  prefixed routes (`/de/`, `/es/`, `/fr/`, `/ar/`, ...) with reciprocal `hreflang`. Only ship a
+  locale after qualified review — never ship unreviewed machine translation. Chinese is the
+  internal/client-review draft unless explicitly targeted.
 - **Semantics**: one `<h1>` per page, ordered headings, landmarks (`header/nav/main/footer`),
-  skip link to `#main`, `lang` attribute (`zh-CN` / `en`).
+  skip link to `#main`, correct `lang` attribute (`en`, or the target locale code).
 - **Top-level sections**: keep each page section as a direct `<main>` child. If you need an anchor id,
   insert a zero-height `<span id="...">` instead of wrapping the section in a `<div>` — the aesthetic
   gate measures top-level section compositions, and wrappers historically hid 6 of 8 sections. (The
@@ -145,25 +151,25 @@ worker/rfq.ts              # only when the client has no backend (see 07-deploy-
   Lighthouse and `check_assets.mjs` stay clean.
 - **Fonts**: self-hosted Latin variable faces ship in `public/fonts/` (`inter-latin-var.woff2`,
   `inter-tight-latin-var.woff2`, OFL licence) and are declared in `src/styles/fonts.css`; keep
-  them and preload both in `BaseLayout.astro`. CJK stays on the system stack. A subsetted CJK
-  display face is allowed only if it meets the budget in `03-visual-direction.md` §7
-  (≤ 60KB per weight, self-hosted `woff2`). Never reference a font family that is not either
-  self-hosted or present in the system stack — the fallback is a silent downgrade, not a variant.
+  them and preload both in `BaseLayout.astro`. For an optional CJK/Korean/Japanese/Arabic locale,
+  use a reviewed self-hosted face or the system stack; a subsetted CJK display face meets
+  `03-visual-direction.md` §7 (≤ 60KB per weight, self-hosted `woff2`). Never reference a font
+  family that is not either self-hosted or present in the system stack.
 - **Icons**: one set only (Lucide by default), 1.5px stroke, `currentColor`, `aria-hidden="true"`
   when decorative. No emoji, no mixed sets, no raster icons.
 - **Layout rhythm**: follow the composition vocabulary in `03-visual-direction.md` §5 — never two
   consecutive sections with the same composition, at most one card grid per page, at least one
   dark-surface section and one hairline/data treatment per page.
-- **Forms** (RFQ/contact): visible `<label>` per field, `required` + native validation, clear
-  error messages, success state, honeypot field for spam, privacy consent checkbox if collecting
-  personal data. Wire to the client's endpoint (own API/CRM, Formspree, or the bundled Cloudflare
-  Worker `worker/rfq.ts` + Turnstile + email/Feishu webhook when the client has no backend —
-  especially recommended for mainland CN reachability); never leave `action="#"`. If the Worker
-  option is chosen, follow `07-deploy-cloudflare.md` §5 — a static-only deploy cannot receive
-  submissions.
-- **SEO**: per-page title/description from `sitemap.md` (CJK ≤ 30/80 chars, Latin ≤ 60/155),
-  canonical, `hreflang` alternates for multilingual sites (self-referencing + reciprocal), OG/Twitter
-  tags with a real `og:image` file, `sitemap-index.xml`, `robots.txt`.
+- **Forms** (RFQ / OEM inquiry): visible `<label>` per field, `required` + native validation,
+  clear error messages, success state, honeypot field for spam, privacy consent checkbox if
+  collecting personal data. Ask for the buyer essentials: name, company, country, email, product /
+  model, quantity, message (keep optional fields optional). Wire to the client's endpoint (own
+  API/CRM, Formspree, or the bundled Cloudflare Worker `worker/rfq.ts` + Turnstile + email/webhook
+  when the client has no backend); never leave `action="#"`. If the Worker option is chosen, follow
+  `07-deploy-cloudflare.md` §5 — a static-only deploy cannot receive submissions.
+- **SEO**: per-page English title/description from `sitemap.md` (Latin ≤ 60/155 chars; CJK locale
+  ≤ 30/80), canonical, `hreflang` alternates for optional multilingual sites (self-referencing +
+  reciprocal), OG/Twitter tags with a real `og:image` file, `sitemap-index.xml`, `robots.txt`.
 - **GEO (AI search readiness)**:
   - **Static HTML first**: all copy, spec tables, and FAQs render in static HTML with zero JS
     required to read them.
@@ -184,11 +190,12 @@ worker/rfq.ts              # only when the client has no backend (see 07-deploy-
     crawlers (`GPTBot`, `Google-Extended`, `ClaudeBot`, `CCBot`…) disallowed. Flip
     `allowAiTraining` only with explicit client consent, and record that decision in `decisions.md`.
     The starter never ships a placeholder domain.
-- **Multilingual routing & root `/` redirect**: On prefixed multilingual sites (`/zh/`, `/en/`, ...),
-  **never** use `Astro.redirect()` inside a static `src/pages/index.astro` (Astro static mode cannot emit
-  HTTP 301 and malformed frontmatter leaks source text into `/`). Use `public/_redirects` (`/ /zh/ 302`)
-  plus a minimal HTML `<meta http-equiv="refresh" content="0;url=/zh/">` + canonical link fallback, and
-  pass explicit `homeHref={`/${locale}/`}` (and `localeLinks` when ≥ 3 languages) to `<Header>`.
+- **English root & optional locale routing**: Ship English at `/` by default — no redirect needed.
+  If the client chooses prefixed routes (`/en/`, `/de/`, ...), **never** use `Astro.redirect()`
+  inside a static `src/pages/index.astro` (Astro static mode cannot emit HTTP 301 and malformed
+  frontmatter leaks source text into `/`). Use `public/_redirects` (`/ /en/ 302`) plus a minimal
+  HTML `<meta http-equiv="refresh" content="0;url=/en/">` + canonical link fallback, and pass
+  explicit `homeHref={`/${locale}/`}` (and `localeLinks` when ≥ 3 languages) to `<Header>`.
   Workers Static Assets parses `_redirects` natively (301/302/303/307/308, splats, placeholders);
   it does **not** support query-string matching, 404 rewrites, or redirects for Worker-served routes,
   and caps at 2,000 static + 100 dynamic rules. See `07-deploy-cloudflare.md` §2.
@@ -197,13 +204,14 @@ worker/rfq.ts              # only when the client has no backend (see 07-deploy-
   and register them in `.site-brief/assets.json`. Any custom inline SVG placed in `<HeroSpec slot="drawing">`
   must use `var(--panel-ink)`, `var(--panel-accent)`, and `var(--panel-line)` (never `--color-ink-on-dark`
   inside light `editorial`/`product` panels).
-- **Chinese site eyebrow restraint**: On `zh-CN` pages, never paste decorative ALL-CAPS English preset
-  eyebrows (e.g. `RESEARCH NOTE · ...`, `PRODUCT FORMATS`, `PROCESS`) above every heading; cap eyebrows
-  at ≤ 2 per page and localize them to Chinese.
+- **Eyebrow restraint (all locales)**: never paste decorative ALL-CAPS English preset eyebrows
+  (e.g. `RESEARCH NOTE · ...`, `PRODUCT SHOWCASE`) above every heading; cap eyebrows at ≤ 2–3 per
+  page and localize them only for confirmed non-English locales.
 - **Cloudflare config**: configure `wrangler.jsonc` (`assets.directory = "./dist"`) and optional
   `public/_headers`; do **not** deploy yet (deployment waits for P5 + Gate 4 authorization).
-- **CN specifics**: ICP 备案号 in footer linking to beian.miit.gov.cn when hosting in mainland; avoid
-  Google Fonts/Maps (blocked) — self-host fonts, use AMap/Baidu or a static map image.
+- **Chinese-market exception**: only if the client explicitly targets mainland China or hosts
+  there, add ICP 备案号 in the footer linking to beian.miit.gov.cn and avoid Google Fonts/Maps
+  (self-host fonts, use AMap/Baidu or a static map image). Do not add ICP by default to an export site.
 - **Motion**: only `data-reveal` + token durations per 04-motion.md.
 - **Performance budget**: JS ≤ 50KB gz per page (excluding analytics), LCP image ≤ 200KB, no
   render-blocking third-party scripts.

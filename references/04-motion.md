@@ -8,32 +8,25 @@ Separate site-wide motion personality from page-level choreography so motion fee
 than sprinkled ad hoc during P4 coding:
 
 1. **Motion Foundation (Site-wide, frozen in `DESIGN.md` & `tokens.css`)**: Pick ONE motion
-   personality that matches the brand archetype:
+   personality that matches the manufacturing family:
    - **Precision Mechanical** (`engineering-precision`, `global-trade`): crisp, short settles
      (`--dur-fast: 140ms`, `--dur-reveal: 380ms`, `--reveal-distance: 8px`, sharp deceleration
      `cubic-bezier(0.2, 0.9, 0.3, 1)`). Zero floaty bounce.
-   - **Editorial Calm** (`editorial-atelier`, `calm-authority`, `editorial-research`): unhurried,
-     architectural settles (`--dur-fast: 200ms`, `--dur-reveal: 620ms`, `--reveal-distance: 14px`,
-     silky ease `cubic-bezier(0.22, 1, 0.36, 1)`), optional subtle image zoom `scale(1.03)` on hover.
-   - **Kinetic Dark Tech** (`dark-tech-platform`, `modern-product`): responsive interactive feedback
-     (`--dur-fast: 150ms`, `--dur-reveal: 440ms`, `--reveal-distance: 10px`, hairline border glow
-     shift + crisp state transitions).
+   - **Editorial Calm** (`editorial-atelier`): unhurried, architectural settles
+     (`--dur-fast: 200ms`, `--dur-reveal: 620ms`, `--reveal-distance: 14px`, silky ease
+     `cubic-bezier(0.22, 1, 0.36, 1)`), optional subtle image zoom `scale(1.03)` on hover.
 2. **Motion Intent (Per-section, recorded in `.site-brief/ui-architecture/<page>.md`)**: Before
    writing HTML/CSS in P4, state *why* each section moves (or stays static — e.g., dense spec tables
    and LCP hero text stay static; proof strip uses staggered reveal; gallery plates use hover settle).
 
-## 0.5 Industry Motion & Dark-Tech Isolation
-Do not apply dark-tech visuals or shader effects indiscriminately across industries:
-- **Software / AI / DevTools / Technical Hardware (`dark-tech-platform`, `modern-product`)**:
-  Dark-native canvases, subtle hairline border glows, telemetry pulses, or WebGL shader grounds
-  are allowed **only here** — capped at **≤ 4 WebGL contexts** per page with static mobile and
-  `prefers-reduced-motion` fallbacks.
-- **Manufacturing / Spatial / Consulting / Export / Service (`engineering-precision`,
-  `editorial-atelier`, `calm-authority`, `global-trade`, `editorial-research`)**:
-  Stay calm and tactile — zero WebGL shaders, zero floating particle canvases. Rely on real
-  photography, sharp typography, flat tinted surfaces, one hero entrance, and disciplined hover
-  micro-interactions: linked cards lift `2px`, framed photos zoom `scale(1.02–1.03)` inside
-  `overflow: hidden`, buttons step cleanly on hover and press on click.
+## 0.5 Manufacturing Motion Restraint
+Traditional manufacturing buyers care about tolerances, capacity and reliability, not spectacle:
+- Zero WebGL shaders, zero floating particle canvases, zero scroll-jacking on every manufacturing
+  direction. Stay calm and tactile: real photography, sharp typography, flat tinted surfaces, one
+  hero entrance, and disciplined hover micro-interactions (linked cards lift `2px`, framed photos
+  zoom `scale(1.02–1.03)` inside `overflow: hidden`, buttons step cleanly on hover and press).
+- The one signature moment should prove engineering or process (a spec/material selector, process
+  step-through, tolerance rail or schematic draw), never decorate a factory page.
 
 ## 1. Motion budget (write it into `visual-direction.md`)
 

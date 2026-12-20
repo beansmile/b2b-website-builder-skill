@@ -1,0 +1,104 @@
+{
+  "project": "KESTREL THERMAL — industrial equipment manufacturer",
+  "domain": "kestrel-thermal.example",
+  "industry": "industrial",
+  "goal": "design-showcase",
+  "seed": "showcase-2026c",
+  "preset_bias": "engineering-precision",
+  "generatedAt": "2026-12-12T00:00:00Z",
+  "directions": {
+    "B": {
+      "label": "industrial · brutalist",
+      "preset": "technical-hard",
+      "deviation_from_preset": 41,
+      "axes": {
+        "page_model": {
+          "value": "workshop-manifesto",
+          "rationale": ""
+        },
+        "hero": {
+          "value": "brutal-type-block",
+          "rationale": "acid highlight and oversized grotesque"
+        },
+        "rhythm": {
+          "value": [
+            "hero-brutal",
+            "stamped-proof",
+            "manifesto",
+            "work-grid",
+            "spec-table",
+            "cta-close"
+          ],
+          "rationale": ""
+        },
+        "grid": {
+          "value": "hard-rule-asymmetric",
+          "rationale": ""
+        },
+        "type_pair": {
+          "value": "inter-tight+mono",
+          "rationale": ""
+        },
+        "surface_sequence": {
+          "value": [
+            "light",
+            "light",
+            "light",
+            "light",
+            "light",
+            "dark"
+          ],
+          "rationale": ""
+        },
+        "proof_device": {
+          "value": "stamped-figures",
+          "rationale": "numbers as stamped boxes plus a ticker"
+        },
+        "media_treatment": {
+          "value": "grayscale-object",
+          "rationale": ""
+        },
+        "nav": {
+          "value": "black-bar",
+          "rationale": ""
+        },
+        "signature_detail": {
+          "value": "spec table + ticker",
+          "rationale": ""
+        },
+        "copy_voice": {
+          "value": "blunt-workshop",
+          "rationale": ""
+        },
+        "density_curve": {
+          "value": "loud-open→dense-spec→quiet-close",
+          "rationale": ""
+        },
+        "footer_model": {
+          "value": "giant-wordmark",
+          "rationale": ""
+        },
+        "design_family": {
+          "value": "technical-brutalist",
+          "rationale": ""
+        },
+        "geometry": {
+          "value": "hard-3px",
+          "rationale": ""
+        },
+        "label_policy": {
+          "value": "mono-stamp",
+          "rationale": ""
+        },
+        "image_badge_policy": {
+          "value": "red-sticker",
+          "rationale": ""
+        },
+        "card_model": {
+          "value": "bordered-plate",
+          "rationale": ""
+        }
+      }
+    }
+  }
+}

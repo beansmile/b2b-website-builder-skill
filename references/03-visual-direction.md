@@ -12,8 +12,9 @@ Always pair this guide with [03b-aesthetic-craft.md](03b-aesthetic-craft.md) (Sw
   Tiles. All 2–3 Style Tile directions MUST preserve the client's real brand colors while varying
   **layout, atmosphere, typography, and editorial mood** — never overwrite a known brand's palette
   with generic preset blues/greens.
-- Industry and buyer: heavy industry, medical, SaaS, logistics, finance, architectural/spatial
-  product brands — each implies different trust signals.
+- Manufacturing segment and buyer: industrial equipment, precision components, OEM/ODM
+  electronics, hardware, automotive parts, furniture, building materials, packaging — each implies
+  different trust signals (tolerances, certifications, factory scale, export readiness).
 - 3 reference sites the client likes and 1 they dislike (ask why).
 - Available imagery: real factory/product/project photos? See §6 for visual-first handling.
 
@@ -38,35 +39,41 @@ generating Style Tiles:
 
 | Archetype & Preset | Feel | Fits | Type | Color |
 |---|---|---|---|---|
-| [engineering-precision.md](../templates/designs/engineering-precision.md) | grid, specs, data | manufacturing, components, industrial | grotesk / mono accents | neutral greys + one signal color |
-| [calm-authority.md](../templates/designs/calm-authority.md) | generous whitespace, serif headlines | consulting, finance, legal, medical | serif display + sans body | deep navy/green + warm neutral |
-| [modern-product.md](../templates/designs/modern-product.md) | bright surfaces, UI-like cards | SaaS, platforms, tech services | geometric sans | brand primary + soft tints |
-| [global-trade.md](../templates/designs/global-trade.md) | route/compliance motifs, bilingual | export, logistics, OEM/ODM | humanist sans | maritime navy + signal amber |
-| [dark-tech-platform.md](../templates/designs/dark-tech-platform.md) | dark-native, border-contrast depth | AI infra, devtools, cybersecurity | grotesk + mono | obsidian `#0d0f12` + single emerald signal |
-| [editorial-research.md](../templates/designs/editorial-research.md) | warm paper, sans-into-serif prose | AI labs, biotech, think tanks, R&D | serif display + sans | ivory `#faf9f5` + oat pills + charcoal |
-| [editorial-atelier.md](../templates/designs/editorial-atelier.md) | full-bleed visuals, warm stone, serif/gallery | furniture, cabinetry, architecture, hospitality, luxury OEM | serif/editorial sans | client Brand VI + warm stone + walnut + metallic hairlines |
+| [engineering-precision.md](../templates/designs/engineering-precision.md) | grid, specs, factory data | industrial equipment, precision parts, hardware, automotive, electronics | grotesk / mono accents | neutral greys + one signal color |
+| [global-trade.md](../templates/designs/global-trade.md) | export/compliance motifs, trade terms | OEM/ODM factories, export suppliers, packaging, building materials | humanist sans / mono specs | maritime navy + signal amber |
+| [editorial-atelier.md](../templates/designs/editorial-atelier.md) | full-bleed visuals, warm stone, serif/gallery | furniture, cabinetry, lighting, building surfaces, design-led consumer manufacturing | serif / editorial sans | client Brand VI + warm stone + walnut + metallic hairlines |
+
+These three presets are the complete manufacturing vocabulary — there is no SaaS, consulting or
+crypto preset. Do not import off-scope motifs from other industries.
 
 ### 2.1 Dynamic 3-Direction Assembly Rules (Industry-Matched, Never Hardcoded)
 
-Do **not** default every client to the same 3 sample layouts (`engineering-precision` / `editorial-atelier` / `global-trade`), and do **not** hand the same trio to every client in one industry. The table below is a **candidate pool**, not a permanent assignment. Read [03c-design-variation.md](03c-design-variation.md) and write `.site-brief/design-genome.json` before assembling tiles.
+Every traditional manufacturer gets the same **three design grammars** in a seeded order —
+`engineering-precision`, `global-trade`, `editorial-atelier` — but never the same anchor, genome or
+rhythm twice. The table below is a **candidate pool**, not a permanent assignment. Read
+[03c-design-variation.md](03c-design-variation.md) and write `.site-brief/design-genome.json`
+before assembling tiles.
 
-1. **Match the client's industry & buyer profile first** (pick 3 complementary presets; never keep off-industry motifs like maritime shipping routes for a SaaS company or CNC cross-sections for a law firm). Rotate within the pool using `seed = hash(domain + goal + YYYY-MM)`; if the sub-segment is ambiguous, swap in one adjacent pool. Reject a trio already used for this industry in the last two projects (`design-history/*.json`):
+1. **Match the client's manufacturing segment first** (which direction is the category anchor vs
+   the stretch / challenger), rotate the anchor with `seed = hash(domain + goal + YYYY-MM)`, and
+   rely on the genome + `design-history/*.json` to force structural differences:
 
-| Client Industry / Category | Direction A · Category Anchor (行业基准) | Direction B · Brand Elevation (品牌溢价) | Direction C · Contrast / Challenger (差异化破局) |
+| Client Manufacturing Segment | Direction A · Category Anchor (行业基准) | Direction B · Brand Elevation (品牌溢价) | Direction C · Contrast / Challenger (差异化破局) |
 |---|---|---|---|
-| Manufacturing / Hardware / Industrial | `engineering-precision` | `editorial-atelier` (flagship craft) | `global-trade` (if export) *or* `dark-tech-platform` (if smart/automated) |
-| New energy / storage / EV charging / grid equipment | `engineering-precision` | `editorial-atelier` (material & installation craft) | `dark-tech-platform` (EMS / telemetry / dispatch software) |
-| SaaS / Enterprise Software / Tech Services | `modern-product` | `editorial-research` (thought leadership) | `dark-tech-platform` (technical/developer authority) |
-| AI Infra / DevTools / Cybersecurity / Deep Tech | `dark-tech-platform` | `editorial-research` (lab / paper authority) | `modern-product` (bright product-led clarity) |
-| Consulting / Finance / Legal / Healthcare / R&D | `calm-authority` | `editorial-research` (insight-led) | `modern-product` (modern digital clarity) |
-| Export / Logistics / Supply Chain / OEM-ODM | `global-trade` | `engineering-precision` (factory/spec proof) | `calm-authority` (enterprise reliability) |
-| Architecture / Furniture / Lighting / Spatial / Hospitality | `editorial-atelier` | `calm-authority` (understated monograph) | `engineering-precision` (architectural spec & detailing) |
+| Industrial equipment / machinery / precision parts / hardware | `engineering-precision` | `global-trade` (export readiness) | `editorial-atelier` (flagship craft) |
+| Automotive parts / electronics / new-energy equipment / packaging | `engineering-precision` | `global-trade` (compliance & export proof) | `editorial-atelier` (material detail) |
+| OEM/ODM factory / export supplier / trading manufacturer | `global-trade` | `engineering-precision` (factory/spec proof) | `editorial-atelier` (brand elevation) |
+| Furniture / lighting / building materials / design-led consumer goods | `editorial-atelier` | `engineering-precision` (spec & construction proof) | `global-trade` (export coverage) |
 
 2. **Same Brand VI, three strategic axes**: All 3 directions MUST carry the client's real Brand VI colors (§1) and real P2 copy, while separating cleanly across **surface polarity** (light vs. dark-native vs. warm paper), **typography role** (grotesk/mono vs. editorial serif), and **proof rhythm** (spec/data-led vs. visual/gallery-led vs. editorial narrative-led). Additionally, each pair of directions must differ on at least **three structural axes** from `03c §2` (hero type, rhythm/order, grid, surface sequence, proof device, media treatment, nav) — a palette swap is not a direction. Each direction must have a distinct, client-relevant name on the toolbar tab (not generic boilerplate).
 
 A preset's sample section order is **one worked example**, not the order for this client. Derive each direction's rhythm independently from its genome and reorder the tile blocks accordingly; `check_design_variation.mjs` blocks any tile whose composition sequence matches a shipped showcase (N2).
 
-For a design-acceptance run (not a real client site), deliberately pick one **light**, one **warm paper**, and one **dark-native** direction: the three surfaces are the fastest proof that the output is not one layout re-skinned. Better still, pick **three different design families** (§3.3): editorial/frameless, soft-product/floating, technical/industrial. Keep the same copy and the same fact set across all three so the client compares art direction, not content.
+For a design-acceptance run (not a real client site), show one **light engineering**, one
+**dark-accented export** and one **warm editorial** direction: the three surfaces are the fastest
+proof that the output is not one layout re-skinned. The three directions use the **three different
+design families** (§3.3): `editorial-frameless`, `technical-industrial`, `export-trade`. Keep the
+same copy and the same fact set across all three so the client compares art direction, not content.
 
 ## 3. Constraints (hard red lines vs. open style choices)
 
@@ -91,16 +98,16 @@ and different per direction). Do not turn a preferred aesthetic into a universal
   heavy shadows randomly. Pick a family and apply it consistently.
 
 ### 3.2 Open style choices (must be deliberate, not defaulted)
-- **Geometry family:** `sharp/hairline` (0–2px), `soft/product` (12–24px), `editorial/frameless`
-  (0px + generous whitespace), or `technical/dense` (0–2px + grids). Record it in the genome.
-- **Navigation model:** transparent overlay, sticky split, floating pill, utility bar, left rail,
-  minimal top. A 64px links-only bar is not the default.
+- **Geometry family:** `editorial/frameless` (0px + generous whitespace), `technical/dense`
+  (0–2px + grids), or `export/sharp` (0–2px + hairline rows). Record it in the genome.
+- **Navigation model:** transparent overlay, sticky split, utility bar, or minimal top. A 64px
+  links-only bar is not the default.
 - **Section numbering / eyebrow policy:** technical families may use `01 / SPEC`; editorial families
-  often use none; product families may use pill badges. Never put `01 / KICKER` above every section.
-- **Image badge policy:** `SHOT XX` tags belong to the placeholder stage only. Delivered editorial
-  or product pages use museum placards, captions, or no badge at all.
-- **Card model:** bordered cards, frameless plates, soft elevated cards, hairline rows, or tables.
-  Do not make every module a rounded card.
+  often use none; export families use short sentence-case kickers. Never put `01 / KICKER` above
+  every section.
+- **Image badge policy:** `SHOT XX` tags belong to the placeholder stage only. Delivered pages use
+  museum placards, figure notes, captions, or no badge at all.
+- **Card model:** frameless plates, hairline rows, or tables. Do not make every module a rounded card.
 - **Type families:** serif display, grotesk, condensed grotesk, humanist sans, mono accents.
   Max 2 families (+1 mono optional); CJK stack required; subset CJK webfonts if used.
 - **Section compositions:** §5 is a vocabulary, not a fixed library. Invent a composition when the
@@ -113,10 +120,9 @@ buyer's interaction metaphor, then adapt the client's Brand VI inside it:
 
 | Family | Typical sectors | Geometry | Navigation | Proof device | Media | Avoid |
 |---|---|---|---|---|---|---|
-| **Editorial / Frameless** | architecture, furniture, hospitality, luxury OEM, design-led products | 0–2px, no borders, huge whitespace, asymmetric bleed | transparent overlay or minimal top | museum placard, project index, material swatch | full-bleed photos, frameless plates, serif captions | numbered engineering labels, glass cards, dense tables above the fold |
-| **Soft Product / Floating** | SaaS, platforms, AI product, devtools, fintech apps | 12–24px, pill nav, layered soft shadows, gradient light | floating pill, sticky split, utility bar | live UI canvas, metric cards, interactive demo, bento | product screenshots, UI canvases, soft gradient fields | 1px hairline tables everywhere, mono eyebrows, industrial grids |
-| **Technical / Industrial** | manufacturing, equipment, precision components, energy, logistics | 0–2px, sharp, grid/diagram, dense | utility bar, sticky glass, bilingual split | spec matrix, tolerance rail, technical drawing, data chart | drawings, macro photos, diagrams, dark HUD bands | serif editorial headlines, large pill cards, soft blobs |
-| **Warm Institutional** | consulting, finance, legal, healthcare, research | 2–8px, calm surfaces, restrained shadows | minimal top, sticky split | credentials dossier, case outcome, certification wall | documentary photography, report covers, data figures | neon gradients, playful pills, dense neon dashboards |
+| **Editorial / Frameless** (`editorial-frameless`) | furniture, cabinetry, lighting, building materials, design-led consumer manufacturing | 0px, no borders, huge whitespace, asymmetric bleed | transparent overlay or minimal top | material swatch, project index, museum placard | full-bleed factory/product photos, frameless plates, serif captions | numbered engineering labels, dense tables above the fold |
+| **Technical / Industrial** (`technical-industrial`) | industrial equipment, machinery, precision components, automotive, electronics, hardware | 0–2px, sharp, grid/diagram, dense | utility bar, sticky split | spec matrix, tolerance rail, technical drawing, data chart | technical drawings, macro photos, diagrams, dark proof bands | serif editorial headlines, large rounded cards, soft blobs |
+| **Export / Trade** (`export-trade`) | OEM/ODM factories, export suppliers, packaging, building materials, general manufacturing | 0–2px, hairline rows, calm export proof bands | utility bar or sticky split | certification wall, process rail, MOQ/lead-time table, coverage map | factory line photos, port/packing photos, product plates, cert scans | neon gradients, playful pills, dense dark HUD dashboards |
 
 A direction may blend an adjacent family for its C/B challenger, but the **primary family must be
 named in `design-genome.json`** and the direction must not silently fall back to the same hairline
@@ -133,25 +139,24 @@ also define, in its style tile and then in `tokens.css`:
    dark-first, or warm-paper-first; record the deliberate choice.
 2. **Fluid type scale.** Use clamp-based `--text-display` … `--text-eyebrow` tokens; do not
    hand-pick font sizes per component. The scale ratio is a family choice (editorial 3.5–5×,
-   product 2.5–3.5×, technical 3–4.5×).
+   export 3–4×, technical 3–4.5×).
 3. **Tracking and leading per level.** `--tracking-tight` on display/h1, `--tracking-snug` on
    h2/h3, `--leading-body` for body copy. Display tracking differs by family: editorial serif
    `-0.015em`, condensed grotesk `-0.04em`, technical mono `+0.02em`.
 4. **Tabular numerals.** All metrics, spec tables, and prices use `font-variant-numeric: tabular-nums`.
 5. **Label policy (not universal eyebrow spam).** Define how sections are introduced for this
-   family: editorial may use none or a sentence-case kicker; product may use pill badges;
-   technical may use mono `01 / SPEC` on some sections. Never put a mono eyebrow above every
-   heading. If numbering is used, it must be meaningful (steps, specs, archive), not decoration.
+   family: editorial may use none or a sentence-case kicker; export may use short sentence-case
+   kickers; technical may use mono `01 / SPEC` on some sections. Never put a mono eyebrow above
+   every heading. If numbering is used, it must be meaningful (steps, specs, archive), not decoration.
 6. **Icon system.** Pick ONE icon set (Lucide, Tabler, or the client's own SVG set) and stick to
-   it. Stroke width follows the family (1.5px for soft/product, 1.25–1.5px for editorial,
-   1.5–2px for technical). Never mix sets, never use emoji, never use raster icons.
+   it. Stroke width follows the family (1.25–1.5px for editorial, 1.5–2px for technical/export).
+   Never mix sets, never use emoji, never use raster icons.
 7. **Material & elevation language.** Choose ONE:
    - `hairline` — 1px rules, flat surfaces, almost no shadow;
-   - `soft` — 12–24px radius, layered shadows, subtle gradient light;
-   - `technical` — 0–2px radius, grid lines, dark HUD panels, mono metadata;
+   - `technical` — 0–2px radius, grid lines, spec matrices, mono metadata;
    - `frameless` — 0px radius, no borders, whitespace and image crops do the hierarchy.
    Define the matching radius scale, shadow tokens, border contrast, and hover behavior. Do not
-   apply a 6px cap to a soft product direction, and do not apply 24px pills to an industrial one.
+   apply 24px pill radii to a manufacturing direction.
 
 ## 5. Section layout vocabulary (patterns, not a shared component library)
 
@@ -179,7 +184,7 @@ Do not place two sections with the same composition back to back.
 | 12 | Split-screen paired narrative (two columns pinned side by side) — `SplitCompare` | Before/after, problem/solution, two buyer types |
 | 13 | Map / route / coverage canvas (SVG geography + nodes) | Export, logistics, service coverage, global delivery |
 | 14 | Comparison slider (draggable before/after or spec A/B) — `SplitCompare` variant | Material, finish, performance claims |
-| 15 | Dashboard / live panel (tabular data + small chart) — `DashboardPanel` | Telemetry, monitoring, operations, SaaS proof |
+| 15 | Dashboard / data panel (tabular data + small chart) — `DashboardPanel` | Production capacity, QC metrics, test data, fleet/field monitoring |
 
 Rules:
 - Home page must use at least 4 different compositions; a product page at least 3.
@@ -188,12 +193,12 @@ Rules:
   metrics, spec matrix, data chart, credentials wall, material swatch, or live UI panel.
 - Surface polarity is a family choice. Do not force a dark section into a light editorial page
   unless the genome says so; do not make a product page 100% dark by default.
-- Cards are a tool, not a default: at most one card grid per page. Soft/product directions may use
-  one bento; editorial directions prefer frameless plates; technical directions prefer tables and
-  hairline rows.
+- Cards are a tool, not a default: at most one card grid per page. Export directions prefer
+  hairline rows; editorial directions prefer frameless plates; technical directions prefer tables
+  and hairline rows.
 - Section numbering (`01 / SPEC`) and `SHOT XX` image badges are **family-specific**, not universal.
-  Editorial and product directions usually omit them; technical directions may use them where they
-  encode real sequence or spec data.
+  Editorial directions usually omit them; technical directions may use them where they encode real
+  sequence or spec data.
 - Compositions 9–15 exist specifically to break the "hero + proof + 3 cards + CTA" default. Use at
   least one non-linear composition (pinned scroll, horizontal rail, map, slider, or dashboard) on
   every Home page unless the genome records a deliberate reason not to.
@@ -216,9 +221,10 @@ they just have not handed it over. **Audit those sources before declaring "no ph
    slot mapping and media debt.
 2. Build a contact sheet, dedupe, and tag each usable frame (facility / process / product / team /
    certificate). Record `source`, `license`, `consent`, dimensions and alt in `.site-brief/assets.json`.
-3. Use the real frames where trust matters first: hero, capability cards, process, quality.
-   Manufacturing, export and spatial brands need at least one real facility/process photo on the
-   home page and one on each proof page; a schematic-only manufacturing site is a delivery blocker.
+3. Use the real frames where trust matters first: hero, product, production line, QC, packaging.
+   Manufacturing exporters need at least one real facility/process photo on the home page and one on
+   each proof page (quality, capabilities, about); a schematic-only manufacturing site is a delivery
+   blocker.
 4. Optimize: WebP/AVIF, hero ≈1600–2000px, cards ≈800–1200px, target ≤200KB, explicit width/height,
    `loading="lazy"` below the fold and `fetchpriority="high"` for the LCP hero. Localize alt text.
 5. If no usable photography exists after this audit, write a **media debt** line (what is missing,
@@ -230,22 +236,6 @@ they just have not handed it over. **Audit those sources before declaring "no ph
    existing official logo.
 
 Do **not** fill a real gap with stock photos or invented facility renders. Fallbacks, in order:
-
-1. **Technical SVG diagrams** — process flow, system architecture, cross-section, exploded view.
-   Inline SVG, `role="img"` + `<title>`/`<desc>`, drawn with the token colors (brand, line,
-   ink-muted). These age well and are the highest-trust asset for engineering buyers.
-2. **Data graphics** — bar/line comparisons, tolerance ranges, capacity charts. Use real verified
-   numbers from `facts.json` only; label axes and units. Prefer inline SVG or CSS over a chart
-   library (zero JS budget).
-3. **Icon-led capability tiles** — one Lucide/Tabler icon + heading + 2 lines. Only where a
-   diagram would be meaningless.
-4. **Spec tables as the visual** — a well-typeset `<table>` with tabular numerals and hairline
-   rules reads as premium in industrial/engineering contexts.
-5. **Treated real photos** — if the client has mediocre photos: crop tight on the subject, apply
-   a consistent duotone or slight desaturation via CSS (`filter`), add generous padding, and use
-   the same treatment on every photo. Never mix treated and untreated photos.
-6. **Generated concept visuals** — only with explicit client consent, never presented as the
-   company's real facility/product/people, and always labeled as an illustration in the alt text.
 
 1. **Technical SVG diagrams** — process flow, system architecture, cross-section, exploded view.
    Inline SVG, `role="img"` + `<title>`/`<desc>`, drawn with the token colors (brand, line,
@@ -286,9 +276,9 @@ page: one image-led hero, one image + argument split, and one full-bleed image b
 
 | Pattern | Component | Best for | Rules |
 |---|---|---|---|
-| Full-bleed **carousel** | `HeroCarousel.astro` | spatial / furniture / project brands with 2–4 flagship images | 2–4 slides max; 6–7s interval; pause on hover/focus; no autoplay under `prefers-reduced-motion`; keep **one** stable H1 (captions change, headline does not) |
+| Full-bleed **carousel** | `HeroCarousel.astro` | furniture / building-materials / product-range brands with 2–4 flagship images | 2–4 slides max; 6–7s interval; pause on hover/focus; no autoplay under `prefers-reduced-motion`; keep **one** stable H1 (captions change, headline does not) |
 | Immersive **video hero** | `HeroVideo.astro` | manufacturing, process, scale, factory-floor proof | muted loop 6–15s, ≤5 MB, mandatory poster, visible pause control, no audio, never a stock handshake or model pretending to be staff |
-| **Bottom-anchored image** + overlay | `HeroImageOverlay.astro` | export / logistics / single flagship product | copy anchored to the bottom edge, proof panel bottom-right, route/coverage chip; one image (no carousel), scrim must keep body text ≥4.5:1 on the actual photo |
+| **Bottom-anchored image** + overlay | `HeroImageOverlay.astro` | export / OEM factory / single flagship product | copy anchored to the bottom edge, proof panel bottom-right, route/coverage chip; one image (no carousel), scrim must keep body text ≥4.5:1 on the actual photo |
 | **Image split 7/5** | `ImageSplit.astro` | capability, quality, service, case narrative | one photo + one argument + optional hairline stats; alternate `reverse`; never place two splits back to back |
 | **Full-bleed image band** | `ImageBand.astro` | mid-page proof, closing statement | 60–80svh; short statement + 3 metrics; put metrics on a dark glass panel so they survive bright windows/containers; don't repeat the hero composition |
 
@@ -308,31 +298,30 @@ Rules that apply to every image-led section:
 ## 6c. Mandatory Visual-Slot Quota (Anti-Dryness Rule / 反干巴视觉位硬指标)
 
 A B2B site or Style Tile with only 1 small diagram and 4 text/table bands reads as dry and unfinished,
-regardless of typography. Apply this visual density floor across **every** industry (including SaaS,
-AI, consulting, finance, and industrial — not only architecture or furniture):
+regardless of typography. Apply this visual density floor across **every** manufacturing segment
+(equipment, precision parts, hardware, OEM/ODM, furniture, materials, consumer goods):
 
 - **Home page minimum**: **3–5 dedicated visual/media slots** distributed across the vertical arc
   (aim for ~35–45% visual area). **Never** stack more than **2 text/table-only sections** in a row
   without inserting a visual/media anchor.
 - **Style Tile minimum (`index.html`)**: every direction (`A / B / C`) MUST render **at least 3
   distinct visual/media slots** so the client evaluates real image-to-text balance:
-  1. **Hero visual anchor** (full-bleed photo, rich product UI canvas, or editorial visual plate).
-  2. **Mid-page visual split or 2–3 up visual showcase** (a real photo / product screen / case
-     visual + concise 1-line placard). The composition and class names are the direction's own.
+  1. **Hero visual anchor** (factory/product photo, technical drawing, or editorial material plate).
+  2. **Mid-page visual split or 2–3 up visual showcase** (a real facility/product/QC photo or
+     technical schematic + concise 1-line placard). The composition and class names are the
+     direction's own.
   3. **A full-bleed visual band or equivalent atmospheric plate** (21:9 or wide, with a readable
      scrim/panel and an overlay statement/metric) to break text cadence before the closing CTA.
-     A product direction may instead use a full-width UI canvas or a gradient product field.
-- **Industry-appropriate visual subjects** (never leave SaaS/consulting dry just because there is no
-  factory floor):
-  - *SaaS / AI / Dark Tech*: high-resolution product UI canvases, live workflow/telemetry screens,
-    tonally unified operations/environment photography, full-bleed architecture showcases.
-  - *Consulting / Finance / Research / Legal*: architectural & documentary workspace photography,
-    monograph/report cover plates, crisp publication data figures.
-  - *Manufacturing / Export / Spatial*: facility/macro photography, port/logistics scenes, spatial
-    installations.
+- **Manufacturing-appropriate visual subjects**:
+  - *Industrial equipment / precision parts*: production line, CNC/machining, welding, assembly,
+    inspection/CMM, tolerance drawings, product macro.
+  - *OEM/ODM / export factory*: factory exterior, warehouse/packing, container loading, QC station,
+    certificate scans, export coverage map (data-driven only).
+  - *Furniture / building materials / consumer manufacturing*: showroom or installation context,
+    material/finish macro, craftsmanship detail, project reference plates.
 - **Placeholder discipline before client shoots**: In Gate 3 Style Tiles (when client photos are not
   yet supplied), still reserve and render full-ratio media frames (`16:10`, `4:3`, `21:9`) with
-  cohesive brand-palette visual compositions, UI canvases, or clearly labeled demo photography —
+  cohesive brand-palette visual compositions, technical drawings, or clearly labeled demo photography —
   stamped with a subtle `SHOT XX · <Subject> (<Ratio>)` spec tag so the client sees exactly what
   photography or screenshots to provide.
 - **Licensed stand-ins, provenance & real brand icons**:
@@ -346,10 +335,12 @@ AI, consulting, finance, and industrial — not only architecture or furniture):
   - Never hand-draw look-alike SVG versions of known third-party brand logos (integrations,
     certifications, SDKs); resolve official SVG marks or use clean typographic wordmarks.
 
-## 7. CJK typography option (Windows matters)
+## 7. Optional CJK typography (only for CJK locales / client review pages)
 
-System fonts are the safe default, but Microsoft YaHei at large sizes reads as a government
-portal on Windows. When the client wants a more premium feel, offer this option explicitly:
+English-first sites do not need CJK webfonts. If a Chinese/Japanese/Korean locale is explicitly
+shipped (or for a Chinese-language internal review page), system fonts are the safe default, but
+Microsoft YaHei at large sizes reads as a government portal on Windows. Offer this option
+explicitly:
 
 - **Display / headings**: a subsetted free-for-commercial-use CJK face — 思源黑体 (Source Han
   Sans) Heavy/Bold, 鸿蒙黑体 (HarmonyOS Sans), or 霞鹜文楷 (LXGW WenKai) for a warmer tone.
@@ -470,7 +461,7 @@ each flagship landing/product page:
 
 ## 10. Gate 3 checklist (present to user, then stop)
 - [ ] `.site-brief/design-genome.json` written; ≥5 axes deviate from the preset's own example
-- [ ] Each direction names a **design family** (editorial / soft product / technical / warm institutional) and a geometry language
+- [ ] Each direction names a **design family** (`editorial-frameless` / `technical-industrial` / `export-trade`) and a geometry language
 - [ ] Single-file interactive comparison viewer `.site-brief/style-tiles/index.html` generated and **auto-opened in browser** (with exact path shown as fallback)
 - [ ] No shared page CSS or `#tile-base`; each direction owns its nav, grid, radii, type, hero, proof device, and footer
 - [ ] The three directions differ on ≥3 **structural** axes (family, hero, rhythm, grid, geometry, surface sequence, proof device, media, nav, footer), not only colour/type
@@ -480,4 +471,4 @@ each flagship landing/product page:
 - [ ] Icon set chosen and named; its stroke weight matches the family
 - [ ] Motion budget (04-motion.md) proposed for each direction
 - [ ] Imagery plan per page: which of the §6 strategies, what must be shot/provided
-- [ ] CJK font decision: system stack, or subset face + measured payload
+- [ ] CJK font decision if a CJK locale is shipped: system stack, or subset face + measured payload (not needed for English-only)

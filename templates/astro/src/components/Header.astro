@@ -22,7 +22,7 @@ export interface Props {
   navItems: NavItem[];
   ctaLabel: string;
   ctaHref?: string;
-  /** Explicit home link for the brand logo (always set on prefixed multilingual sites, e.g. '/zh/' or '/en/'). */
+  /** Explicit home link for the brand logo (always set on prefixed multilingual sites, e.g. '/de/' or '/en/'). */
   homeHref?: string;
   /** Single-button locale toggle for bilingual sites. */
   localeSwitch?: { label: string; href: string };
@@ -42,7 +42,7 @@ export interface Props {
 }
 
 const {
-  lang = 'zh-CN',
+  lang = 'en',
   navItems,
   ctaLabel,
   ctaHref = '/contact/',
@@ -63,7 +63,7 @@ const factBrand =
   factDisplay('identity.legal_name', lang) ||
   'Company';
 const brandName = brandText || factBrand;
-// Infer locale prefix from first nav item when homeHref is omitted (e.g. '/zh/products/' -> '/zh/').
+// Infer locale prefix from first nav item when homeHref is omitted (e.g. '/de/products/' -> '/de/').
 const inferredPrefix = navItems[0]?.href?.match(/^\/([a-z]{2}(?:-[a-z]{2})?)\//i)?.[1];
 const homeHref = homeHrefProp ?? (inferredPrefix ? `/${inferredPrefix.toLowerCase()}/` : (lang.toLowerCase().startsWith('en') ? '/en/' : '/'));
 const navLabel = isZh ? '主导航' : 'Primary navigation';

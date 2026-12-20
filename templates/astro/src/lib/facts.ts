@@ -38,7 +38,7 @@ function resolveLocalized(val: FactDisplay | undefined, locale?: string): string
   return Object.values(val)[0];
 }
 
-/** Resolve a fact's display string for a given locale (e.g. 'zh-CN', 'en'). */
+/** Resolve a fact's display string for a given locale (e.g. 'en', optional 'de', 'es', 'zh-CN'). */
 export function displayOf(f: PublishedFact | undefined, locale?: string): string | undefined {
   if (!f) return undefined;
   return resolveLocalized(f.display, locale);

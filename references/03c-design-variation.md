@@ -52,23 +52,23 @@ value only with a recorded rationale. Then record the final value per axis:
 | # | Axis | Pool (pick one, do not default to the first) |
 |---|---|---|
 | 1 | **Page model** (narrative arc) | `monograph`, `spec-dossier`, `problem-to-proof`, `product-led`, `case-index`, `field-notes`, `dispatch-log`, `atelier-process`, `comparison-led` |
-| 2 | **Hero composition** | `asymmetric-split-7-5`, `full-bleed-image`, `bottom-anchored-overlay`, `editorial-type-only`, `product-ui-canvas`, `diagram-led`, `video-loop`, `carousel`, `index-led` (no hero image; a typographic masthead) |
+| 2 | **Hero composition** | `asymmetric-split-7-5`, `full-bleed-image`, `bottom-anchored-overlay`, `editorial-type-only`, `diagram-led`, `index-led` (no hero image; a typographic masthead), `carousel` |
 | 3 | **Rhythm** | An ordered array of 5–8 composition IDs. Build it from the section inventory; never copy the preset's example order. |
 | 4 | **Grid system** | `12-col-asymmetric`, `16-col-modular`, `baseline-editorial`, `full-bleed-stack`, `bento-modular`, `two-rail`, `offset-marginalia` |
 | 5 | **Type pairing** | `grotesk+inter`, `editorial-serif+inter`, `serif+mono`, `condensed-grotesk+inter`, `humanist+mono`; record the display/body scale ratio (3.2–4.8) |
 | 6 | **Surface polarity sequence** | e.g. `dark→light→alt→dark→light`, `light→warm→dark→light`, `dark→dark-alt→light→alt`; at least one dark section |
-| 7 | **Proof device** | `hairline-metrics`, `spec-table`, `cert-wall`, `timeline`, `quote-led`, `data-chart`, `before-after`, `process-diagram`, `material-swatch`, `pipeline-matrix`, `voyage-log`, `instrument-gauges`, `inline-numbers`, `scrapbook-cards` |
-| 8 | **Media treatment** | `full-bleed`, `frameless-placard`, `duotone`, `plate-grid`, `ui-canvas`, `diagram`, `mixed` |
-| 9 | **Navigation model** | `overlay-transparent`, `sticky-split`, `left-rail`, `minimal-top`, `utility-bar`, `mega-menu`, `black-bar`, `thin-sticky-bar`, `document-bar`, `three-column-bar`, `centered-masthead` |
+| 7 | **Proof device** | `hairline-metrics`, `spec-table`, `cert-wall`, `timeline`, `quote-led`, `data-chart`, `before-after`, `process-diagram`, `material-swatch` |
+| 8 | **Media treatment** | `full-bleed`, `frameless-placard`, `duotone`, `plate-grid`, `diagram`, `mixed` |
+| 9 | **Navigation model** | `overlay-transparent`, `sticky-split`, `minimal-top`, `utility-bar` |
 | 10 | **Signature detail** | One domain-authentic moment (interactive spec selector, exploded SVG, route map, material sample rack, live telemetry panel, archive index). Must be specific to this client. |
 | 11 | **Copy voice** | `engineer-precise`, `editorial-restrained`, `founder-letter`, `field-report`, `spec-sheet`, `buyer-guide` |
 | 12 | **Density curve** | Where the quiet breathers sit, e.g. `quiet-open→dense-proof→quiet-visual→dense-spec→quiet-close` |
-| 13 | **Footer model** | `masthead+columns`, `statement+contact`, `index+legal`, `minimal`, `watermark`, `ticket-stub`, `mission-patch`, `colophon`, `giant-wordmark`; grand means ≥320px desktop, never a 34px legal strip |
-| 14 | **Design family** | `editorial-frameless`, `soft-product`, `technical-industrial`, `warm-institutional`, `editorial-maximalist`, `technical-brutalist`, `technical-spaceage`, `swiss-index`, `scientific-dossier`, `documentary-journal` |
-| 15 | **Geometry / radius** | `sharp-0-2`, `soft-12-24`, `warm-2-8`, `frameless-0`, `technical-0-2` |
-| 16 | **Label policy** | `none`, `sentence-kicker`, `mono-spec`, `pill-badge`, `mono-tape`, `mono-figures`, `mono-index`; no `01 / KICKER` on every section |
-| 17 | **Image badge policy** | `none`, `museum-placard`, `figure-note`, `placeholder-only` (SHOT tags never ship) |
-| 18 | **Card model** | `frameless-plate`, `hairline-row`, `soft-bento`, `table`, `mixed` |
+| 13 | **Footer model** | `masthead+columns`, `statement+contact`, `index+legal`, `watermark`; grand means ≥320px desktop, never a 34px legal strip |
+| 14 | **Design family** | `editorial-frameless`, `technical-industrial`, `export-trade` |
+| 15 | **Geometry / radius** | `sharp-0-2`, `warm-2-8`, `frameless-0`, `technical-0-2` |
+| 16 | **Label policy** | `none`, `sentence-kicker`, `mono-spec`; no `01 / KICKER` on every section |
+| 17 | **Image badge policy** | `none`, `museum-placard`, `figure-note` (SHOT tags never ship) |
+| 18 | **Card model** | `frameless-plate`, `hairline-row`, `table`, `mixed` |
 
 Minimum genome quality:
 
@@ -76,12 +76,11 @@ Minimum genome quality:
 - **≥ 3 axes must deviate from every prior project in the same industry** (see §5).
 - The three A/B/C directions must differ on at least **three** of axes 2, 3, 4, 6, 7, 8, 9 — not
   just palette and type.
-- **A/B/C should come from three different design families** (editorial / soft product / technical /
-  warm institutional / maximalist / space-age / Swiss index / dossier / documentary). Three palettes
-  of one family is one direction, not three.
+- **A/B/C must come from the three manufacturing design families** (`editorial-frameless` /
+  `technical-industrial` / `export-trade`). Three palettes of one family is one direction, not three.
 - **A preset is a bias, not a lock.** It may supply at most half of the visual signature. Even under
   `editorial-atelier`, the genome can choose a grotesk display, a 16-column modular grid, a
-  light-first surface sequence, a spec-table proof device, and a top utility nav. If all three
+  light-first surface sequence, a spec-table proof device, and a top utility bar. If all three
   directions share the same type pairing, surface ratio, and corner language, they are one
   direction with three palettes.
 
@@ -93,9 +92,7 @@ Build the Home page rhythm as a constraint-satisfaction exercise:
 2. Choose 5–8 composition IDs from the section inventory
    (`hero-*`, `hero-index`, `proof-band`, `process-rail`, `bento`, `spec-table`, `gallery-stagger`,
    `horizontal-rail`, `pinned-story`, `split-compare`, `dashboard-panel`, `editorial-split`,
-   `image-split`, `image-band`, `project-index`, `trust-wall`, `dark-statement`, `cta-close`,
-   `masthead-hero`, `collage-gallery`, `pipeline-matrix`, `voyage-log`, `departures-board`,
-   `instrument-gauges`, `figure-full`, `references`).
+   `image-split`, `image-band`, `project-index`, `trust-wall`, `dark-statement`, `cta-close`).
 3. Apply constraints:
    - no two consecutive sections share a composition;
    - at least 3 distinct compositions;
@@ -129,8 +126,10 @@ permanent assignment. For each new project:
 1. Compute `seed = hash(company domain + primary goal + YYYY-MM)`.
 2. Use the seed to rotate within the industry's candidate pool (and, when the sub-segment is
    ambiguous, swap in one adjacent pool). Do not always take the first row's A/B/C.
-3. Reject any trio whose three presets were used for the same industry in the last two projects
-   (read `design-history/*.json`).
+3. Every project uses the three manufacturing presets, so **rotation of the triangle matters**: do
+   not always make the first row's preset Direction A. Read `design-history/*.json` and require
+   ≥3 structural-axis differences (anchor preset, hero, rhythm, proof device, surface sequence,
+   grid, nav, footer) from every prior project in the same segment.
 4. Keep A/B/C separated on **surface polarity**, **type role**, and **proof rhythm**, not only
    colour.
 5. If two consecutive projects use the same preset, the second must invert its surface polarity
@@ -162,22 +161,22 @@ node <skill>/scripts/check_design_variation.mjs \
 
 | Axis | Client A (premium whole-house joinery) | Client B (younger DTC cabinetry) |
 |---|---|---|
-| Design family | `editorial-frameless` | `soft-product` |
-| Geometry | `frameless-0` | `soft-12-24` |
-| Label policy | `none` | `pill-badge` |
-| Card model | `frameless-plate` | `soft-bento` |
+| Design family | `editorial-frameless` | `export-trade` |
+| Geometry | `frameless-0` | `sharp-0-2` |
+| Label policy | `none` | `sentence-kicker` |
+| Card model | `frameless-plate` | `hairline-row` |
 | Page model | `atelier-process` | `case-index` |
 | Hero | `bottom-anchored-overlay` | `index-led` (type masthead, no hero photo) |
-| Rhythm | `hero-image-overlay → material-swatch → process-rail → gallery-stagger → spec-table → project-index → cta-close` | `hero-index → proof-band → image-split → comparison-slider → gallery-stagger → project-index → dark-statement → cta-close` |
+| Rhythm | `hero-image-overlay → material-swatch → process-rail → gallery-stagger → spec-table → project-index → cta-close` | `hero-index → proof-band → image-split → image-band → gallery-stagger → trust-wall → dark-statement → cta-close` |
 | Grid | `12-col-asymmetric` | `16-col-modular` |
-| Type | `editorial-serif+inter` | `grotesk+inter` |
+| Type | `editorial-serif+inter` | `humanist+mono` |
 | Surfaces | `dark→light→alt→dark` | `light→alt→dark→light` |
-| Proof device | `material-swatch` | `before-after` |
+| Proof device | `material-swatch` | `cert-wall` |
 | Media | `frameless-placard` | `plate-grid` |
-| Nav | `left-rail` | `minimal-top` |
+| Nav | `overlay-transparent` | `utility-bar` |
 | Footer | `statement+contact` | `masthead+columns` |
 
-Both are valid `editorial-atelier`-adjacent directions, yet they share almost no structural axis.
+Both are legitimate furniture-manufacturing directions, yet they share almost no structural axis.
 That is the target.
 
 ## 6. Automated anti-clone gate

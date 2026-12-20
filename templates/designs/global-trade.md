@@ -4,8 +4,8 @@
 > `.site-brief/design-genome.json` and re-derive the section order; never reuse this preset's
 > sequence verbatim (references/03c-design-variation.md).
 
-**Fits:** Cross-border B2B suppliers, international logistics, export-oriented OEM/ODM factories, wholesale distributors.
-**Trust goal:** Prove export readiness, customs/compliance certifications, lead-time reliability, and bilingual communication ease for overseas procurement teams.
+**Fits:** Export-oriented OEM/ODM factories, cross-border manufacturing suppliers, packaging/materials exporters and export trading manufacturers.
+**Trust goal:** Prove export readiness, compliance certifications, lead-time reliability, and clear English communication for overseas procurement teams.
 
 ## 1. Color Palette (Maritime Navy + Signal Amber)
 
@@ -25,9 +25,9 @@
 | Brand tint | `--color-brand-tint` | `#dfeae8` | — |
 | Single CTA accent | `--color-accent` / `--color-accent-hover` | `#a9661a` / `#8f540c` | 4.6:1 white text on accent |
 
-## 2. Typography & Bilingual Parity
+## 2. Typography & English-First Locale Readiness
 - **Display / H1–H2**: `"Inter Tight", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif` (self-hosted Latin `woff2` + system CJK stack), weight `600`, `letter-spacing: -0.03em`.
-- **Body**: `16px`, `line-height: 1.7` (CN) / `1.58` (EN). Ensure headline lengths stay balanced across `zh-CN` and `en` routes (no broken card heights).
+- **Body**: `16px`, `line-height: 1.7` (CN) / `1.58` (EN). Keep English headlines concise; if optional target-language routes are added later, re-check headline lengths so cards do not break.
 - **Mono**: `"JetBrains Mono", ui-monospace, monospace` for HS codes, Incoterms, MOQ, and cert IDs.
 
 ## 3. Surface, Border & Elevation Recipe
@@ -41,7 +41,7 @@
 - **Icons**: Lucide `1.5px` stroke (`globe`, `shield-check`, `package`, `truck`).
 
 ## 5. Home Page Section Rhythm
-1. **Bilingual Glass Header** (`Header.astro`) — Clear `EN / 中文` switcher, Product Lines, Capabilities, Certifications, prominent `Request Quote / 获取报价` CTA.
+1. **Export Utility Header** (`Header.astro`) — Export sales email/certifications in a slim utility strip, Product Lines, Capabilities, Quality, optional locale switcher only when target languages are confirmed, prominent `Request a Quote` CTA.
 2. **Split Export Hero (7/5)** (`HeroSpec.astro`) — route/network SVG in `slot="drawing"`, clear category H1, GEO summary naming legal entity + served regions, RFQ CTA + text link.
 3. **Navy Proof Band** (`ProofBand.astro`, `tone="dark"`) — `countries_served`, `founded_year`, `certifications`, `capacity` (only verified/client_confirmed).
 4. **Product Lines Bento** (`CapabilityBento.astro`) — 7/5 + 5/7 frameless plates, one OEM/ODM flagship line.
@@ -49,9 +49,9 @@
 6. **Certification / Buyer Wall** (`TrustWall.astro`) — authorised logos or certification names, hairline cells.
 7. **Dark Statement** (`DarkStatement.astro`) — compliance-before-speed message + text CTA.
 8. **Compliance & Buyer FAQ** (`FaqSection.astro`) — MOQ, lead time, OEM customization, export certifications.
-9. **Navy Multi-Column Footer** (`Footer.astro`) — Headquarters address, export email, cert badges, `/llms.txt` & `/llms.en.txt`.
+9. **Navy Multi-Column Footer** (`Footer.astro`) — Headquarters address, export email, cert badges, `/llms.txt` (+ optional `/llms.<locale>.txt`).
 
 ## 6. Do's & Don'ts + Responsive Behavior
-- **Do**: Keep `zh-CN` and `en` headline lengths balanced so bilingual cards never break grid alignment; surface MOQ/certifications above the fold.
-- **Don't**: Never use stock handshake/container photos without verified context, and never hide key export specs inside images.
+- **Do**: Keep English headlines scannable; surface MOQ, certifications and lead time above the fold.
+- **Don't**: Never use stock handshake photos or unverified container photos, and never hide key export specs inside images.
 - **Mobile (390px)**: Keep language switcher + RFQ CTA reachable in the sticky header and allow spec tables to scroll horizontally inside `.table-wrap`.

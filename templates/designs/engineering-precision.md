@@ -54,7 +54,7 @@ If the client has an existing brand primary, replace `--color-brand` (and adjust
 6. **Interactive Spec Selector / Matrix** (`SpecSelector.astro` or `SpecTable.astro`) — semantic `<table>` linking to `/contact/?product=<model>`.
 7. **Dark Statement** (`DarkStatement.astro`) — one quality/commitment line + text CTA.
 8. **Buyer FAQ** (`FaqSection.astro`) — 4–6 concrete engineering/procurement Q&As matching `FAQPage` JSON-LD verbatim.
-9. **Footer** (`Footer.astro`) — Legal name, cert badges, `/llms.txt`, ICP/privacy.
+9. **Footer** (`Footer.astro`) — Legal name, cert badges, `/llms.txt`, privacy (ICP only if targeting mainland China).
 
 ## 6. Do's & Don'ts + Responsive Behavior
 - **Do**: Use one dark statement section and one hairline data section; align all numbers with `tabular-nums`; keep borders whisper-quiet.

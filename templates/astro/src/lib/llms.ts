@@ -118,7 +118,7 @@ export async function discoverRoutes(): Promise<RouteEntry[]> {
 
 export function localeList(): string[] {
   const locales = Array.isArray(meta?.locales) ? (meta.locales as string[]) : [];
-  return locales.length ? locales : ['zh-CN'];
+  return locales.length ? locales : ['en'];
 }
 
 export function primaryLocale(): string {

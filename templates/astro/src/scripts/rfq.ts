@@ -27,17 +27,17 @@ if (form && status) {
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
       if (res.ok && data.ok) {
         status.dataset.state = 'success';
-        status.textContent = form.dataset.successText || '已提交，我们会尽快联系您。';
+        status.textContent = form.dataset.successText || 'Thank you. Your inquiry has been received.';
         form.reset();
         resetTurnstile();
       } else {
         status.dataset.state = 'error';
-        status.textContent = form.dataset.errorText || '提交失败，请稍后重试或直接发送邮件。';
+        status.textContent = form.dataset.errorText || 'Submission failed. Please try again or email us directly.';
         resetTurnstile();
       }
     } catch {
       status.dataset.state = 'error';
-      status.textContent = form.dataset.errorText || '提交失败，请稍后重试或直接发送邮件。';
+      status.textContent = form.dataset.errorText || 'Submission failed. Please try again or email us directly.';
       resetTurnstile();
     } finally {
       if (submit) submit.disabled = false;

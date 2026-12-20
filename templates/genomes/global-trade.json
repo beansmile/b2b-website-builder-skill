@@ -29,10 +29,10 @@
     "density_curve": "open-route→dense-capability→dense-matrix→quiet-cert→quiet-close",
     "signature_detail": "route / coverage map",
     "footer_model": "masthead+columns",
-    "design_family": "technical-industrial",
+    "design_family": "export-trade",
     "geometry": "sharp-0-2",
-    "label_policy": "mono-spec",
-    "image_badge_policy": "figure-note",
-    "card_model": "table"
+    "label_policy": "sentence-kicker",
+    "image_badge_policy": "museum-placard",
+    "card_model": "hairline-row"
   }
 }

@@ -15,7 +15,7 @@ export interface Props {
 }
 
 const {
-  lang = 'zh-CN',
+  lang = 'en',
   action = '/api/rfq',
   turnstileSiteKey,
   privacyHref,
@@ -24,7 +24,7 @@ const {
 } = Astro.props;
 
 const isZh = lang.toLowerCase().startsWith('zh');
-const resolvedPrivacy = privacyHref ?? (lang.toLowerCase().startsWith('en') ? '/en/legal/privacy/' : '/legal/privacy/');
+const resolvedPrivacy = privacyHref ?? (lang.toLowerCase().startsWith('en') ? '/legal/privacy/' : `/${lang.toLowerCase().split('-')[0]}/legal/privacy/`);
 const productLabel = labels.product ?? (isZh ? '关注产品 / 服务' : 'Product / service');
 const quantityLabel = labels.quantity ?? (isZh ? '预计数量 / 交付周期' : 'Estimated quantity / timeline');
 const messageLabel = labels.message ?? (isZh ? '项目需求与规格说明 *' : 'Requirements & specifications *');

@@ -1,10 +1,10 @@
 <div align="center">
 
-# B2B Website Builder
+# 制造业出海官网 Builder
 
-**让 AI 做出不像 AI 做的 B2B 企业官网。**
+**让 AI 做出不像 AI 做的传统制造业出海官网。**
 
-事实核查 · 差异化设计 · Astro 构建 · 真浏览器验收 · Cloudflare 部署
+事实核查 · 工厂/产品实拍 · 差异化设计 · Astro 构建 · 真浏览器验收 · Cloudflare 部署
 
 ![Node](https://img.shields.io/badge/Node.js-%E2%89%A520-339933?logo=node.js&logoColor=white)
 ![Astro](https://img.shields.io/badge/Astro-ready-BC52EE?logo=astro&logoColor=white)
@@ -17,70 +17,47 @@
 
 ---
 
-一句话生成落地页的时代已经过去了。
+这个 Skill 专做**传统制造业出海官网**：机械设备、精密零部件、五金硬件、OEM/ODM 工厂、汽车零部件、消费电子、家居家具、建材照明、包装材料等。
 
-B2B 买家会核对你的数据，AI 搜索会引用你的内容，客户会在 390px 手机上打开你的网站。这个 Skill 把官网当成一个**真实交付物**来做：
+不做 SaaS、AI 软件、咨询、律所、生物科技或纯物流服务品牌。范围收窄之后，流程更聚焦在海外买家真正要看的东西：**工厂实力、产品参数、认证合规、OEM/ODM 能力、交期与 MOQ、真实案例和询盘入口**。
 
-> 先核实事实，再规划内容；先定设计骨相，再写页面；先在真浏览器里验收，最后才允许部署。
+> 先核实事实，再规划内容；先看工厂和产品实拍，再定设计骨相；先在真浏览器里验收，最后才允许部署。
 
 ---
 
 ## 设计案例
 
-六个行业，六种视觉语言与六套骨相：导航、Hero、数字表达、图片角色、Footer 全部不同。
+工业装备制造商官网示例（Brutalist 工业语言，完整 HTML 可直接打开）：
 
-<a href="showcase-industries/compare-side.webp">
-  <img src="showcase-industries/compare-side.webp" alt="三个行业的设计对比：建筑表面、工业装备、AI 基础设施" width="100%" />
+<a href="showcase-industries/industrial.html">
+  <img src="showcase-industries/industrial-desktop.webp" alt="KESTREL THERMAL 工业装备制造商官网案例" width="100%" />
 </a>
 
-| A · 建筑表面 · Maximalist Collage | B · 工业装备 · Brutalist | C · AI 基础设施 · Space-age |
-|---|---|---|
-| <a href="showcase-industries/architecture-desktop.webp"><img src="showcase-industries/architecture-desktop.webp" alt="SORAIA 建筑表面官网" width="100%" /></a> | <a href="showcase-industries/industrial-desktop.webp"><img src="showcase-industries/industrial-desktop.webp" alt="KESTREL THERMAL 工业装备官网" width="100%" /></a> | <a href="showcase-industries/saas-desktop.webp"><img src="showcase-industries/saas-desktop.webp" alt="LATTICE AI 基础设施官网" width="100%" /></a> |
-| **SORAIA** · 罗马洞石 / 微水泥 | **KESTREL THERMAL** · 液冷温控 / 热管理 | **LATTICE** · AI 推理基础设施 |
-| 漂浮照片群 · 拼贴材料墙 · 票根 Footer | 超大黑体 · 印章数字 · 巨型字 Footer | 飞行读数 · 仪表盘 · 任务徽章 |
-| [HTML 源码](showcase-industries/architecture.html) | [HTML 源码](showcase-industries/industrial.html) | [HTML 源码](showcase-industries/saas.html) |
+- [工业装备案例 HTML](showcase-industries/industrial.html) · [案例说明](showcase-industries/README.md)
+- `docs/showcase/` 中保留两套制造业参考页：精密制造（`01-engineering-precision.html`）与家具/建材制造（`02-editorial-atelier.html`），仅作反面克隆基线与工艺参考，**绝不作为模板复制**。
 
-本地打开 [showcase-industries/compare.html](showcase-industries/compare.html)，可以切换 A/B/C、并排对比、1440/390 视口。
-
-### 更多行业
-
-<a href="showcase-industries/compare-more-side.webp">
-  <img src="showcase-industries/compare-more-side.webp" alt="更多行业设计对比：咨询、生物科技、全球物流" width="100%" />
-</a>
-
-| D · 咨询 · Swiss Index | E · 生物科技 · Research Dossier | F · 全球物流 · Documentary |
-|---|---|---|
-| <a href="showcase-industries/consulting-desktop.webp"><img src="showcase-industries/consulting-desktop.webp" alt="MERIDIAN 咨询官网" width="100%" /></a> | <a href="showcase-industries/biotech-desktop.webp"><img src="showcase-industries/biotech-desktop.webp" alt="HELIX BIO 生物科技官网" width="100%" /></a> | <a href="showcase-industries/logistics-desktop.webp"><img src="showcase-industries/logistics-desktop.webp" alt="HANSEATIC 全球物流官网" width="100%" /></a> |
-| **MERIDIAN** · 战略 / 组织 / 增长 | **HELIX BIO** · 肿瘤 / 免疫管线 | **HANSEATIC** · 海运 / 清关 / 末端 |
-| 编号索引 · 数字写进句子 · 细线表格 | 文件元数据 · 管线矩阵 · 图版与文献 | 杂志报头 · 全幅港口图 · 航程日志 |
-| [HTML 源码](showcase-industries/consulting.html) | [HTML 源码](showcase-industries/biotech.html) | [HTML 源码](showcase-industries/logistics.html) |
-
-本地打开 [showcase-industries/compare-more.html](showcase-industries/compare-more.html) 查看这三套的并排对比。
-
-> 六套行业案例覆盖 Brutalist、Maximalist Collage、Space-age Technical、Swiss Index 等视觉语言，并各自重新组织版式骨架。
-
-> 示例图片为 Unsplash 授权占位图，仅用于设计演示；真实项目会使用客户实拍或明确标注的示意图。
+> 示例图片为 Unsplash 授权占位图，仅用于设计演示；真实项目必须使用客户实拍并登记授权。
 
 ---
 
 ## 为什么不是“又一个 AI 建站模板”
 
-AI 建站最常见的问题不是不会写页面，而是：
-
 | 问题 | 常见结果 | 这个 Skill 的做法 |
 |---|---|---|
-| **模板味** | 同一个行业，三套方案只是换色、换字、换图 | 先选设计家族，再用 18 轴设计基因组推导 Hero、节奏、网格、几何、证明装置、Footer |
-| **编造内容** | “服务 500 强”“出口 46 国” 没有来源 | 每一条公司声明都追溯到 `facts.json`，未核实内容不渲染 |
-| **好看但上不了线** | 设计稿很炫，代码写不出来；或者上线后 SEO / a11y 一堆问题 | Astro + Tailwind 构建，Playwright + axe + Lighthouse 真浏览器验收 |
-| **AI 搜索看不见** | 只有关键词堆砌，没有结构化信息 | 内置 JSON-LD、`llms.txt`、`llms-full.txt`、AI 提问意图映射 |
+| **参数/认证靠编** | “出口 46 国”“ISO 认证”没有来源 | 每条公司声明都追溯到 `facts.json`，未核实内容不渲染 |
+| **没有工厂感** | 只有握手图、渐变和卡片，像贸易皮包公司 | 先审计旧官网/CMS/展会素材，工厂、产线、质检、产品实拍优先 |
+| **模板味** | 同行三套方案只是换色换字 | 设计基因组在 18 个轴上推导结构，三种制造业设计家族互相区分 |
+| **海外买家看不懂** | 中式英语、参数藏在图片里、起订量和交期不说清 | 英文优先的站内内容、语义化参数表、认证说明、MOQ/交期/贸易条款事实化 |
+| **AI 搜索看不见** | 只有关键词堆砌，没有结构化信息 | JSON-LD、`llms.txt`、`llms-full.txt`、英文采购意图映射与 FAQ |
 
 ---
 
 ## 它能交付什么
 
-- **一套可上线的官网**：Astro + Tailwind，静态输出，可部署到 Cloudflare Workers。
-- **一套可追溯的事实库**：`facts.json` 记录每一条声明的证据、状态和更新时间。
-- **3 个真正不同的设计方向**：不是三套皮肤，而是三种设计家族与版式骨相。
+- **一套可上线的出海官网**：Astro + Tailwind，静态输出，可部署到 Cloudflare Workers。
+- **英文优先**：默认英文站；可按确认的目标市场增加德语、西语、法语、阿语、俄语等 /locale/ 路由。中文仅作为客户沟通稿，除非主攻华语买家。
+- **一套可追溯的制造业事实库**：`facts.json` 覆盖法人信息、工厂、产能、设备、认证、出口市场、MOQ、交期、OEM/ODM 能力和询盘联系方式。
+- **3 个真正不同的设计方向**：来自 3 个制造业设计家族，不是三套换色皮肤。
 - **一个交互式对比面板**：A/B/C 单屏切换、并排对比、桌面/移动预览、WCAG 对比度实算。
 - **一份设计验收报告**：视觉评分、克隆检测、构图节奏、Header/Footer 尺度、移动端问题。
 - **一份浏览器验收报告**：多端截图、a11y 违规、断图、死链、表单、SEO/GEO 完整性、Lighthouse。
@@ -92,14 +69,16 @@ AI 建站最常见的问题不是不会写页面，而是：
 
 **适合：**
 
-- 出海 B2B、制造业、工业设备、SaaS、咨询、建筑 / 空间品牌
-- 需要一个真正能上线、能被 AI 搜索引用、能承接询盘的官网
-- 想让 AI 先出 3 个不同方向，再由人来选的设计 / 市场团队
-- 老官网改版，希望保留品牌资产但彻底提升设计和转化
+- 机械设备、工业装备、精密加工、模具、阀门泵阀、自动化设备制造商
+- 五金零部件、汽车零部件、电子硬件、OEM/ODM 工厂、工贸一体出口企业
+- 家居家具、卫浴照明、建材、包装、新材料、消费电子等制造品牌出海
+- 老官网改版或从零建站，需要英文站、询盘转化、AI 搜索可见性的团队
 
 **不适合：**
 
-- 只需要一张海报、一个单页活动页
+- SaaS、AI 平台、软件开发、咨询、金融、律所、医疗服务、纯生物科技公司
+- 纯物流/货代/营销服务品牌
+- 只需要一张海报或单页活动页
 - 需要复杂商城、会员系统、在线支付或大型后台
 - 希望“10 分钟自动上线”，不准备提供公司事实和素材
 
@@ -140,7 +119,7 @@ AI 建站最常见的问题不是不会写页面，而是：
    node "$SKILL_DIR/scripts/check_facts.mjs" "$SKILL_DIR/templates/facts.template.json"
    ```
 6. **回报结果**：安装路径、Node 版本、依赖与自检状态。之后可以直接说：
-   `用 b2b-website-builder 给 <公司名> 做官网`
+   `用 b2b-website-builder 给 <公司名> 做出海官网`
 
 </details>
 
@@ -162,14 +141,17 @@ node check_facts.mjs ../templates/facts.template.json
 
 安装后，在项目目录里对 Agent 说：
 
-**从零新建官网**
-> 用 b2b-website-builder 给「某某精密制造有限公司」（官网 `https://example.com`）做一个中英双语 B2B 官网，主打欧美工业采购询盘。这是公司介绍 PDF 和产品手册：`<文件路径>`。
+**从零新建英文官网**
+> 用 b2b-website-builder 给「某某精密制造有限公司」（官网 `https://example.com`）做一个英文出海官网，主打欧美工业采购询盘。这是公司介绍 PDF、产品手册和工厂照片：`<文件路径>`。
 
 **老官网改版**
-> 用 b2b-website-builder 重构 `https://example.com`，保留原有品牌蓝，重点提升 AI 搜索收录和移动端询盘体验。
+> 用 b2b-website-builder 重构 `https://example.com`，保留原有品牌色，改成英文优先，重点提升产品参数页、认证页、移动端询盘和 AI 搜索收录。
 
 **先看设计方向**
-> 用 b2b-website-builder 给这家公司出 3 个不同设计方向，先不要写代码，我要先选方向。
+> 用 b2b-website-builder 给这家 OEM/ODM 工厂出 3 个不同设计方向，先不要写代码，我要先选方向。
+
+**多语种扩展**
+> 先做英文站，确认后再加德语和西语版本。
 
 ---
 
@@ -178,15 +160,15 @@ node check_facts.mjs ../templates/facts.template.json
 不是“一键生成”，而是像一支按交付物验收的建站团队：
 
 ```text
-核实事实 → 规划内容 → 选设计方向 → 构建 → 真浏览器验收 → 授权部署
-             ↑            ↑                         ↑
-          你确认        你选方向                  你授权
+核实工厂/产品/出口事实 → 规划英文站内容 → 选设计方向 → 构建 → 真浏览器验收 → 授权部署
+              ↑                   ↑                      ↑
+            你确认              你选方向                 你授权
 ```
 
 | 阶段 | 你会看到什么 |
 |---|---|
 | **事实核查** | 可发布事实、冲突项、缺证据项，以及哪些内容会被隐藏 |
-| **内容规划** | 站点地图、搜索词 / AI 提问意图映射、每页 CTA、内容缺口 |
+| **内容规划** | 英文站点地图、采购搜索词 / AI 提问意图映射、每页 CTA、内容缺口 |
 | **设计方向** | 3 个不同设计家族 + 交互式对比面板，你在浏览器里选 |
 | **工程构建** | Astro + Tailwind 站点、`llms.txt`、JSON-LD、OG 图、动效 |
 | **设计验收** | 视觉评分、克隆检测、构图节奏、Header/Footer 尺度 |
@@ -199,27 +181,25 @@ node check_facts.mjs ../templates/facts.template.json
 
 ## 设计不是换皮
 
-多数 AI 建站工具只有一套“干净模板”。这个 Skill 先选**设计家族**，再生成项目的设计基因组：
+多数 AI 建站工具只有一套“干净模板”。这个 Skill 先选**制造业设计家族**，再生成项目的设计基因组：
 
 | 家族 | 适合 | 视觉语言 |
 |---|---|---|
-| **Editorial / Frameless** | 建筑、家具、酒店、奢侈制造 | 衬线大字、无框图版、博物馆式图注、大留白 |
-| **Soft Product / Floating** | SaaS、平台、AI 产品、技术服务 | 悬浮胶囊、产品画布、大圆角 Bento、柔和层次 |
-| **Technical / Industrial** | 制造、装备、能源、物流 | 技术图纸、等宽参数轨、规格矩阵、直角网格 |
-| **Warm Institutional** | 咨询、金融、法律、医疗、研究 | 沉稳留白、衬线标题、资质档案、克制表面 |
+| **Editorial / Frameless** (`editorial-frameless`) | 家具、建材、照明、设计驱动型消费制造 | 衬线大字、无框图版、博物馆式图注、大留白 |
+| **Technical / Industrial** (`technical-industrial`) | 工业装备、精密零部件、机械、汽车零部件、电子硬件 | 技术图纸、等宽参数轨、规格矩阵、直角网格 |
+| **Export / Trade** (`export-trade`) | OEM/ODM 工厂、工贸一体出口企业、包装材料、消费制造 | 海运蓝/信号琥珀、认证墙、贸易条款与市场覆盖图、双语友好排版 |
 
-每个项目会生成 18 个设计轴：页面模型、Hero、节奏、网格、字体、明暗、证明装置、媒体、导航、签名细节、文案语气、密度曲线、Footer、设计家族、几何、标签策略、图片徽标、卡片模型。
-
-同一行业的下一个项目会自动避开上一个项目的结构组合。**设计可以像同一个品牌，但不能像同一个模板。**
+每个项目会生成 18 个设计轴：页面模型、Hero、节奏、网格、字体、明暗、证明装置、媒体、导航、签名细节、文案语气、密度曲线、Footer、设计家族、几何、标签策略、图片徽标、卡片模型。同一行业的下一个项目会自动避开上一个项目的结构组合。**设计可以像同一个品牌，但不能像同一个模板。**
 
 ---
 
 ## 质量底线
 
-- **零编造**：没有来源的数字、客户、认证、案例，不写。
-- **移动端不将就**：390px 真实截图验收，不溢出、不裁字、不挤压。
+- **零编造**：没有来源的数字、出口国数量、认证、客户、产能、MOQ、交期不写。
+- **实拍优先**：先审计旧站/CMS/展会素材；没有工厂/产品实拍时记录素材缺口和客户豁免，不用握手图或伪造车间。
+- **移动端不将就**：390px 真实截图验收，不溢出、不裁字、不挤压；参数表可横向滚动。
 - **可访问性**：axe-core 自动检查，键盘导航、对比度、减弱动效。
-- **SEO + GEO**：语义化 HTML、JSON-LD、`llms.txt`、结构化 FAQ、AI 可引用内容。
+- **SEO + GEO**：英文语义化 HTML、JSON-LD、`llms.txt`、结构化 FAQ、可被 AI 引用的产品/认证内容。
 - **设计门禁**：纯黑、eyebrow 刷屏、卡片泛滥、构图重复、克隆骨架都会阻塞。
 - **部署前必须授权**：不会在你不知情的情况下发布到正式域名。
 
@@ -230,21 +210,21 @@ node check_facts.mjs ../templates/facts.template.json
 <details>
 <summary><b>需要会写代码吗？</b></summary>
 
-不需要。你用自然语言告诉 Agent 公司信息、目标和素材，Agent 负责调研、设计、写代码、验收。你只需要在关键节点确认方向。
+不需要。你用自然语言告诉 Agent 公司信息、产品参数、认证、目标市场和素材，Agent 负责调研、设计、写代码、验收。你只需要在关键节点确认方向。
 
 </details>
 
 <details>
-<summary><b>支持哪些 AI Agent？</b></summary>
+<summary><b>只有中文资料，能做英文站吗？</b></summary>
 
-Gemini / Antigravity、Claude Code、Cursor、Codex，以及其他遵循 Agent Skills 规范的 Agent。安装目录不同，使用方式一致。
+可以。中文资料用于事实核查和客户确认，站内正文以英文为规范语言；数字和事实仍须双向一致。需要德语、西语等版本时，只翻译客户确认的目标语言，不做默认全语种机器翻译。
 
 </details>
 
 <details>
 <summary><b>没有好看的实拍图怎么办？</b></summary>
 
-不会用“握手图”或 AI 伪造工厂/员工照。按优先级使用：技术原理 / 工艺流程 SVG → 基于真实数据的数据图 → 精细排版的参数表 → 图标能力矩阵 → 现有实拍图统一色调精修。
+不会用“握手图”或 AI 伪造工厂/员工照。按优先级使用：技术原理 / 工艺流程 SVG → 基于真实参数的数据图 → 精细排版的规格表 → 认证矩阵 → 现有实拍统一色调精修；同时记录素材缺口、责任人和补拍计划。
 
 </details>
 
@@ -256,9 +236,9 @@ Gemini / Antigravity、Claude Code、Cursor、Codex，以及其他遵循 Agent S
 </details>
 
 <details>
-<summary><b>和模板建站、Framer、Webflow 有什么区别？</b></summary>
+<summary><b>适合 SaaS 或咨询公司吗？</b></summary>
 
-模板工具给你一套可拖拽的组件；这个 Skill 给你一个**可审计的交付流程**：事实有来源、设计有骨相、质量有验收、部署有授权。它输出的是代码和可上线的站点，不是平台内的一个页面。
+不适合。这个 Skill 已收缩到传统制造业出海，设计预设、内容目录、案例和验收规则都围绕工厂型 B2B 买家。
 
 </details>
 
@@ -271,7 +251,7 @@ Gemini / Antigravity、Claude Code、Cursor、Codex，以及其他遵循 Agent S
 
 ---
 
-## 高级：仓库结构
+## 仓库结构
 
 <details>
 <summary><b>展开查看目录与脚本</b></summary>
@@ -280,9 +260,9 @@ Gemini / Antigravity、Claude Code、Cursor、Codex，以及其他遵循 Agent S
 b2b-website-builder-skill/
 ├── SKILL.md                      # 总控编排：阶段定义、闸门与不可违背规则
 ├── NOTICE                        # 第三方字体与演示图片授权
-├── references/                   # 按阶段加载的操作手册
-│   ├── 01-company-research.md    # 事实核查与证据分级
-│   ├── 02-sitemap-content.md     # 站点地图、搜索词 / GEO 意图映射
+├── references/                   # 按阶段加载的操作手册（制造业出海版）
+│   ├── 01-company-research.md    # 工厂/产品/出口事实核查
+│   ├── 02-sitemap-content.md     # 英文站点地图、采购词 / GEO 意图映射
 │   ├── 03-visual-direction.md    # 视觉方向、版式词汇、图片策略
 │   ├── 03b-aesthetic-craft.md    # 视觉工艺标准
 │   ├── 03c-design-variation.md   # 设计基因组、行业轮换与克隆门禁
@@ -292,18 +272,20 @@ b2b-website-builder-skill/
 │   ├── 06-browser-verification.md# 真浏览器验收
 │   └── 07-deploy-cloudflare.md   # Cloudflare 部署
 ├── templates/
-│   ├── designs/                  # 7 套视觉预设（语法库，不是版式合同）
-│   ├── genomes/                  # 预设的机器可读默认基因组
+│   ├── designs/                  # 3 套制造业视觉语法（非版式合同）
+│   ├── genomes/                  # 对应的机器可读默认基因组
 │   ├── design-genome.template.json
 │   ├── style-tile.template.html  # 纯对比器外壳（无共享页面 CSS）
-│   ├── pages/                    # 整页参考实现
+│   ├── pages/                    # 制造业整页参考实现
 │   └── astro/                    # Astro 工程与 RFQ Worker 起始模板
-├── showcase-industries/          # 六套行业设计案例（演示，不是模板）
+├── showcase-industries/          # 工业装备制造业案例（演示，不是模板）
+├── docs/showcase/                # 2 套制造业反面克隆基线
 └── scripts/
     ├── check_facts.mjs
     ├── check_assets.mjs
     ├── check_aesthetics.mjs
     ├── check_design_variation.mjs
+    ├── check_page_architecture.mjs
     ├── generate_design_genome.mjs
     ├── verify_site.mjs
     ├── run_lighthouse.mjs
@@ -318,6 +300,10 @@ node scripts/check_facts.mjs .site-brief/facts.json
 
 # 校验素材清单
 node scripts/check_assets.mjs .site-brief/assets.json --public public
+
+# 生成制造业设计基因组
+node scripts/generate_design_genome.mjs --domain example.com --industry equipment \
+  --history design-history --out .site-brief/design-genome.json
 
 # 视觉质检
 node scripts/check_aesthetics.mjs --url http://localhost:4321 --start "npm run preview" \
@@ -337,8 +323,8 @@ bash scripts/run_verification.sh --project . --url http://localhost:4321 --start
 
 <div align="center">
 
-**给 Agent 一句话，开始你的下一个官网。**
+**给 Agent 一句话，开始你的下一个出海官网。**
 
-`用 b2b-website-builder 给 <公司名> 做官网`
+`用 b2b-website-builder 给 <公司名> 做出海官网`
 
 </div>

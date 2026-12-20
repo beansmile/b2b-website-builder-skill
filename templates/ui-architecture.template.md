@@ -14,7 +14,7 @@
 - **Visual throughline** (1–2 sentences describing the emotional & visual arc from top to bottom,
   e.g., *"Opens with quiet architectural scale, grounds trust in a dark precision metric strip,
   unfolds material craft through staggered frameless plates, and closes with a decisive dark RFQ band."*):
-- **Motion Foundation** (inherited from `DESIGN.md`): `Precision Mechanical` | `Editorial Calm` | `Kinetic Dark Tech`
+- **Motion Foundation** (inherited from `DESIGN.md`): `Precision Mechanical` | `Editorial Calm`
 - **Signature moment** (at most ONE across the entire site; write `None` on secondary pages):
 
 ## 2. Section-by-Section Architecture Map

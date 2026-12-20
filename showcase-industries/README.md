@@ -1,80 +1,42 @@
-# Six industries, six visual languages
+# Kestrel Thermal — 工业装备制造业官网案例
 
-Six standalone B2B pages. Each one has its own visual language **and** its own section order — not six palettes on one skeleton.
+一套面向海外工业采购的制造业官网示例：Brutalist 工业视觉语言，超大字号、印章式数字、规格表、巨型字 Footer。
 
-| | Industry | Brand | Language | Hero | Numbers | Footer |
-|---|---|---|---|---|---|---|
-| A | 建筑表面 | SORAIA | Maximalist Collage | floating photo cluster | rotated note cards | blue ticket stub |
-| B | 工业装备 | KESTREL THERMAL | Brutalist | oversized type + acid block | stamped figures + ticker | giant wordmark |
-| C | AI 基础设施 | LATTICE | Space-age Technical | type + flight readout | half-circle gauges | mission patch |
-| D | 咨询 | MERIDIAN | Swiss Index | claim + numbered index | written into one sentence | statement + directory |
-| E | 生物科技 | HELIX BIO | Research Dossier | abstract + metadata table | pipeline matrix + data table | document colophon |
-| F | 全球物流 | HANSEATIC | Documentary Journal | centered masthead + cover | voyage log + departures board | masthead colophon |
+| 项目 | 内容 |
+|---|---|
+| 行业 | 工业装备 / 液冷与热管理（传统制造业出海） |
+| 设计家族 | `technical-industrial`（目录命名 `technical-brutalist`） |
+| 核心买家 | 海外工程采购、数据中心/电力电子设备集成商 |
+| 证据结构 | 形态参数、认证、工厂/产线照片、应用行业、询盘入口 |
+| 页面 | `industrial.html`（单页自包含，字体已内嵌） |
 
-## Open
-
-Serve this folder so fonts and images resolve:
+## 打开
 
 ```bash
 cd showcase-industries
 python3 -m http.server 8790
+# http://localhost:8790/industrial.html
 ```
 
-- Set 1: [compare.html](compare.html) — A / B / C
-- Set 2: [compare-more.html](compare-more.html) — D / E / F
-- Direct pages: `architecture.html`, `industrial.html`, `saas.html`, `consulting.html`, `biotech.html`, `logistics.html`
-
-Each viewer supports single-page, side-by-side, desktop 1440 and mobile 390.
-
-## Section order
+## 版式骨架（仅作反面基线，不要复制）
 
 ```text
-A  hero-collage → scrapbook-proof → collage-gallery → quote-band → typology-cards → cta-close
-B  hero-brutal → stamped-proof → manifesto → work-grid → spec-table → cta-close
-C  hero-panel → instrument-gauges → module-rows → facility-strip → annotated-split → cta-form
-D  hero-index → inline-numbers → index-rows → photo-strip → engagement-list → cta-split
-E  hero-dossier → pipeline-matrix → figure-full → abstract → data-table → references → cta-form
-F  hero-photo → voyage-log → departures-board → services-index → quote-band → cta-form
+hero-brutal → stamped-proof → manifesto → work-grid → spec-table → cta-close
 ```
 
-The six directions are recorded in [design-genome-all.json](design-genome-all.json), one 18-axis genome per page.
+基因组记录在 `design-genome.json`。图片为 Unsplash 授权占位图，仅用于演示；品牌与文案均为虚构。
 
-## Gates
+## 验收
 
-| Page | Aesthetic | Anti-clone (genome) |
+| 页面 | 视觉评分 | 反克隆检测 |
 |---|---|---|
-| Architecture | 91/100 · 0 blockers | 100/100 · 0 blockers |
 | Industrial | 88/100 · 0 blockers | 100/100 · 0 blockers |
-| AI infrastructure | 91/100 · 0 blockers | 100/100 · 0 blockers |
-| Consulting | 88/100 · 0 blockers | 100/100 · 0 blockers |
-| Biotech | 85/100 · 0 blockers | 100/100 · 0 blockers |
-| Logistics | 88/100 · 0 blockers | 100/100 · 0 blockers |
-
-Directory-wide variation: **100/100, 0 sibling cloners**.
 
 ```bash
-# aesthetic
-node scripts/check_aesthetics.mjs --url http://localhost:8790 --pages /architecture.html --out /tmp/showcase-review-architecture
-
-# anti-clone, per page
-node scripts/check_design_variation.mjs --candidate showcase-industries/biotech.html \
-  --against docs/showcase \
-  --genome showcase-industries/design-genome-all.json --direction E \
-  --stage site --out /tmp/showcase-review-biotech
-
-# anti-clone, all six siblings
-node scripts/check_design_variation.mjs --candidate showcase-industries \
-  --against docs/showcase --stage tile --out /tmp/showcase-dv
+node scripts/check_aesthetics.mjs --url http://localhost:8790 --pages /industrial.html --out /tmp/showcase-review-industrial
+node scripts/check_design_variation.mjs --candidate showcase-industries/industrial.html \
+  --against docs/showcase --genome showcase-industries/design-genome.json --direction B \
+  --stage site --out /tmp/showcase-dv-industrial
 ```
 
-## Build
-
-The HTML is checked in prebuilt; there are no demo build scripts to run. Styles for the four shared
-directions live in `directions/*.css`. Biotech and logistics have their own dossier/documentary CSS
-in the same folder.
-
-Images are WebP. Fonts are Inter, Inter Tight, JetBrains Mono and Instrument Serif, served locally
-from `fonts/`; their OFL license texts are in the same folder.
-
-> Demo photography is licensed Unsplash stand-in, not client work. Brands and copy are fictional.
-> These pages are capability demos, not templates — do not copy their markup or section order.
+本仓库不再包含 SaaS、咨询、生物科技、建筑表面、物流服务等非制造业案例。

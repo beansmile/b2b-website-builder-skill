@@ -19,8 +19,9 @@ below, and **end the turn**:
       - Whether an existing live site at that domain will be replaced
 - [ ] **DNS & SSL**: Who manages the domain's DNS? (Cloudflare DNS zone vs. external registrar
       CNAME.)
-- [ ] **China mainland note (if applicable)**: If the primary audience is in mainland China, flag
-      latency and ICP 备案 requirements before deploying to global Cloudflare edge.
+- [ ] **Target market note**: For export sites the global Cloudflare edge is usually right; if the
+      client also targets mainland China, flag mainland latency and ICP 备案 requirements separately
+      before choosing a mainland origin/CDN.
 - [ ] **RFQ endpoint (if used)**: Who owns the Turnstile site key, which webhook/channel receives
       notifications, and is that channel actually monitored? Set secrets with
       `wrangler secret put` — never paste them into chat or commit them.
@@ -74,10 +75,13 @@ entry redirects need no Worker code. Verified capabilities and limits:
 - Limits: 2,000 static + 100 dynamic rules.
 
 ```
-/            /zh/        302
+/            /en/        302
 /about-us/   /about/     301
-/legacy/*    /zh/:splat  301
+/legacy/*    /en/:splat  301
 ```
+
+English-first sites normally serve English at `/` and need no locale redirect. Only add prefixed
+locale redirects when the client chooses a prefixed multilingual build.
 
 Verify the live behaviour post-deploy (`curl -I https://<domain>/`) — a `200` with the meta-refresh
 fallback means the rule did not match, not that the redirect worked.
@@ -113,7 +117,7 @@ bash <skill>/scripts/run_verification.sh --url https://<deployed-url> \
      --facts .site-brief/facts.json --no-lighthouse --skip-external
 ```
 Confirm: HTTP 200 on `/`, `/robots.txt`, `/llms.txt`, `/llms-full.txt`, `/sitemap-index.xml`,
-valid HTTPS cert, and working RFQ form submission.
+valid HTTPS cert, hreflang targets if optional locales exist, and working RFQ form submission.
 
 ## 5. RFQ form endpoint (only when the client has no backend)
 

@@ -168,7 +168,7 @@ export default {
     if (!consentGiven) return json({ ok: false, error: 'missing_consent' }, 400, cors);
 
     const submittedAt = new Date().toISOString();
-    const meta = { submittedAt, locale: data.locale || 'zh-CN', consentAt: submittedAt };
+    const meta = { submittedAt, locale: data.locale || 'en', consentAt: submittedAt };
     const text = buildNotification(data, meta);
 
     try {

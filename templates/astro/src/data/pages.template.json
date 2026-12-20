@@ -1,38 +1,65 @@
 {
-  "_comment": "Optional page manifest for /llms.txt and /llms-full.txt: one-line summary per page, per-locale URLs, and an explicit opt-out for pages that must never be cited by AI engines. Copy to src/data/pages.json and fill from .site-brief/sitemap.md. Everything is optional — a missing file or missing fields degrade gracefully. Set \"noindex\": true for pages that may be indexed by search engines but should not be advertised to AI engines.",
+  "_comment": "Optional page manifest for /llms.txt and /llms-full.txt: one-line summary per page, optional per-locale URLs, and an explicit opt-out for pages that must never be cited by AI engines. Copy to src/data/pages.json and fill from .site-brief/sitemap.md. English is the default locale at /; add optional target-market entries to locales only when that locale is confirmed (e.g. \"de\": \"/de/\").",
   "pages": [
     {
       "path": "/",
-      "summary": "示例工业科技有限公司：工业阀门与流体控制方案，通过 ISO 9001:2015 认证，服务化工与能源行业。",
-      "summaryI18n": {
-        "zh-CN": "示例工业科技有限公司：工业阀门与流体控制方案，通过 ISO 9001:2015 认证，服务化工与能源行业。",
-        "en": "ACME Industrial: industrial valves and fluid control solutions, ISO 9001:2015 certified, serving chemical and energy industries."
-      },
-      "locales": { "zh-CN": "/", "en": "/en/" }
+      "summary": "ACME Thermal Systems manufactures liquid-cooling units and thermal-management equipment in Ningbo, China, holds ISO 9001:2015 and exports to Europe and North America.",
+      "locales": {
+        "en": "/"
+      }
     },
     {
       "path": "/products/",
-      "summary": "产品总览：工业阀门系列、规格参数与适用工况。",
-      "locales": { "zh-CN": "/products/", "en": "/en/products/" }
+      "summary": "Product overview: liquid-cooling plates, manifolds and thermal-control units with specifications and applications.",
+      "locales": {
+        "en": "/products/"
+      }
     },
     {
-      "path": "/products/industrial-valves/",
-      "summary": "工业阀门系列详情：压力等级、口径范围、材质与认证编号。",
-      "locales": { "zh-CN": "/products/industrial-valves/", "en": "/en/products/industrial-valves/" }
+      "path": "/products/liquid-cooling-units/",
+      "summary": "Liquid-cooling unit specifications: cooling capacity, pressure rating, materials, MOQ and lead time.",
+      "locales": {
+        "en": "/products/liquid-cooling-units/"
+      }
+    },
+    {
+      "path": "/capabilities/",
+      "summary": "Manufacturing capabilities: in-house machining, vacuum brazing, assembly and testing.",
+      "locales": {
+        "en": "/capabilities/"
+      }
+    },
+    {
+      "path": "/quality-certifications/",
+      "summary": "Quality system and certifications: ISO 9001:2015, CE and inspection equipment.",
+      "locales": {
+        "en": "/quality-certifications/"
+      }
+    },
+    {
+      "path": "/oem-odm/",
+      "summary": "OEM/ODM process: drawing review, DFM, tooling, samples, mass production and inspection.",
+      "locales": {
+        "en": "/oem-odm/"
+      }
     },
     {
       "path": "/cases/",
-      "summary": "客户案例：挑战、方案与经核实的交付结果。",
-      "locales": { "zh-CN": "/cases/", "en": "/en/cases/" }
+      "summary": "Customer applications: challenge, approach and verified delivery results.",
+      "locales": {
+        "en": "/cases/"
+      }
     },
     {
       "path": "/contact/",
-      "summary": "询价与联系方式：销售邮箱、电话、地址与响应时间承诺。",
-      "locales": { "zh-CN": "/contact/", "en": "/en/contact/" }
+      "summary": "Request a quote: sales email, phone, factory address and response time.",
+      "locales": {
+        "en": "/contact/"
+      }
     },
     {
-      "path": "/privacy/",
-      "summary": "隐私政策与个人信息处理说明。",
+      "path": "/legal/privacy/",
+      "summary": "Privacy policy and personal-data handling.",
       "noindex": false
     }
   ]

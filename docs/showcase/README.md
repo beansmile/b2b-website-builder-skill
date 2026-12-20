@@ -1,26 +1,27 @@
-# Showcase demos — reference only, never a template
+# Showcase references — manufacturing only, never templates
 
-These three files demonstrate the *ceiling* of the visual system. They are **not** a layout
-library and must not be copied into a client project.
+这些文件展示制造业出海官网的视觉上限，**不是**版式库，不得复制到客户项目。
 
-Observed failure mode (Dec 2026): a generated "woodwork atelier" site reused
-`02-editorial-atelier.html` almost verbatim — identical markup skeleton, identical composition
-sequence (`hero-editorial → proof-band → gallery-stagger → image-split → bento → project-index →
-visual-band`), identical demo sentences. The only thing that changed was a few labels. That is a
-reskin, not a design.
+保留的两份参考页：
 
-Rules:
+| 文件 | 行业 | 视觉语言 | 用途 |
+|---|---|---|---|
+| `01-engineering-precision.html` | 工业装备 / 精密制造 | Technical Industrial：技术网格、规格表、硬边字阶 | 制造业技术型方向工艺参考 + 反面克隆基线 |
+| `02-editorial-atelier.html` | 家具 / 建材制造 | Editorial Frameless：材质图版、无框图注、衬线大字 | 制造业设计驱动型方向工艺参考 + 反面克隆基线 |
 
-1. Do not copy the markup, class list, or section order of these files.
-2. Do not reuse their sample copy. Every sentence in a delivered site must trace to `facts.json`
-   or client-supplied content.
-3. The three demos share a house style; two of them even share a composition sequence. Treat them
-   as negative fixtures as well as inspiration.
-4. Before Gate 3 and in P4.5, run:
+打开方式：`python3 -m http.server 8790` 后访问 `docs/showcase/index.html`，或直接打开单页文件。
+
+## 规则
+
+1. 不复制这些文件的 markup、class 列表或 section 顺序。
+2. 不复用示例文案；交付站点的每个句子都必须来自 `facts.json` 或客户确认内容。
+3. 两份参考页来自不同行业、不同设计家族；它们既是灵感，也是反面测试样本。
+4. Gate 3 前和 P4.5 运行：
 
    ```bash
-   node scripts/check_design_variation.mjs \
-     --candidate <page.html> --against docs/showcase --stage site
+   node <skill>/scripts/check_design_variation.mjs \
+     --against <skill>/docs/showcase --stage site \
+     --out .site-brief/design-review
    ```
 
-   A candidate cloned from these files fails N1/N2/N3/N4.
+   克隆参考页的候选站点会在 N1/N2/N3/N4 失败。

@@ -12,7 +12,7 @@
 | # | Site / Template | Industry | Why selected | What NOT to copy |
 |---|---|---|---|---|
 | 1 | `https://...` (or local screenshot) | | e.g., Hero typography scale & dark/light rhythm | Their dark neon palette (conflicts with Brand VI) |
-| 2 | `https://...` | | e.g., Asymmetric gallery & frameless imagery | Heavy WebGL scroll-jacking |
+| 2 | `https://...` | | e.g., Asymmetric gallery & frameless imagery | Heavy WebGL scroll-jacking, fake factory renders |
 | 3 | `https://...` | | e.g., Hairline spec tables & bento density | Generic stock portraits |
 
 ## 2. Art Direction & Atmosphere
@@ -23,7 +23,7 @@
 ## 3. Visual System Takeaways (for `DESIGN.md` & `tokens.css`)
 - **Type contrast ratio**: Hero H1 vs. body (e.g., `4.5×`, light serif `300` vs. crisp sans `400`)
 - **Surface polarity**: Light canvas + tinted secondary + deep charcoal/walnut dark surface
-- **Motion Foundation personality**: `Precision Mechanical` | `Editorial Calm` | `Kinetic Dark Tech`
+- **Motion Foundation personality**: `Precision Mechanical` | `Editorial Calm`
 
 ## 4. Page & Module Architecture Takeaways (for `ui-architecture/<page>.md`)
 - **Above-the-fold composition**:

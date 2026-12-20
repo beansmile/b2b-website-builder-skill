@@ -66,7 +66,7 @@ spacing".
 | A1 | Pure black `rgb(0,0,0)` section background or body text | Dead black reads cheap and fails tinted-neutral craft |
 | A2 | More than 4 `.eyebrow` labels on a page | Eyebrow spam is the most common AI-template tell |
 | A3 | H1 / body font-size < 3.0× on desktop | Timid scale is the second-most-common tell |
-| A4 | More than 8 card-chrome elements (soft-product family: 16) | Card floods flatten the page; soft product may use one bento system |
+| A4 | More than 8 card-chrome elements (editorial-frameless family: 4) | Card floods flatten the page; use tables and hairline rows |
 | A5 | Fewer than 3 distinct `data-composition` types on the first page | Means the page is a stack of the same section |
 | A6 | Two consecutive sections with the same `data-composition` | Breaks rhythm immediately |
 | V1 | `few-pictures`: fewer than 3 real visual/media slots on Home (inline SVG icons excluded) | Catches dry text-and-table pages before delivery (target 4–5) |
@@ -78,7 +78,7 @@ spacing".
 | N4 | Banned demo phrase present in a delivered site | Sample data shipped as client copy |
 | N5 | <4 sections, <3 distinct compositions, or consecutive duplicate compositions | Page is a stack, not a composition |
 | N7 | Sibling directions A/B/C share a composition sequence or skeleton | Three palettes on one layout is one direction |
-| C1 | Desktop header <64px (soft-product floating pill: <56px; warn <80px / <64px) | A 64px bar reads as a small workshop; a pill nav is a family choice |
+| C1 | Desktop header <64px (warn <80px) | A 64px bar reads as a small workshop, not a manufacturer |
 | C2 | Desktop footer <240px (warn <320px) | A 34px legal strip is the classic 虎头蛇尾 |
 | C3 | Primary nav link <13px (warn <14px) | Tiny nav links signal a template |
 | C4 | Footer column link <12.5px (warn <14px) | Footer links must carry real weight |
@@ -106,8 +106,8 @@ Fix these first. Everything else in the report (including `V4 blank-gap` ≥ 360
   floor (`--text-display` min 2.5rem), hide the hero caption below 900px, and ensure every mobile
   section container has at least `16px` (`1rem`) horizontal padding.
 - **Dry page (`V1 few-pictures` / `V5 text-wall`)** — add a mid-page `ImageSplit` / `.media-grid`
-  or full-bleed `ImageBand` (`21:9`) so Home carries 4–5 real visual/media slots (for SaaS/AI,
-  use high-res product UI canvases or tonally unified scenario photography).
+  or full-bleed `ImageBand` (`21:9`) so Home carries 4–5 real visual/media slots (factory line,
+  product macro, QC lab, packing/container, technical drawing or material plate).
 - **Broken alignment (`V2 off-centre` / `V4 blank-gap`)** — unify section wrappers on `.container`
   with `margin-inline: auto`, remove stray negative margins or half-empty columns, and tighten
   oversized vertical gaps so no empty stretch exceeds 320px.

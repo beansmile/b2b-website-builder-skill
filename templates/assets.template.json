@@ -1,28 +1,28 @@
 {
   "meta": {
-    "project": "ACME Corporate Website",
+    "project": "ACME Thermal Systems export website",
     "updatedAt": "2026-12-08"
   },
   "assets": [
     {
-      "path": "/images/hero-showroom.jpg",
+      "path": "/images/factory-line.jpg",
       "status": "client_confirmed",
       "isRealClientAsset": true,
-      "source": "https://client.example/media/hero-showroom.jpg",
+      "source": "https://client.example/media/factory-line.jpg",
       "license": "client_owned",
       "consent": true,
-      "alt": "ACME custom architectural showroom interior",
+      "alt": "ACME Thermal Systems assembly line in Ningbo factory",
       "notes": "Confirmed by client on 2026-12-08."
     },
     {
-      "path": "/images/concept-elevation.svg",
+      "path": "/images/process-flow.svg",
       "status": "verified",
       "isRealClientAsset": false,
       "source": "in_house_diagram",
       "license": "project_original",
       "consent": true,
-      "alt": "Architectural elevation illustration of modular system",
-      "notes": "Non-photographic technical illustration; labeled as illustration in alt text."
+      "alt": "Illustration of liquid-cooling unit production process",
+      "notes": "Non-photographic technical diagram; labeled as illustration in alt text."
     }
   ]
 }
