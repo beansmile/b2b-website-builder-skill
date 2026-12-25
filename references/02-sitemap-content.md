@@ -196,5 +196,8 @@ engines (GEO: ChatGPT Search, Perplexity, Gemini, Copilot, DeepSeek):
       standards explainer / FAQ center)
 - [ ] Primary CTA per page and where it leads
 - [ ] Section list per page with fact tags, GEO answer-first summary, and FAQ plan
+- [ ] AI crawler policy: search/citation bots allowed, training bots blocked by default. Ask explicitly about
+      `Google-Extended` (`allowGeminiGrounding`): blocking it also stops Gemini from quoting the site
+- [ ] Product list with category, model code and spec sheet per product (becomes `src/content/products/`)
 - [ ] Content gaps and owners (who provides what: spec sheets, cert scans, factory photos)
 - [ ] SEO title/description (60/155 Latin; CJK optional 30/80) + planned JSON-LD schema type per page

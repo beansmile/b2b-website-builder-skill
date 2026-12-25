@@ -16,6 +16,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
 
+/** Widgets such as Turnstile keep connections open forever: require load, treat network idle as best effort. */
+async function gotoSettled(page, target, timeout) {
+  const res = await page.goto(target, { waitUntil: 'load', timeout });
+  await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
+  return res;
+}
+
 const argv = process.argv.slice(2);
 const opt = (name, def) => {
   const i = argv.indexOf(`--${name}`);
@@ -174,7 +181,7 @@ try {
 
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await context.newPage();
-    await page.goto(new URL(pagePath, base).toString(), { waitUntil: 'networkidle', timeout: 45000 });
+    await gotoSettled(page, new URL(pagePath, base).toString(), 45000);
     const actual = await page.evaluate(() =>
       [...document.querySelectorAll('[data-composition]')]
         .map((el) => el.getAttribute('data-composition'))

@@ -1,0 +1,35 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import { getNews } from '../../lib/catalog';
+import { factDisplay } from '../../lib/facts';
+const news = await getNews();
+const company = factDisplay('identity.brand_name', 'en') ?? '';
+const date = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+{/* An empty index is a thin page: keep it out of search until something is published. */}
+<PageLayout title={`News | ${company}`} description={`Product releases, exhibitions and factory news from ${company}.`} noindex={news.length === 0} breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'News', path: '/news/' }]}>
+  <section class="section" data-composition="news-index" data-surface="light">
+    <div class="container">
+      <h1 class="display">News</h1>
+      <ul class="hairline-list list">
+        {news.map((n) => (
+          <li>
+            <time datetime={n.data.date.toISOString().slice(0, 10)}>{date(n.data.date)}</time>
+            <div><h2><a href={`/news/${n.id}/`}>{n.data.title}</a></h2><p>{n.data.summary}</p></div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</PageLayout>
+
+<style>
+  .list { margin: 3rem 0 0; padding: 0; list-style: none; }
+  .list li { max-width: none; display: grid; grid-template-columns: 3fr 9fr; gap: 1rem 2rem; padding-block: 1.75rem; }
+  time { font-size: var(--text-small); color: var(--color-ink-muted); }
+  h2 { font-size: 1.5rem; }
+  h2 a { color: inherit; text-decoration: none; }
+  h2 a:hover { text-decoration: underline; }
+  p { margin: 0.5rem 0 0; color: var(--color-ink-muted); }
+  @media (max-width: 700px) { .list li { grid-template-columns: 1fr; } }
+</style>

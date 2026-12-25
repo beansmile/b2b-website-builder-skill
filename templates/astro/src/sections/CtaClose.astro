@@ -29,7 +29,7 @@ const { eyebrow, headline, primaryCta, secondaryLink, note } = Astro.props;
       {note && <p class="cta-close-note">{note}</p>}
     </div>
     <div class="cta-close-actions">
-      <a href={primaryCta.href} class="btn-primary">
+      <a href={primaryCta.href} class="btn-primary" data-rfq-cta>
         {primaryCta.label}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
           <path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round" />

@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>KESTREL THERMAL — 液冷与热管理</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Kestrel Thermal | Liquid cooling plates, manifolds and CDUs</title><meta name="description" content="Fictional showcase: liquid-cooling plates, manifolds and CDUs for data centers and power electronics."/><style>
 @font-face{font-family:"Inter";src:url("fonts/inter-latin-var.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Inter Tight";src:url("fonts/inter-tight-latin-var.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 @font-face{font-family:"JetBrains Mono";src:url("fonts/jetbrains-mono-var.woff2") format("woff2");font-weight:100 800;font-style:normal;font-display:swap}
@@ -11,35 +11,35 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font
 a{color:inherit}
 img{display:block}
 .wrap{max-width:1320px;margin:0 auto;padding:0 clamp(1.25rem,4vw,4rem)}
-h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.055em;line-height:.9;text-wrap:balance}
-.kicker{font-family:var(--mono);font-size:.625rem;letter-spacing:.16em;text-transform:uppercase;margin:0 0 1rem}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:3rem;padding:0 1.4rem;background:var(--ink);color:var(--bg);font-size:.8125rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;border:2px solid var(--ink)}
+h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.035em;line-height:.95;text-wrap:balance}
+.kicker{font-family:var(--mono);font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;margin:0 0 1rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:3rem;padding:0 1.4rem;background:var(--ink);color:var(--bg);font-size:.9375rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;white-space:nowrap;border:2px solid var(--ink)}
 .btn:hover{background:var(--acid);color:var(--ink)}
 .hdr{background:var(--ink);color:var(--bg);border-bottom:3px solid var(--ink)}
 .hdr-inner{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;min-height:5.25rem}
-.brand{font-size:1.5rem;font-weight:900;letter-spacing:-.08em;text-decoration:none;text-transform:uppercase}
-.nav{display:flex;gap:1.5rem;font-family:var(--mono);font-size:.8125rem;letter-spacing:.1em;text-transform:uppercase}
+.brand{font-size:1.5rem;font-weight:900;letter-spacing:-.04em;text-decoration:none;text-transform:uppercase}
+.nav{display:flex;gap:1.5rem;font-family:var(--mono);font-size:.9375rem;letter-spacing:.1em;text-transform:uppercase}
 .nav a{text-decoration:none;border-bottom:1px solid transparent}
 .nav a:hover{border-color:var(--acid);color:var(--acid)}
 .hero{padding-block:clamp(3rem,6vw,5.5rem);border-bottom:3px solid var(--ink);overflow:hidden}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(17rem,.7fr);gap:2rem;align-items:end}
-.hero h1{font-size:clamp(3.6rem,10vw,9.4rem);line-height:.78;letter-spacing:-.08em}
-.hero h1 span{background:var(--acid);padding:0 .08em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.hero h1{font-size:clamp(3.6rem,10vw,9.4rem);line-height:.92;letter-spacing:-.05em}
+.hero h1 span{display:inline-block;background:var(--acid);line-height:.86;padding:.05em .1em .06em;margin:.06em 0 0 -.04em}
 .hero-lede{margin:2rem 0 0;max-width:36ch;font-size:1rem;line-height:1.7}
 .hero-side{display:grid;gap:1rem}
 .hero-photo{position:relative;border:3px solid var(--ink);background:#fff;transform:rotate(1.2deg)}
 .hero-photo img{width:100%;aspect-ratio:4/5;object-fit:cover;filter:grayscale(1) contrast(1.25)}
-.hero-photo span{position:absolute;left:0;bottom:0;background:var(--red);color:#fff;padding:.35rem .6rem;font-family:var(--mono);font-size:.5625rem;letter-spacing:.1em;text-transform:uppercase}
-.hero-note{border:3px solid var(--ink);padding:1rem;font-family:var(--mono);font-size:.625rem;line-height:1.8;text-transform:uppercase}
+.hero-photo span{position:absolute;left:0;bottom:0;background:var(--red);color:#fff;padding:.35rem .6rem;font-family:var(--mono);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase}
+.hero-note{border:3px solid var(--ink);padding:1rem;font-family:var(--mono);font-size:.75rem;line-height:1.8;text-transform:uppercase}
 .ticker{background:var(--acid);border-bottom:3px solid var(--ink);overflow:hidden;padding:.6rem 0}
-.ticker-track{display:flex;gap:3rem;width:max-content;white-space:nowrap;animation:tick 26s linear infinite;font-family:var(--mono);font-size:.8125rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+.ticker-track{display:flex;gap:3rem;width:max-content;white-space:nowrap;animation:tick 26s linear infinite;font-family:var(--mono);font-size:.9375rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
 @keyframes tick{to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.ticker-track{animation:none}}
 .stamps{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:3px solid var(--ink)}
 .stamp{padding:1.5rem 1.25rem;border-right:3px solid var(--ink);display:grid;gap:.5rem;align-content:start}
 .stamp:last-child{border-right:0}
-.stamp b{font-size:clamp(2.6rem,5vw,4.6rem);font-weight:800;line-height:.8;letter-spacing:-.07em}
-.stamp span{font-family:var(--mono);font-size:.5625rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.stamp b{font-size:clamp(2.6rem,5vw,4.6rem);font-weight:800;line-height:.8;letter-spacing:-.045em}
+.stamp span{font-family:var(--mono);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .stamp:nth-child(2) b{transform:rotate(-2deg);display:inline-block}
 .stamp:nth-child(4) b{background:var(--ink);color:var(--acid);padding:0 .08em;justify-self:start}
 .manifesto{padding-block:clamp(3rem,7vw,6rem);border-bottom:3px solid var(--ink)}
@@ -47,21 +47,21 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.055em;line-height:.9;text-wra
 .manifesto h2{font-size:clamp(2.6rem,6vw,5.6rem);max-width:13ch;line-height:.86}
 .manifesto-side{display:grid;gap:1.5rem;max-width:27rem;margin-left:auto;padding-top:.5rem}
 .principles{list-style:none;margin:0;padding:0;border-top:3px solid var(--ink)}
-.principles li{display:grid;grid-template-columns:2.5rem 1fr;gap:.75rem;padding:.85rem 0;border-bottom:1px solid var(--ink);font-size:.8125rem;line-height:1.6}
-.principles b{font-family:var(--mono);font-size:.625rem;letter-spacing:.1em}
-.manifesto-side p{margin:0;font-family:var(--mono);font-size:.6875rem;line-height:1.9;text-transform:uppercase}
+.principles li{display:grid;grid-template-columns:2.5rem 1fr;gap:.75rem;padding:.85rem 0;border-bottom:1px solid var(--ink);font-size:.9375rem;line-height:1.6}
+.principles b{font-family:var(--mono);font-size:.75rem;letter-spacing:.1em}
+.manifesto-side p{margin:0;font-family:var(--mono);font-size:.875rem;line-height:1.9;text-transform:uppercase}
 .work{padding-block:clamp(3rem,7vw,6rem);border-bottom:3px solid var(--ink)}
 .work-head{display:flex;justify-content:space-between;align-items:end;gap:2rem;margin-bottom:2rem}
 .work h2{font-size:clamp(2rem,4vw,3.5rem)}
 .work-grid{display:grid;grid-template-columns:1.2fr .8fr .8fr;gap:1.25rem;align-items:start}
 .work figure{margin:0;border:3px solid var(--ink);background:#fff}
 .work img{width:100%;aspect-ratio:4/3;object-fit:cover;filter:grayscale(1) contrast(1.18)}
-.work figcaption{padding:.7rem;border-top:3px solid var(--ink);font-family:var(--mono);font-size:.5625rem;letter-spacing:.08em;text-transform:uppercase}
+.work figcaption{padding:.7rem;border-top:3px solid var(--ink);font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase}
 .work figure:nth-child(2){transform:translateY(2rem)}
 .work figure:nth-child(3){transform:translateY(-1rem)}
 .spec{padding-block:clamp(3rem,7vw,6rem);border-bottom:3px solid var(--ink)}
-.spec table{width:100%;border-collapse:collapse;font-size:.8125rem}
-.spec th{font-family:var(--mono);font-size:.5625rem;letter-spacing:.12em;text-transform:uppercase;text-align:left;padding:0 1rem .8rem 0;border-bottom:3px solid var(--ink);font-weight:700}
+.spec table{width:100%;border-collapse:collapse;font-size:.9375rem}
+.spec th{font-family:var(--mono);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;text-align:left;padding:0 1rem .8rem 0;border-bottom:3px solid var(--ink);font-weight:700}
 .spec td{padding:1rem 1rem 1rem 0;border-bottom:1px solid var(--ink);vertical-align:top}
 .spec td:first-child{font-weight:800;text-transform:uppercase}
 .spec td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -69,23 +69,24 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.055em;line-height:.9;text-wra
 .cta h2{font-size:clamp(2.8rem,7vw,6.6rem);line-height:.82;max-width:12ch}
 .cta h2 span{color:var(--acid)}
 .cta-row{display:flex;justify-content:space-between;align-items:end;gap:2rem;margin-top:2rem;flex-wrap:wrap}
-.cta p{max-width:36ch;font-family:var(--mono);font-size:.6875rem;line-height:1.9;text-transform:uppercase;color:#bdbdb4;margin:0}
+.cta p{max-width:36ch;font-family:var(--mono);font-size:.875rem;line-height:1.9;text-transform:uppercase;color:#bdbdb4;margin:0}
 .cta .btn{background:var(--acid);color:var(--ink);border-color:var(--acid)}
-.footer{background:var(--ink);color:var(--bg);border-top:3px solid var(--acid);padding:2rem 0 1.5rem}
-.footer-grid{display:flex;justify-content:space-between;gap:2rem;flex-wrap:wrap;font-family:var(--mono);font-size:.625rem;letter-spacing:.08em;text-transform:uppercase}
+.footer{background:var(--ink);color:var(--bg);border-top:3px solid var(--acid);padding:4rem 0 2.5rem}
+.footer-grid{display:flex;justify-content:space-between;gap:2rem;flex-wrap:wrap;font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase}
 .footer a{text-decoration:none}
-.footer-word{font-size:clamp(4rem,16vw,12rem);font-weight:900;line-height:.75;letter-spacing:-.08em;margin-top:1.5rem;color:var(--acid)}
+.footer-word{font-size:clamp(4rem,16vw,12rem);font-weight:900;line-height:.82;letter-spacing:-.05em;margin-top:1.5rem;color:var(--acid)}
 @media(max-width:900px){.nav{display:none}.hero-grid,.manifesto-grid,.work-grid{grid-template-columns:1fr}.cta-row{align-items:flex-start;flex-direction:column}.stamps{grid-template-columns:1fr 1fr}.stamp:nth-child(2){border-right:0}.stamp:nth-child(3),.stamp:nth-child(4){border-top:3px solid var(--ink)}.work figure:nth-child(2),.work figure:nth-child(3){transform:none}.manifesto-side{margin-left:0;max-width:none}}
+@media(max-width:600px){.spec table{font-size:.8125rem}.spec th,.spec td{padding-right:.5rem}}
 </style></head><body data-family="technical-brutalist">
-<header class="hdr"><div class="wrap hdr-inner"><a class="brand" href="#">KESTREL</a><nav class="nav"><a href="#work">系统</a><a href="#manifesto">立场</a><a href="#spec">规格</a><a href="#contact">联系</a></nav><a class="btn" href="#contact">开始一个项目 ↗</a></div></header>
+<header class="hdr"><div class="wrap hdr-inner"><a class="brand" href="#">KESTREL</a><nav class="nav"><a href="#work">Systems</a><a href="#manifesto">Approach</a><a href="#spec">Specs</a><a href="#contact">Contact</a></nav><a class="btn" href="#contact">Request a quote ↗</a></div></header>
 <main>
-<section class="hero" data-composition="hero-brutal" data-surface="light"><div class="wrap hero-grid"><div><p class="kicker">THERMAL SYSTEMS / LIQUID COOLING · 2026</p><h1>MOVE<br>HEAT.<br><span>NOT AIR.</span></h1><p class="hero-lede">为数据中心与电力电子做液冷与热管理。先看热负荷、流量和公差，再谈外形。</p></div><div class="hero-side"><figure class="hero-photo"><img src="assets/industrial-2.webp" alt="工业装备车间实拍"/><span>NO.01 / COLD PLATE LINE</span></figure><div class="hero-note">18 年 · 240 套系统 · 12 个国家<br>没有握手照。没有编出来的数字。</div></div></div></section>
+<section class="hero" data-composition="hero-brutal" data-surface="light"><div class="wrap hero-grid"><div><p class="kicker">THERMAL SYSTEMS / LIQUID COOLING · 2026</p><h1>MOVE<br>HEAT.<br><span>NOT AIR.</span></h1><p class="hero-lede">Kestrel Thermal builds liquid-cooling plates, manifolds and CDUs for data centers and power electronics. Heat load, flow and tolerance come first.</p></div><div class="hero-side"><figure class="hero-photo"><img src="assets/industrial-2.webp" alt="Engineer working at a test bench on a production line"/><span>NO.01 / COLD PLATE LINE</span></figure><div class="hero-note">18 years · 240 systems · 12 countries<br>Built and tested in Ningbo, China.</div></div></div></section>
 <div class="ticker" aria-hidden="true"><div class="ticker-track"><span>±0.5 K CONTROL</span><span>12 COUNTRIES</span><span>240+ SYSTEMS</span><span>18 YEARS</span><span>±0.5 K CONTROL</span><span>12 COUNTRIES</span><span>240+ SYSTEMS</span><span>18 YEARS</span></div></div>
-<section class="stamps" data-composition="stamped-proof" data-surface="light"><div class="stamp"><b>18</b><span>车间里的年数</span></div><div class="stamp"><b>240+</b><span>交付的热管理系统</span></div><div class="stamp"><b>12</b><span>服务的国家</span></div><div class="stamp"><b>±0.005</b><span>毫米加工公差</span></div></section>
-<section class="manifesto" id="manifesto" data-composition="manifesto" data-surface="light"><div class="wrap manifesto-grid"><div><p class="kicker">01 / 立场</p><h2>跟所有人都一样，就是还没做完。</h2></div><div class="manifesto-side"><ol class="principles"><li><b>01</b>从热负荷开始，不从外观开始。</li><li><b>02</b>每个 K 都要能被测试台复现。</li><li><b>03</b>宁可厚重，也不要过热。</li></ol><p>先看热流密度、流量、压降和产线。视觉语言跟着工程走，不是反过来。</p></div></div></section>
-<section class="work" id="work" data-composition="work-grid" data-surface="light"><div class="wrap"><div class="work-head"><div><p class="kicker">02 / 入选系统</p><h2>硬边。真材料。</h2></div><a class="btn" href="#spec">看规格 ↗</a></div><div class="work-grid"><figure><img src="assets/industrial-1.webp" alt="工业管路与设备实拍"/><figcaption>01 / 冷板产线 · 宁波</figcaption></figure><figure><img src="assets/industrial-3.webp" alt="精密金属部件实拍"/><figcaption>02 / 真空钎焊歧管 · 1.6 MPa</figcaption></figure><figure><img src="assets/industrial-4.webp" alt="洁净车间实拍"/><figcaption>03 / 控制柜 · IP54</figcaption></figure></div></div></section>
-<section class="spec" id="spec" data-composition="spec-table" data-surface="light"><div class="wrap"><p class="kicker">03 / 规格</p><table><thead><tr><th>系统</th><th>材料 / 工艺</th><th>性能</th><th>交期</th></tr></thead><tbody><tr><td>冷板</td><td>3003 铝 · 搅拌摩擦焊</td><td class="num">±0.5 K</td><td class="num">35–45 天</td></tr><tr><td>歧管</td><td>316L · 真空钎焊</td><td class="num">1.6 MPa</td><td class="num">30–40 天</td></tr><tr><td>控制柜</td><td>粉末喷涂钢</td><td class="num">IP54</td><td class="num">20–30 天</td></tr><tr><td>液冷 CDU</td><td>316L / EPDM</td><td class="num">45 kW</td><td class="num">45–60 天</td></tr></tbody></table></div></section>
-<section class="cta" id="contact" data-composition="cta-close" data-surface="dark"><div class="wrap"><p class="kicker" style="color:#bdbdb4">04 / 开始</p><h2>把它做成<span>真的。</span></h2><div class="cta-row"><p>带一个热负荷、一张图纸，或者一个过热的机柜来。我们会告诉你什么能做，什么不能。</p><a class="btn" href="mailto:hello@kestrel.example">开始一个项目 ↗</a></div></div></section>
-<footer class="footer"><div class="wrap"><div class="footer-grid"><span>KESTREL THERMAL</span><span>宁波 · 上海</span><span>hello@kestrel.example</span><span>© 2026</span></div><div class="footer-word">KESTREL</div></div></footer>
+<section class="stamps" data-composition="stamped-proof" data-surface="light"><div class="stamp"><b>18</b><span>Years in production</span></div><div class="stamp"><b>240+</b><span>Thermal systems delivered</span></div><div class="stamp"><b>12</b><span>Countries served</span></div><div class="stamp"><b>±0.005</b><span>mm machining tolerance</span></div></section>
+<section class="manifesto" id="manifesto" data-composition="manifesto" data-surface="light"><div class="wrap manifesto-grid"><div><p class="kicker">01 / Approach</p><h2>Start with the heat load.</h2></div><div class="manifesto-side"><ol class="principles"><li><b>01</b>Size the plate from the heat load and flow rate.</li><li><b>02</b>Reproduce every kelvin on the test bench.</li><li><b>03</b>Prove pressure and leak rate before shipment.</li></ol><p>Send heat flux, coolant, pressure drop and envelope. We reply with a feasible cold-plate design.</p></div></div></section>
+<section class="work" id="work" data-composition="work-grid" data-surface="light"><div class="wrap"><div class="work-head"><div><p class="kicker">02 / Selected systems</p><h2>Built for coolant and pressure.</h2></div><a class="btn" href="#spec">View specs ↗</a></div><div class="work-grid"><figure><img src="assets/industrial-1.webp" alt="Production hall with insulated process piping and machinery"/><figcaption>01 / Cold plate line · Ningbo</figcaption></figure><figure><img src="assets/industrial-3.webp" alt="Coiled black coolant hose"/><figcaption>02 / Coolant hose · EPDM</figcaption></figure><figure><img src="assets/industrial-4.webp" alt="Technicians working in a clean assembly room"/><figcaption>03 / Clean assembly · Ningbo</figcaption></figure></div></div></section>
+<section class="spec" id="spec" data-composition="spec-table" data-surface="light"><div class="wrap"><p class="kicker">03 / Specifications</p><table><thead><tr><th>System</th><th>Material / process</th><th>Rating</th><th>Lead time</th></tr></thead><tbody><tr><td>Cold plate</td><td>3003 aluminum · friction stir welded</td><td class="num">±0.5 K</td><td class="num">35–45 days</td></tr><tr><td>Manifold</td><td>316L · vacuum brazed</td><td class="num">1.6 MPa</td><td class="num">30–40 days</td></tr><tr><td>Control cabinet</td><td>Powder-coated steel</td><td class="num">IP54</td><td class="num">20–30 days</td></tr><tr><td>Liquid-cooling CDU</td><td>316L / EPDM</td><td class="num">45 kW</td><td class="num">45–60 days</td></tr></tbody></table></div></section>
+<section class="cta" id="contact" data-composition="cta-close" data-surface="dark"><div class="wrap"><p class="kicker" style="color:#bdbdb4">04 / Start</p><h2>Send us the <span>heat load.</span></h2><div class="cta-row"><p>Include the drawing, coolant and quantity. We will tell you what can be built and what cannot.</p><a class="btn" href="mailto:hello@kestrel.example">Request a quote ↗</a></div></div></section>
+<footer class="footer"><div class="wrap"><div class="footer-grid"><span>KESTREL THERMAL</span><span>Ningbo · Shanghai</span><span>hello@kestrel.example</span><span>© 2026</span></div><div class="footer-word">KESTREL</div></div></footer>
 </main>
 </body></html>

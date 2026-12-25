@@ -20,7 +20,9 @@ verification finishes (no orphan processes). Steps run by the script:
 1. `verify_site.mjs` — crawls same-origin pages from the base URL (or `--pages /,/about`) with
    Playwright Chromium and checks everything in §2 except Lighthouse.
 2. `run_lighthouse.mjs` — Lighthouse (mobile preset) per page.
-3. Merges both into `verification/report.md` + `report.json`; screenshots in
+3. `check_export_readiness.mjs` — buyer path across the whole sitemap: Products in nav, quote path, RFQ form
+   with country and drawings, direct contact channel, consent ([contract](../docs/export-site-contract.md)).
+4. Merges all results into `verification/report.md` + `report.json`; screenshots in
    `verification/screenshots/<page>__<viewport>.png`.
 
 Exit code `1` if any blocker exists.

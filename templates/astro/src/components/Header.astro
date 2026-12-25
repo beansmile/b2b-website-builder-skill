@@ -65,7 +65,7 @@ const factBrand =
 const brandName = brandText || factBrand;
 // Infer locale prefix from first nav item when homeHref is omitted (e.g. '/de/products/' -> '/de/').
 const inferredPrefix = navItems[0]?.href?.match(/^\/([a-z]{2}(?:-[a-z]{2})?)\//i)?.[1];
-const homeHref = homeHrefProp ?? (inferredPrefix ? `/${inferredPrefix.toLowerCase()}/` : (lang.toLowerCase().startsWith('en') ? '/en/' : '/'));
+const homeHref = homeHrefProp ?? (inferredPrefix ? `/${inferredPrefix.toLowerCase()}/` : '/');
 const navLabel = isZh ? '主导航' : 'Primary navigation';
 const mobileNavLabel = isZh ? '移动端导航' : 'Mobile navigation';
 const menuOpenLabel = isZh ? '打开菜单' : 'Open menu';
@@ -112,7 +112,7 @@ const hasUtility = utilityItems.length > 0;
       <span class="nav-brand-fallback" aria-hidden="true">{brandName}</span>
     </a>
 
-    <nav aria-label={navLabel} class="nav-links">
+    <nav aria-label={navLabel} class="nav-links" data-primary-nav>
       {items.map((item) => (
         <a href={item.href} class="nav-link interactive">{item.label}</a>
       ))}
@@ -143,7 +143,7 @@ const hasUtility = utilityItems.length > 0;
         <a href={localeSwitch.href} class="nav-locale interactive">{localeSwitch.label}</a>
       )}
 
-      <a href={ctaHref} class="btn-primary nav-cta interactive">{ctaLabel}</a>
+      <a href={ctaHref} class="btn-primary nav-cta interactive" data-rfq-cta>{ctaLabel}</a>
 
       {items.length > 0 && (
         <button
@@ -194,7 +194,7 @@ const hasUtility = utilityItems.length > 0;
             <a href={localeSwitch.href} class="nav-mobile-locale" data-mobile-nav-link>{localeSwitch.label}</a>
           </div>
         )}
-        <a href={ctaHref} class="btn-primary nav-mobile-cta" data-mobile-nav-link>{ctaLabel}</a>
+        <a href={ctaHref} class="btn-primary nav-mobile-cta" data-mobile-nav-link data-rfq-cta>{ctaLabel}</a>
       </nav>
     </div>
   )}
@@ -454,10 +454,10 @@ const hasUtility = utilityItems.length > 0;
   .nav-utility-link,
   .nav-utility-text {
     color: inherit;
-    opacity: 0.72;
+    opacity: 0.85;
     font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    letter-spacing: 0.12em;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     text-decoration: none;
   }

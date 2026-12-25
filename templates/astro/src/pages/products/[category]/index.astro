@@ -1,0 +1,82 @@
+---
+import { render } from 'astro:content';
+import FaqSection from '../../../components/FaqSection.astro';
+import PageLayout from '../../../layouts/PageLayout.astro';
+import CtaClose from '../../../sections/CtaClose.astro';
+import { rfqCta } from '../../../data/navigation';
+import { categoryUrl, getCatalog, productUrl, specOf, type Category, type Product } from '../../../lib/catalog';
+
+export async function getStaticPaths() {
+  return (await getCatalog()).map((entry) => ({ params: { category: entry.category.id }, props: entry }));
+}
+const { category, products } = Astro.props as { category: Category; products: Product[] };
+const { data } = category;
+const { Content } = await render(category);
+const breadcrumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Products', path: '/products/' },
+  { name: data.title, path: categoryUrl(category) },
+];
+---
+<PageLayout title={data.seoTitle ?? data.title} description={data.seoDescription} image={data.image?.src} breadcrumbs={breadcrumbs} faq={data.faq}>
+  <section class="section" data-composition="category-hero" data-surface="light">
+    <div class:list={['container', data.image && 'cat-hero']}>
+      <div>
+        <h1>{data.title}</h1>
+        <p class="lede measure">{data.summary}</p>
+        <a href={rfqCta.href} class="btn-primary hero-cta" data-rfq-cta>{rfqCta.label}</a>
+      </div>
+      {data.image && <img src={data.image.src} alt={data.image.alt} width={data.image.width} height={data.image.height} loading="eager" fetchpriority="high" />}
+    </div>
+  </section>
+
+  {products.length > 0 && (
+    <section class="section section-alt" data-composition="spec-table" data-surface="alt">
+      <div class="container">
+        <h2 class="models-title">Compare models</h2>
+        <div class="spec-table-wrap" tabindex="0" role="region" aria-label={`${data.title} model comparison`}>
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th scope="col">Model</th>
+                {data.columns.map((c) => <th scope="col">{c}</th>)}
+                <th scope="col">Quote</th>
+              </tr>
+            </thead>
+            <tbody>
+              {products.map((p) => (
+                <tr>
+                  <th scope="row" class="model"><a href={productUrl(p)}>{p.data.title}</a></th>
+                  {data.columns.map((c) => <td>{specOf(p, c)}</td>)}
+                  <td><a href={`${rfqCta.href}?product=${encodeURIComponent(p.data.model)}`} data-rfq-cta aria-label={`Request quote for ${p.data.model}`}>Request quote</a></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {category.body?.trim() && (
+    <section class="section" data-composition="selection-guide" data-surface="light">
+      <div class="container prose"><Content /></div>
+    </section>
+  )}
+  <FaqSection heading="Buyer questions" items={data.faq} />
+  <CtaClose headline="Send the drawing or the operating conditions." note="Include medium, pressure, size, quantity and destination port." primaryCta={rfqCta} />
+</PageLayout>
+
+<style>
+  .cat-hero { display: grid; grid-template-columns: 6fr 6fr; gap: var(--grid-gap); align-items: center; }
+  .cat-hero img { width: 100%; height: auto; }
+  h1 { font-size: var(--text-display); }
+  .lede { margin-top: 1.5rem; font-size: var(--text-body-lg); color: var(--color-ink-muted); }
+  .hero-cta { margin-top: 2rem; }
+  .models-title { margin-bottom: 2rem; }
+  .spec-table .model { font-family: inherit; font-size: inherit; letter-spacing: 0; text-transform: none; padding-block: 0.9375rem; border-color: var(--color-line); }
+  .spec-table .model a { color: var(--color-ink); font-weight: 600; }
+  .spec-table td { white-space: nowrap; }
+  .spec-table td a { color: var(--color-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; }
+  @media (max-width: 820px) { .cat-hero { grid-template-columns: 1fr; } }
+</style>

@@ -1,45 +1,108 @@
 ---
+import { countryOptions } from '../lib/countries';
+import { privacyPath, site } from '../lib/site';
+
 export interface Props {
   lang?: string;
   action?: string;
   turnstileSiteKey?: string;
   privacyHref?: string;
   responsePromise?: string;
-  /** Optional vertical-specific overrides for product/quantity/message field labels. */
+  /** Prefill for product pages. A ?product= query parameter wins on the contact page. */
+  product?: string;
+  /** Drawings / spec sheets. On by default: manufacturing buyers quote from drawings. */
+  allowAttachments?: boolean;
+  /** Override every string for locales other than en / zh. */
   labels?: {
     product?: string;
     quantity?: string;
     message?: string;
     submit?: string;
+    name?: string;
+    company?: string;
+    email?: string;
+    phone?: string;
+    country?: string;
+    countryPlaceholder?: string;
+    inquiryType?: string;
+    inquiryTypes?: Record<'quote' | 'oem' | 'sample' | 'distributor' | 'catalogue' | 'other', string>;
+    attachments?: string;
+    attachmentsHint?: string;
+    consent?: string;
+    privacy?: string;
+    success?: string;
+    error?: string;
+    tooLarge?: string;
+    filesNotStored?: string;
   };
 }
 
 const {
   lang = 'en',
-  action = '/api/rfq',
-  turnstileSiteKey,
+  action = site.rfq.action,
+  turnstileSiteKey = site.rfq.turnstileSiteKey,
   privacyHref,
   responsePromise,
+  product,
+  allowAttachments = true,
   labels = {},
 } = Astro.props;
 
 const isZh = lang.toLowerCase().startsWith('zh');
-const resolvedPrivacy = privacyHref ?? (lang.toLowerCase().startsWith('en') ? '/legal/privacy/' : `/${lang.toLowerCase().split('-')[0]}/legal/privacy/`);
-const productLabel = labels.product ?? (isZh ? '关注产品 / 服务' : 'Product / service');
-const quantityLabel = labels.quantity ?? (isZh ? '预计数量 / 交付周期' : 'Estimated quantity / timeline');
-const messageLabel = labels.message ?? (isZh ? '项目需求与规格说明 *' : 'Requirements & specifications *');
-const submitLabel = labels.submit ?? (isZh ? '提交询价' : 'Submit inquiry');
+const resolvedPrivacy = privacyHref ?? privacyPath(lang);
+const maxMb = site.rfq.maxAttachmentMb;
+const t = {
+  name: isZh ? '姓名' : 'Name',
+  company: isZh ? '公司名称' : 'Company',
+  email: isZh ? '工作邮箱' : 'Work email',
+  phone: isZh ? '电话 / WhatsApp' : 'Phone / WhatsApp',
+  country: isZh ? '国家 / 地区' : 'Country',
+  countryPlaceholder: isZh ? '请选择' : 'Select a country',
+  inquiryType: isZh ? '询盘类型' : 'Inquiry type',
+  inquiryTypes: isZh
+    ? { quote: '产品报价', oem: 'OEM / ODM 定制', sample: '索取样品', distributor: '经销合作', catalogue: '索取目录', other: '其他' }
+    : { quote: 'Product quote', oem: 'OEM / ODM project', sample: 'Sample request', distributor: 'Distribution', catalogue: 'Catalogue request', other: 'Other' },
+  product: isZh ? '产品 / 型号' : 'Product / model',
+  quantity: isZh ? '预计数量' : 'Estimated quantity',
+  message: isZh ? '需求与规格说明' : 'Requirements & specifications',
+  attachments: isZh ? '图纸 / 规格书' : 'Drawings / spec sheets',
+  attachmentsHint: isZh ? `PDF、DWG、DXF、STEP、图片、ZIP 等，总计不超过 ${maxMb} MB` : `PDF, DWG, DXF, STEP, images or ZIP. ${maxMb} MB in total.`,
+  consent: isZh ? '我同意提交以上信息用于商务沟通，并已阅读' : 'I agree to the processing of this inquiry under the',
+  privacy: isZh ? '隐私政策' : 'Privacy Policy',
+  submit: isZh ? '提交询价' : 'Submit inquiry',
+  success: isZh ? '已收到您的询价，我们会尽快联系您。' : 'Thank you. Your inquiry has been received.',
+  error: isZh ? '提交失败，请稍后重试或直接发送邮件给我们。' : 'Submission failed. Please try again or email us directly.',
+  tooLarge: isZh ? `附件总计超过 ${maxMb} MB，请压缩或改用邮件发送。` : `Attachments exceed ${maxMb} MB in total. Please compress them or send them by email.`,
+  filesNotStored: isZh ? '询价已收到，但附件未能保存，请通过邮件发送附件。' : 'Your inquiry was received, but the attachments could not be saved. Please email them to us.',
+  ...labels,
+};
+const countries = countryOptions(lang);
+const field = 'w-full rounded-md border border-line-strong bg-surface px-3.5 py-2.5 text-base text-ink';
+const labelCls = 'mb-1.5 block text-sm font-medium text-ink';
+const FILE_TYPES = '.pdf,.dwg,.dxf,.step,.stp,.igs,.iges,.stl,.x_t,.sldprt,.jpg,.jpeg,.png,.webp,.zip,.xls,.xlsx,.csv,.doc,.docx';
+const inputs = [
+  { name: 'name', label: t.name, type: 'text', autocomplete: 'name', required: true },
+  { name: 'company', label: t.company, type: 'text', autocomplete: 'organization' },
+  { name: 'email', label: t.email, type: 'email', autocomplete: 'email', required: true },
+  { name: 'phone', label: t.phone, type: 'tel', autocomplete: 'tel' },
+] as const;
 ---
 
 <form
   action={action}
-  method="POST"
+  method="post"
+  enctype="multipart/form-data"
   data-form-handler="rfq"
-  data-success-text={isZh ? '已收到您的询价需求，我们会在工作时间尽快联系您。' : 'Thank you. Your inquiry has been received and our team will respond shortly.'}
-  data-error-text={isZh ? '提交失败，请稍后重试或直接通过页面邮箱联系我们。' : 'Submission failed. Please try again or email us directly.'}
+  data-rfq-form
+  data-max-bytes={maxMb * 1024 * 1024}
+  data-success-text={t.success}
+  data-error-text={t.error}
+  data-too-large-text={t.tooLarge}
+  data-files-not-stored-text={t.filesNotStored}
   class="card-elevated space-y-5 p-6 md:p-8"
 >
   <input type="hidden" name="locale" value={lang} />
+  <input type="hidden" name="source_page" value={Astro.url.pathname} />
   <!-- Honeypot: hidden from real visitors, catches basic form bots -->
   <div class="hidden" aria-hidden="true">
     <label for="rfq-website">Website</label>
@@ -47,118 +110,52 @@ const submitLabel = labels.submit ?? (isZh ? '提交询价' : 'Submit inquiry');
   </div>
 
   <div class="grid gap-5 sm:grid-cols-2">
+    {inputs.map((f) => (
+      <div>
+        <label for={`rfq-${f.name}`} class={labelCls}>{f.label}{'required' in f && ' *'}</label>
+        <input id={`rfq-${f.name}`} name={f.name} type={f.type} autocomplete={f.autocomplete} required={'required' in f} class={field} />
+      </div>
+    ))}
     <div>
-      <label for="rfq-name" class="mb-1.5 block text-sm font-medium text-ink">
-        {isZh ? '姓名 *' : 'Name *'}
-      </label>
-      <input
-        id="rfq-name"
-        name="name"
-        type="text"
-        required
-        autocomplete="name"
-        class="w-full rounded-md border border-line-strong bg-surface px-3.5 py-2.5 text-sm text-ink"
-      />
+      <label for="rfq-country" class={labelCls}>{t.country} *</label>
+      <select id="rfq-country" name="country" required autocomplete="country" class={field}>
+        <option value="">{t.countryPlaceholder}</option>
+        {countries.map((c) => <option value={c.code}>{c.name}</option>)}
+      </select>
     </div>
-
     <div>
-      <label for="rfq-company" class="mb-1.5 block text-sm font-medium text-ink">
-        {isZh ? '公司名称' : 'Company'}
-      </label>
-      <input
-        id="rfq-company"
-        name="company"
-        type="text"
-        autocomplete="organization"
-        class="w-full rounded-md border border-line-strong bg-surface px-3.5 py-2.5 text-sm text-ink"
-      />
+      <label for="rfq-type" class={labelCls}>{t.inquiryType}</label>
+      <select id="rfq-type" name="inquiry_type" class={field}>
+        {Object.entries(t.inquiryTypes).map(([value, label]) => <option value={value}>{label}</option>)}
+      </select>
     </div>
-  </div>
-
-  <div class="grid gap-5 sm:grid-cols-2">
     <div>
-      <label for="rfq-email" class="mb-1.5 block text-sm font-medium text-ink">
-        {isZh ? '工作邮箱 *' : 'Work email *'}
-      </label>
-      <input
-        id="rfq-email"
-        name="email"
-        type="email"
-        required
-        autocomplete="email"
-        class="w-full rounded-md border border-line-strong bg-surface px-3.5 py-2.5 text-sm text-ink"
-      />
+      <label for="rfq-product" class={labelCls}>{t.product}</label>
+      <input id="rfq-product" name="product" type="text" value={product} data-rfq-product class={field} />
     </div>
-
     <div>
-      <label for="rfq-phone" class="mb-1.5 block text-sm font-medium text-ink">
-        {isZh ? '联系电话' : 'Phone'}
-      </label>
-      <input
-        id="rfq-phone"
-        name="phone"
-        type="tel"
-        autocomplete="tel"
-        class="w-full rounded-md border border-line-strong bg-surface px-3.5 py-2.5 text-sm text-ink"
-      />
-    </div>
-  </div>
-
-  <div class="grid gap-5 sm:grid-cols-2">
-    <div>
-      <label for="rfq-product" class="mb-1.5 block text-sm font-medium text-ink">
-        {productLabel}
-      </label>
-      <input
-        id="rfq-product"
-        name="product"
-        type="text"
-        data-rfq-product
-        class="w-full rounded-md border border-line-strong bg-surface px-3.5 py-2.5 text-sm text-ink"
-      />
-    </div>
-
-    <div>
-      <label for="rfq-quantity" class="mb-1.5 block text-sm font-medium text-ink">
-        {quantityLabel}
-      </label>
-      <input
-        id="rfq-quantity"
-        name="quantity"
-        type="text"
-        class="w-full rounded-md border border-line-strong bg-surface px-3.5 py-2.5 text-sm text-ink"
-      />
+      <label for="rfq-quantity" class={labelCls}>{t.quantity}</label>
+      <input id="rfq-quantity" name="quantity" type="text" class={field} />
     </div>
   </div>
 
   <div>
-    <label for="rfq-message" class="mb-1.5 block text-sm font-medium text-ink">
-      {messageLabel}
-    </label>
-    <textarea
-      id="rfq-message"
-      name="message"
-      rows="4"
-      required
-      class="w-full rounded-md border border-line-strong bg-surface px-3.5 py-2.5 text-sm text-ink"
-    ></textarea>
+    <label for="rfq-message" class={labelCls}>{t.message} *</label>
+    <textarea id="rfq-message" name="message" rows="4" required class={field}></textarea>
   </div>
 
+  {allowAttachments && (
+    <div>
+      <label for="rfq-attachments" class={labelCls}>{t.attachments}</label>
+      <input id="rfq-attachments" name="attachments" type="file" multiple accept={FILE_TYPES} aria-describedby="rfq-attachments-hint" class={field} />
+      <p id="rfq-attachments-hint" class="mt-1.5 text-xs text-ink-muted">{t.attachmentsHint}</p>
+    </div>
+  )}
+
   <div class="flex items-start gap-2.5">
-    <input
-      id="rfq-consent"
-      name="consent"
-      type="checkbox"
-      value="on"
-      required
-      class="mt-1 h-4 w-4 rounded border-line-strong"
-    />
+    <input id="rfq-consent" name="consent" type="checkbox" value="on" required class="mt-1 h-4 w-4 rounded border-line-strong" />
     <label for="rfq-consent" class="text-xs leading-relaxed text-ink-muted">
-      {isZh ? '我同意提交以上信息用于商务沟通，并已阅读' : 'I agree to the processing of this inquiry under the '}
-      <a href={resolvedPrivacy} class="text-brand underline">
-        {isZh ? '隐私政策' : 'Privacy Policy'}
-      </a>
-      {isZh ? '。' : '.'}
+      {t.consent} <a href={resolvedPrivacy} class="text-brand underline">{t.privacy}</a>{isZh ? '。' : '.'}
     </label>
   </div>
 
@@ -170,22 +167,11 @@ const submitLabel = labels.submit ?? (isZh ? '提交询价' : 'Submit inquiry');
   )}
 
   <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
-    <button type="submit" class="btn-primary interactive cursor-pointer border-0">
-      {submitLabel}
-    </button>
-    {responsePromise && (
-      <p class="text-xs text-ink-muted">{responsePromise}</p>
-    )}
+    <button type="submit" class="btn-primary interactive cursor-pointer border-0">{t.submit}</button>
+    {responsePromise && <p class="text-xs text-ink-muted">{responsePromise}</p>}
   </div>
 
   <p data-rfq-status role="status" aria-live="polite" class="min-h-5 text-sm font-medium text-ink"></p>
 </form>
 
-<script>
-  import '../scripts/rfq';
-  const productParam = new URLSearchParams(window.location.search).get('product');
-  if (productParam) {
-    const input = document.querySelector<HTMLInputElement>('[data-rfq-product]');
-    if (input && !input.value) input.value = productParam;
-  }
-</script>
+<script>import '../scripts/rfq';</script>

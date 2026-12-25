@@ -1,0 +1,40 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import PageLayout from '../../layouts/PageLayout.astro';
+import CtaClose from '../../sections/CtaClose.astro';
+import { rfqCta } from '../../data/navigation';
+import { getNews } from '../../lib/catalog';
+
+export async function getStaticPaths() {
+  return (await getNews()).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props as { entry: CollectionEntry<'news'> };
+const { data } = entry;
+const { Content } = await render(entry);
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+---
+<PageLayout
+  title={data.seoTitle ?? data.title}
+  description={data.seoDescription}
+  image={data.image?.src}
+  breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'News', path: '/news/' }, { name: data.title, path: `/news/${entry.id}/` }]}
+  article={{ headline: data.title, datePublished: iso(data.date), dateModified: iso(data.updated ?? data.date), author: data.author, image: data.image?.src }}
+>
+  <article class="section" data-composition="article" data-surface="light">
+    <div class="container body">
+      <time datetime={iso(data.date)}>{data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</time>
+      <h1>{data.title}</h1>
+      <p class="lede">{data.summary}</p>
+      {data.image && <img src={data.image.src} alt={data.image.alt} width={data.image.width} height={data.image.height} loading="eager" />}
+      <div class="prose"><Content /></div>
+    </div>
+  </article>
+  <CtaClose headline="Planning a project?" note="Send us the drawing, quantity and target market." primaryCta={rfqCta} />
+</PageLayout>
+
+<style>
+  .body > * { max-width: 46rem; margin-inline: auto; }
+  time { display: block; font-size: var(--text-small); color: var(--color-ink-muted); margin-bottom: 1rem; }
+  .lede { margin-block: 1.5rem 2.5rem; font-size: 1.1875rem; color: var(--color-ink-muted); }
+  img { width: 100%; height: auto; margin-bottom: 2.5rem; }
+</style>

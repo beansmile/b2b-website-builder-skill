@@ -11,23 +11,17 @@ npx astro add tailwind --yes      # Tailwind v4 via @tailwindcss/vite
 npx astro add sitemap --yes       # needs `site` set in astro.config
 npm install -D wrangler           # for P6 Cloudflare deployment
 ```
-Then copy the starter files from [templates/astro/](../templates/astro/) into the project root
-(`src/styles/global.css`, `src/scripts/reveal.ts`, `src/scripts/rfq.ts`,
-`src/layouts/BaseLayout.astro`, `src/components/Header.astro`, `src/components/Footer.astro`,
-`src/components/RfqForm.astro`, `src/components/FaqSection.astro`, `src/components/SpecSelector.astro`,
-`src/components/Seo.astro`, `src/components/Fact.astro`,
-`src/sections/ArtPlate.astro`, `src/sections/HeroSpec.astro`, `src/sections/HeroEditorial.astro`,
-`src/sections/HeroCarousel.astro`, `src/sections/HeroVideo.astro`, `src/sections/HeroImageOverlay.astro`,
-`src/sections/HeroIndex.astro`, `src/sections/ImageSplit.astro`, `src/sections/ImageBand.astro`,
-`src/sections/HorizontalRail.astro`, `src/sections/PinnedStory.astro`, `src/sections/SplitCompare.astro`,
-`src/sections/DashboardPanel.astro`,
-`src/sections/ProofBand.astro`, `src/sections/CapabilityBento.astro`, `src/sections/ProcessRail.astro`,
-`src/sections/SpecTable.astro`, `src/sections/DarkStatement.astro`, `src/sections/EditorialSplit.astro`,
-`src/sections/GalleryStagger.astro`, `src/sections/TrustWall.astro`, `src/sections/ProjectIndex.astro`,
-`src/sections/CtaClose.astro`,
-`src/lib/facts.ts`, `src/lib/llms.ts`, `src/lib/robots.ts`, `src/pages/llms.txt.ts`,`src/pages/llms.[locale].txt.ts`, `src/pages/llms-full.txt.ts`, `src/pages/robots.txt.ts`,
-`src/styles/fonts.css`, `public/logo.svg`, `public/logo-light.svg` (overlay header), `public/favicon.svg`, `public/og-image.png`,
-`public/fonts/*` (self-hosted Latin faces + OFL), `public/_headers`, `wrangler.jsonc`), and replace the `@theme` +
+Then copy the whole starter (all of `src/`, `public/` and `wrangler.jsonc`) from
+[templates/astro/](../templates/astro/) into the project root, plus the content samples:
+```bash
+cp -R <skill>/templates/astro/src <skill>/templates/astro/public <skill>/templates/astro/wrangler.jsonc .
+cp -R <skill>/templates/content src/content
+cp src/data/site.template.json src/data/site.json
+cp <skill>/templates/pages/contact.astro src/pages/contact.astro
+```
+Keep `/news/` only if the client will publish; otherwise delete `src/pages/news/` and its links in
+`src/data/navigation.ts`. Create every page `navigation.ts` links to, including `/legal/privacy/`.
+Next, replace the `@theme` +
 `:root` blocks in `global.css` with the frozen
 `.site-brief/tokens.css` (or `@import "../../.site-brief/tokens.css";`). Both files declare the
 same token names, so no utility class should lose its variable after the swap. Treat the shipped
@@ -46,7 +40,7 @@ different structure (e.g. a draggable before/after, a map canvas, a full-screen 
 write a new component rather than flattening the design to these five.
 
 ### 1.5 Compose the page from the genome (do not copy a finished page)
-> Note: sample copy inside `templates/pages/*` is Chinese to exercise CJK/LTR edge cases and is illustrative only. Default export sites ship reviewed English copy with `lang="en"`; translate or replace all sample copy from `facts.json`.
+> Note: copy inside `templates/pages/*` and `templates/content/*` is fictional English sample text. Replace all of it from `facts.json` and the client's spec sheets; leftovers fail check N4.
 
 Use [templates/pages/](../templates/pages/) as **worked examples only** (`home-industrial` for
 precision manufacturing / equipment, `home-atelier` for furniture / building materials / design-led
@@ -117,6 +111,10 @@ src/
   data/robots.json         # optional: AI-crawler policy; /robots.txt is generated from it
   lib/facts.ts
   lib/llms.ts              # route discovery + llms.txt / llms-full.txt builders
+  data/site.json           # analytics, contact dock, catalogue file, RFQ + Turnstile key
+  data/navigation.ts       # header / footer links for catalogue pages
+  content/                 # products, categories, news (Markdown; schema in content.config.ts)
+  lib/catalog.ts           # product and news queries
   lib/robots.ts            # robots.txt policy builder
   layouts/BaseLayout.astro # html lang, skip link, header/footer, Seo, reveal script
   components/              # Header, Footer, RfqForm, FaqSection, SpecSelector, Seo, Fact
@@ -163,7 +161,7 @@ worker/rfq.ts              # only when the client has no backend (see 07-deploy-
 - **Forms** (RFQ / OEM inquiry): visible `<label>` per field, `required` + native validation,
   clear error messages, success state, honeypot field for spam, privacy consent checkbox if
   collecting personal data. Ask for the buyer essentials: name, company, country, email, product /
-  model, quantity, message (keep optional fields optional). Wire to the client's endpoint (own
+  model, quantity, message (keep optional fields optional), and accept drawings (PDF/DWG/DXF/STEP). Wire to the client's endpoint (own
   API/CRM, Formspree, or the bundled Cloudflare Worker `worker/rfq.ts` + Turnstile + email/webhook
   when the client has no backend); never leave `action="#"`. If the Worker option is chosen, follow
   `07-deploy-cloudflare.md` §5 — a static-only deploy cannot receive submissions.
@@ -187,8 +185,10 @@ worker/rfq.ts              # only when the client has no backend (see 07-deploy-
   - **`/robots.txt`**: generated at build time by `src/pages/robots.txt.ts` from the real site
     origin + optional `src/data/robots.json` policy (copy `templates/astro/src/data/robots.template.json`).
     Default policy: search engines and AI **search/citation** crawlers allowed; AI **training**
-    crawlers (`GPTBot`, `Google-Extended`, `ClaudeBot`, `CCBot`…) disallowed. Flip
+    crawlers (`GPTBot`, `ClaudeBot`, `CCBot`…) disallowed. Flip
     `allowAiTraining` only with explicit client consent, and record that decision in `decisions.md`.
+    `Google-Extended` has its own switch, `allowGeminiGrounding`, because it covers both Gemini training
+    and Gemini quoting the site.
     The starter never ships a placeholder domain.
 - **English root & optional locale routing**: Ship English at `/` by default — no redirect needed.
   If the client chooses prefixed routes (`/en/`, `/de/`, ...), **never** use `Astro.redirect()`

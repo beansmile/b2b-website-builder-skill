@@ -19,41 +19,37 @@ import CtaClose from '../sections/CtaClose.astro';
 
 const navItems = [
   { label: 'Products', href: '/products/' },
-  { label: 'Markets', href: '/markets/' },
-  { label: 'Compliance', href: '/compliance/' },
-  { label: 'Company', href: '/about/' },
+  { label: 'OEM / ODM', href: '/oem-odm/' },
+  { label: 'Quality', href: '/quality/' },
+  { label: 'About', href: '/about/' },
 ];
 
 const footerColumns = [
   { heading: 'Products', links: [
-    { label: 'MX series', href: '/products/mx/' },
-    { label: 'Custom OEM', href: '/products/oem/' },
-    { label: 'Spare parts', href: '/products/spare-parts/' },
+    { label: 'All products', href: '/products/' },
+    { label: 'OEM / ODM', href: '/oem-odm/' },
   ]},
-  { heading: 'Markets', links: [
-    { label: 'Europe', href: '/markets/europe/' },
-    { label: 'Middle East', href: '/markets/middle-east/' },
-    { label: 'North America', href: '/markets/north-america/' },
+  { heading: 'Company', links: [
+    { label: 'About', href: '/about/' },
+    { label: 'Quality & certifications', href: '/quality/' },
   ]},
-  { heading: 'Resources', links: [
-    { label: 'Catalogue', href: '/resources/catalogue/' },
-    { label: 'Compliance', href: '/compliance/' },
-    { label: 'Contact', href: '/contact/' },
+  { heading: 'Contact', links: [
+    { label: 'Request a quote', href: '/contact/' },
   ]},
 ];
 ---
 <!-- DEMO_COPY: replace all sample copy, metrics, certifications and client logos with verified content. -->
 <BaseLayout
-  title="Meridian — 工业制冷设备出口"
-  description="工业制冷设备的 OEM/ODM 出口，覆盖欧盟、北美与中东认证，海运、清关与备件网络由同一支团队负责。"
-  lang="zh-CN"
+  title="Meridian | Industrial chiller manufacturer"
+  description="Meridian manufactures industrial chillers for OEM and ODM buyers in Europe, North America and the Middle East."
+  lang="en"
   preloadFonts={['mono']}
 >
   <Header
     slot="header"
-    lang="zh-CN"
+    lang="en"
     navItems={navItems}
-    ctaLabel="Talk to sales"
+    ctaLabel="Request a quote"
     ctaHref="/contact/"
     utilityItems={[
       { label: '46 markets · 12 ports' },
@@ -64,9 +60,9 @@ const footerColumns = [
 
   <HeroSpec
     eyebrow="Export · 46 markets"
-    headline="从一台设备，到四十六个码头。"
-    lede="工业制冷设备的 OEM/ODM 出口。欧盟能效、北美 UL 与中东 SASO 认证齐备，海运、清关与备件网络由同一支团队负责。"
-    primaryCta={{ label: 'Get a quotation', href: '/contact/' }}
+    headline="Industrial chillers, built for export."
+    lede="Meridian builds OEM and ODM chillers to the voltage, efficiency and certification rules of your market."
+    primaryCta={{ label: 'Request a quote', href: '/contact/' }}
     secondaryLink={{ label: 'Download catalogue', href: '/resources/catalogue/' }}
     specs={[
       { label: 'Markets', value: '46 countries' },
@@ -76,11 +72,11 @@ const footerColumns = [
     ]}
   >
     <Fragment slot="headline">
-      <h1 class="display" style="margin-bottom:1.5rem">从一台设备，<br />到四十六个码头。</h1>
+      <h1 class="display" style="margin-bottom:1.5rem">Industrial chillers,<br />built for export.</h1>
     </Fragment>
 
     <Fragment slot="drawing">
-      <svg class="route-map" viewBox="0 0 440 300" role="img" aria-label="出口航线示意图">
+      <svg class="route-map" viewBox="0 0 440 300" role="img" aria-label="Export routes from Ningbo">
         <title>Export routes from Ningbo to Rotterdam, Jebel Ali and Long Beach</title>
         <g class="route-grid">
           <line x1="40" y1="40" x2="40" y2="260" /><line x1="120" y1="40" x2="120" y2="260" />
@@ -112,30 +108,30 @@ const footerColumns = [
   <ProofBand
     tone="dark"
     items={[
-      { value: '46', unit: '国', label: 'Export markets' },
-      { value: '22', unit: '天', label: 'Average sea transit' },
+      { value: '46', unit: '', label: 'Export markets' },
+      { value: '22', unit: ' days', label: 'Average sea transit' },
       { value: '98.6', unit: '%', label: 'On-time shipment' },
-      { value: '3', unit: '地', label: 'Regional spare hubs' },
+      { value: '3', unit: '', label: 'Regional spare hubs' },
     ]}
   />
 
   <CapabilityBento
     eyebrow="OEM / ODM"
-    heading="同一套平台，适配不同电网。"
-    note="按目标市场的电压、能效与认证要求配置，不做二次改装。"
+    heading="One platform, configured by market."
+    note="Voltage, efficiency and certification are set before production."
     items={[
-      { index: '01 / PLATFORM', title: '模块化冷站', description: '压缩机、换热器与控制柜按市场认证组合，缩短交付周期。', span: 7 },
-      { index: '02 / COMPLIANCE', title: '认证前置', description: 'CE、UL、SASO 在报价阶段完成匹配，避免到港返工。', span: 5 },
-      { index: '03 / SPARES', title: '三地备件', description: '欧洲、中东与北美区域仓，常用件 48 小时内发出。', span: 5 },
-      { index: '04 / SERVICE', title: '远程调试', description: '控制器远程接入，现场调试由本地合作工程师完成。', span: 7 },
+      { index: '01 / PLATFORM', title: 'Modular chillers', description: 'Compressor, heat exchanger and controls are combined to suit the target market.', span: 7 },
+      { index: '02 / COMPLIANCE', title: 'Certification first', description: 'CE, UL and SASO requirements are matched at quotation stage.', span: 5 },
+      { index: '03 / SPARES', title: 'Regional spares', description: 'Common parts are stocked in Europe, the Middle East and North America.', span: 5 },
+      { index: '04 / SERVICE', title: 'Remote commissioning', description: 'Remote controller access, with local partner engineers on site.', span: 7 },
     ]}
   />
 
   <SpecTable
     tone="alt"
     eyebrow="Product matrix"
-    heading="先选市场，再选型号。"
-    note="按目标市场的电压、能效与认证要求配置，不做二次改装。"
+    heading="Compare models."
+    note="Voltage, efficiency and certification are set before production."
     caption="Sample data · replace with verified model matrix"
     columns={[
       { label: 'Model' },
@@ -152,8 +148,8 @@ const footerColumns = [
   />
 
   <TrustWall
-    heading="合规不是附件，是入场券。"
-    note="示例 wordmark 仅用于检验信任墙节奏；正式站点替换为已授权客户 Logo。"
+    heading="Selected customers."
+    note="Sample wordmarks. Show customer logos only with written permission."
     items={[
       { name: 'NORDWERK' },
       { name: 'Atlas Foods', style: 'serif' },
@@ -167,24 +163,24 @@ const footerColumns = [
   />
 
   <DarkStatement
-    headline="先有合规，再谈速度。"
-    link={{ label: '和出口工程师聊一次', href: '/contact/' }}
+    headline="Tell us the market. We configure the unit."
+    link={{ label: 'Talk to an export engineer', href: '/contact/' }}
     note="Average first response: 1 business day"
   />
 
   <CtaClose
-    headline="把目标市场、电压和认证要求发给我们。"
-    note="48 小时内回复可配置型号、认证路径与 FOB 参考价。"
-    primaryCta={{ label: 'Get a quotation', href: '/contact/' }}
+    headline="Send your market, voltage and capacity."
+    note="We reply with a matching model, the certification route and an FOB price."
+    primaryCta={{ label: 'Request a quote', href: '/contact/' }}
     secondaryLink={{ label: 'Download catalogue', href: '/resources/catalogue/' }}
   />
 
   <Footer
     slot="footer"
-    lang="zh-CN"
+    lang="en"
     columns={footerColumns}
-    headline="从工厂到码头，每一程都可追溯。"
-    note="出口、OEM/ODM 与本地化交付，按目的港与认证要求排产。"
+    headline="Industrial chillers for export markets."
+    note="OEM and ODM production scheduled by destination port."
   />
 </BaseLayout>
 

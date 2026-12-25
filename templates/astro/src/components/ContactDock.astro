@@ -1,0 +1,54 @@
+---
+// Persistent direct channel: WhatsApp when the client has confirmed one, otherwise email, then phone.
+// Desktop: compact stack bottom-right. Mobile: full-width bar. Values come from company.json only.
+import { fact, factDisplay } from '../lib/facts';
+import { site } from '../lib/site';
+export interface Props {
+  lang?: string;
+  rfqHref?: string;
+  labels?: { dock?: string; whatsapp?: string; email?: string; phone?: string; rfq?: string };
+}
+const { lang = 'en', rfqHref = site.contactDock.rfqHref, labels = {} } = Astro.props;
+const zh = lang.toLowerCase().startsWith('zh');
+const t = {
+  dock: zh ? '快速联系' : 'Quick contact',
+  whatsapp: 'WhatsApp',
+  email: zh ? '发送邮件' : 'Email us',
+  phone: zh ? '致电' : 'Call us',
+  rfq: zh ? '获取报价' : 'Request a quote',
+  ...labels,
+};
+const whatsapp = String(fact('contact.whatsapp')?.value ?? '').replace(/\D/g, '');
+const email = factDisplay('contact.sales_email', lang);
+const phone = String(fact('contact.phone')?.value ?? '').replace(/[^\d+]/g, '');
+const channel = whatsapp
+  ? { href: `https://wa.me/${whatsapp}`, label: t.whatsapp, external: true }
+  : email
+    ? { href: `mailto:${email}`, label: t.email, external: false }
+    : phone
+      ? { href: `tel:${phone}`, label: t.phone, external: false }
+      : null;
+---
+{site.contactDock.enabled && channel && (
+  <aside class="dock" data-contact-dock aria-label={t.dock}>
+    <a class="dock-channel" href={channel.href} target={channel.external ? '_blank' : undefined} rel={channel.external ? 'noopener' : undefined}>{channel.label}</a>
+    {site.contactDock.showRfq && <a class="dock-rfq" href={rfqHref} data-rfq-cta>{t.rfq}</a>}
+  </aside>
+)}
+
+<style>
+  .dock { position: fixed; inset-inline-end: 1.25rem; bottom: 1.25rem; z-index: 30; display: flex; border: 1px solid var(--color-line-strong); border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-raised); }
+  .dock a { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 1.125rem; font-size: var(--text-small); font-weight: 600; text-decoration: none; }
+  .dock-channel { background: var(--color-surface-elevated); color: var(--color-ink); }
+  .dock-channel:hover { background: var(--color-surface-alt); }
+  .dock-rfq { background: var(--color-surface-dark); color: var(--color-ink-on-dark); }
+  .dock-rfq:hover { background: var(--color-surface-dark-elevated); }
+  .dock a:focus-visible { outline-offset: -4px; }
+  @media (max-width: 700px) {
+    .dock { inset-inline: 0; bottom: 0; border-width: 1px 0 0; border-radius: 0; padding-bottom: env(safe-area-inset-bottom); background: var(--color-surface-elevated); }
+    .dock a { flex: 1; min-height: 3.25rem; }
+    /* Keep the footer's legal line reachable above the bar. */
+    :global(body:has([data-contact-dock])) { padding-bottom: 3.25rem; }
+  }
+  @media print { .dock { display: none; } }
+</style>

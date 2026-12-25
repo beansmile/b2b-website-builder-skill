@@ -15,12 +15,18 @@
   //
   // "main": "worker/rfq.ts",
   // "vars": {
-  //   "ALLOWED_ORIGIN": "https://<primary-domain>"
+  //   "ALLOWED_ORIGIN": "https://<primary-domain>",
+  //   "RFQ_EMAIL_TO": "<sales inbox>",
+  //   "RFQ_EMAIL_FROM": "Website RFQ <rfq@<domain verified at resend.com>>"
   // },
   // "kv_namespaces": [
   //   { "binding": "RFQ_RATE_LIMIT", "id": "<kv-namespace-id>" }
+  // ],
+  // // Optional private bucket that keeps a copy of uploaded drawings:
+  // "r2_buckets": [
+  //   { "binding": "RFQ_FILES", "bucket_name": "<private-bucket>" }
   // ]
   //
   // Secrets are set with `npx wrangler secret put`, never written here:
-  //   TURNSTILE_SECRET_KEY, NOTIFY_WEBHOOK_URL
+  //   TURNSTILE_SECRET_KEY, plus RESEND_API_KEY (email) and/or NOTIFY_WEBHOOK_URL (chat)
 }

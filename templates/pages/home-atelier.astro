@@ -19,27 +19,23 @@ import TrustWall from '../sections/TrustWall.astro';
 import CtaClose from '../sections/CtaClose.astro';
 
 const navItems = [
-  { label: 'Collections', href: '/collections/' },
-  { label: 'Materials', href: '/materials/' },
-  { label: 'Projects', href: '/projects/' },
-  { label: 'Studio', href: '/studio/' },
+  { label: 'Products', href: '/products/' },
+  { label: 'OEM / ODM', href: '/oem-odm/' },
+  { label: 'Quality', href: '/quality/' },
+  { label: 'About', href: '/about/' },
 ];
 
 const footerColumns = [
-  { heading: 'Work', links: [
-    { label: 'Collections', href: '/collections/' },
-    { label: 'Projects', href: '/projects/' },
-    { label: 'Materials', href: '/materials/' },
+  { heading: 'Products', links: [
+    { label: 'All products', href: '/products/' },
+    { label: 'OEM / ODM', href: '/oem-odm/' },
   ]},
-  { heading: 'Studio', links: [
-    { label: 'About', href: '/studio/' },
-    { label: 'Journal', href: '/journal/' },
-    { label: 'Contact', href: '/contact/' },
+  { heading: 'Company', links: [
+    { label: 'About', href: '/about/' },
+    { label: 'Quality & certifications', href: '/quality/' },
   ]},
-  { heading: 'Resources', links: [
-    { label: 'Care guide', href: '/resources/care/' },
-    { label: 'Trade programme', href: '/trade/' },
-    { label: 'Privacy', href: '/legal/privacy/' },
+  { heading: 'Contact', links: [
+    { label: 'Request a quote', href: '/contact/' },
   ]},
 ];
 ---
@@ -49,16 +45,16 @@ const footerColumns = [
 </style>
 
 <BaseLayout
-  title="Atelier Mûr — 整宅木作与材料系统"
-  description="整宅木作、石材与金属收口，为建筑师与私宅业主提供从深化到安装的一体化定制。"
-  lang="zh-CN"
+  title="Atelier Mûr | Custom joinery manufacturer"
+  description="Atelier Mûr manufactures custom joinery, stone and metal interiors for architects, contractors and developers worldwide."
+  lang="en"
   preloadFonts={['serif', 'mono']}
 >
   <Header
     slot="header"
-    lang="zh-CN"
+    lang="en"
     navItems={navItems}
-    ctaLabel="预约工作室"
+    ctaLabel="Request a quote"
     ctaHref="/contact/"
     overlay={true}
     overlayLogoSrc="/logo-light.svg"
@@ -66,36 +62,36 @@ const footerColumns = [
 
   <HeroEditorial
     eyebrow="Whole-house joinery · Est. 2009"
-    headline="让空间，只剩下材料本身。"
-    lede="整宅木作、石材与金属收口。为建筑师与私宅业主提供从深化到安装的一体化定制。"
-    primaryCta={{ label: '预约工作室', href: '/contact/' }}
-    secondaryLink={{ label: '查看项目索引', href: '/projects/' }}
-    alt="抽象石材与木饰面材质示意"
+    headline="Interiors made from real material."
+    lede="Atelier Mûr makes custom joinery, stone and metal interiors for architects and developers, from shop drawing to export packing."
+    primaryCta={{ label: 'Request a quote', href: '/contact/' }}
+    secondaryLink={{ label: 'See projects', href: '/projects/' }}
+    alt="Abstract study of stone and wood veneer"
     tone="stone"
     label="Material study 04<br />Travertine · smoked oak<br />1:1 detail"
   >
     <Fragment slot="headline">
-      <h1>让空间，<br />只剩下<span style="color:#e3cba8">材料本身</span>。</h1>
+      <h1>Interiors made<br />from <span style="color:#e3cba8">real material</span>.</h1>
     </Fragment>
   </HeroEditorial>
 
   <ProofBand
     tone="dark"
     items={[
-      { value: '18', unit: '年', label: 'Joinery practice' },
+      { value: '18', unit: ' years', label: 'Joinery practice' },
       { value: '240', unit: '+', label: 'Completed residences' },
-      { value: '6', unit: '类', label: 'In-house material systems' },
+      { value: '6', unit: '', label: 'In-house material systems' },
     ]}
   />
 
   <GalleryStagger
     eyebrow="Selected work"
-    heading="光线落下之前，先决定收口。"
-    note="每个项目从一块真实材料开始。图版为设计占位，正式站点替换为客户实拍。"
+    heading="Joints decided before the light falls."
+    note="Placeholder plates. Replace with authorised project photography."
     items={[
-      { alt: '洞石与木饰面空间示意', tone: 'stone', title: 'Hillside Residence · 整宅木作', meta: 'Hangzhou / 2025' },
-      { alt: '烟熏橡木走廊示意', tone: 'walnut', title: 'Smoked oak corridor', meta: 'Detail 07' },
-      { alt: '洞石门槛细节示意', tone: 'plaster', title: 'Travertine threshold', meta: 'Material 02' },
+      { alt: 'Travertine and veneer interior study', tone: 'stone', title: 'Hillside Residence · joinery', meta: 'Hangzhou / 2025' },
+      { alt: 'Smoked oak corridor study', tone: 'walnut', title: 'Smoked oak corridor', meta: 'Detail 07' },
+      { alt: 'Travertine threshold detail study', tone: 'plaster', title: 'Travertine threshold', meta: 'Material 02' },
     ]}
   />
 
@@ -103,20 +99,20 @@ const footerColumns = [
     quote="“Detail is not decoration. It is the <em>last 5%</em> that decides how a room ages.”"
     attribution="Studio note · 2026"
     paragraphs={[
-      '我们不按风格接单。先读空间、光线与使用方式，再决定材料。木饰面、石材、金属与涂装的交接方式在深化阶段全部 1:1 放样。',
-      '工厂自有 CNC 与恒温涂装线，现场只做安装与收口。这样能把误差留在车间，而不是留在客户家里。',
+      'Each project starts with the drawings, the light and the way the room is used. Every junction between veneer, stone and metal is mocked up at full scale.',
+      'CNC cutting and coating run in our own factory. Panels are test-assembled, numbered and packed for sea freight.',
     ]}
     specs={[
       { label: 'Materials', value: 'Oak · walnut · travertine · bronze' },
       { label: 'Finish', value: 'Hand-oiled / 7-layer lacquer' },
-      { label: 'Scope', value: 'Design · fabrication · install' },
+      { label: 'Scope', value: 'Shop drawings · fabrication · export packing' },
     ]}
   />
 
   <ProjectIndex
     eyebrow="Project index"
-    heading="按年份，而不是按风格。"
-    note="悬停查看细节。索引行让案例本身成为版式的一部分。"
+    heading="Projects by year."
+    note="Select a project for materials and scope."
     items={[
       { name: 'Hillside Residence', location: 'Hangzhou', year: '2025', href: '/projects/hillside-residence/' },
       { name: 'Long Corridor House', location: 'Suzhou', year: '2024', href: '/projects/long-corridor-house/' },
@@ -127,7 +123,7 @@ const footerColumns = [
 
   <DarkStatement
     headline="We build rooms that outlive trends."
-    link={{ label: '参观工作室', href: '/studio/' }}
+    link={{ label: 'Visit the factory', href: '/about/' }}
     note="By appointment · Hangzhou"
   >
     <Fragment slot="headline">
@@ -138,8 +134,8 @@ const footerColumns = [
   </DarkStatement>
 
   <TrustWall
-    heading="作品被谁使用，比被谁看见更重要。"
-    note="客户名称与 Logo 需获得书面授权后方可展示。"
+    heading="Who we supply."
+    note="Customer names and logos need written permission."
     items={[
       { name: 'Private Residence', style: 'serif' },
       { name: 'Architecture Studio', style: 'serif' },
@@ -149,23 +145,23 @@ const footerColumns = [
   />
 
   <CtaClose
-    headline="从一块材料开始，聊一次空间。"
-    note="接受整宅木作、固定家具与材料系统定制；项目周期通常为 4–6 个月。"
-    primaryCta={{ label: '预约工作室', href: '/contact/' }}
-    secondaryLink={{ label: '下载材料手册', href: '/resources/materials/' }}
+    headline="Start with a material sample."
+    note="Send the drawings, quantities and destination. Typical projects take 4–6 months."
+    primaryCta={{ label: 'Request a quote', href: '/contact/' }}
+    secondaryLink={{ label: 'See products', href: '/products/' }}
   >
     <Fragment slot="headline">
       <h2 style="font-family:var(--font-serif);font-size:clamp(2.2rem,4.4vw,3.9rem);font-weight:400;line-height:1.02;letter-spacing:-.015em;max-width:18ch;margin:0;">
-        从一块材料开始，<br />聊一次空间。
+        Start with a<br />material sample.
       </h2>
     </Fragment>
   </CtaClose>
 
   <Footer
     slot="footer"
-    lang="zh-CN"
+    lang="en"
     columns={footerColumns}
-    headline="把每一次收口，做成可被引用的细节。"
-    note="整宅木作、固定家具与材料系统定制，按项目周期排期。"
+    headline="Custom joinery, made for export."
+    note="Joinery, fixed furniture and material systems made to order."
   />
 </BaseLayout>

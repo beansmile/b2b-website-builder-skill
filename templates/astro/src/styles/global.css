@@ -195,7 +195,7 @@
     border-top: 1px solid var(--color-line-strong);
     font-size: var(--text-small);
   }
-  .placard .placard-meta { font-family: var(--font-mono); font-size: 0.5625rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-ink-muted); white-space: nowrap; }
+  .placard .placard-meta { font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-ink-muted); white-space: nowrap; }
 
   /* ---- Art plates: image slot OR branded abstract material study ---- */
   .art-plate { position: relative; overflow: hidden; background: var(--color-surface-alt); isolation: isolate; }
@@ -242,7 +242,7 @@
   }
   .art-plate-label {
     position: absolute; z-index: 2; right: clamp(1.25rem, 4vw, 3.5rem); bottom: clamp(2.75rem, 6vw, 4.5rem);
-    text-align: right; font-family: var(--font-mono); font-size: 0.5625rem; letter-spacing: 0.12em;
+    text-align: right; font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.12em;
     text-transform: uppercase; line-height: 1.9; color: rgb(247 241 232 / .62);
   }
 
@@ -280,20 +280,28 @@
   /* ---- Spec rail (hairline, no card chrome) ---- */
   .spec-rail { margin: 1.625rem 0 0; border-top: 1px solid var(--color-line-strong); }
   .spec-rail > div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.8125rem 0; border-bottom: 1px solid var(--color-line); }
-  .spec-rail dt { font-family: var(--font-mono); font-size: 0.59375rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-ink-muted); margin: 0; }
+  .spec-rail dt { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-ink-muted); margin: 0; }
   .spec-rail dd { font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 500; margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 
   /* ---- Swiss hairline table ---- */
   .spec-table-wrap { overflow-x: auto; }
   .spec-table { width: 100%; border-collapse: collapse; font-size: var(--text-small); }
-  .spec-table caption { text-align: left; font-family: var(--font-mono); font-size: 0.59375rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-muted); padding-bottom: 0.875rem; }
-  .spec-table th { font-family: var(--font-mono); font-size: 0.59375rem; font-weight: 500; letter-spacing: 0.11em; text-transform: uppercase; color: var(--color-ink-muted); text-align: left; padding: 0 0 0.75rem 1.125rem; border-bottom: 1px solid var(--color-line-strong); white-space: nowrap; }
+  .spec-table caption { text-align: left; font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-muted); padding-bottom: 0.875rem; }
+  .spec-table th { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.11em; text-transform: uppercase; color: var(--color-ink-muted); text-align: left; padding: 0 0 0.75rem 1.125rem; border-bottom: 1px solid var(--color-line-strong); white-space: nowrap; }
   .spec-table th:first-child, .spec-table td:first-child { padding-left: 0; }
   .spec-table td { padding: 0.9375rem 0 0.9375rem 1.125rem; border-bottom: 1px solid var(--color-line); font-variant-numeric: tabular-nums; vertical-align: top; }
   .spec-table td:first-child { font-weight: 500; }
   .spec-table .num { text-align: right; padding-right: 0; }
   .spec-table tbody tr:hover td { background: color-mix(in srgb, var(--color-brand) 4%, transparent); }
-  .table-note { margin-top: 0.875rem; font-family: var(--font-mono); font-size: 0.5625rem; letter-spacing: 0.08em; color: var(--color-ink-muted); text-transform: uppercase; }
+  .table-note { margin-top: 0.875rem; font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.08em; color: var(--color-ink-muted); text-transform: uppercase; }
+
+  /* ---- Markdown bodies (catalogue notes, news) ---- */
+  .prose > * + * { margin-top: 1.125rem; }
+  .prose h2 { font-size: 1.625rem; margin-top: 2.5rem; }
+  .prose > :first-child { margin-top: 0; }
+  .prose ul, .prose ol { padding-left: 1.25rem; list-style: revert; }
+  .prose a { color: var(--color-brand); text-decoration: underline; }
+  .prose th, .prose td { padding: 0.75rem 1rem 0.75rem 0; border-bottom: 1px solid var(--color-line); text-align: left; }
 
   /* ---- Buttons & links ---- */
   .btn-primary {
@@ -362,9 +370,9 @@
   .index-list { border-top: 1px solid var(--color-line-strong); }
   .index-row { display: grid; grid-template-columns: 4rem 1fr auto auto; gap: 1.5rem; align-items: baseline; padding: 1.375rem 0; border-bottom: 1px solid var(--color-line); text-decoration: none; transition: padding var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out); }
   .index-row:hover { padding-left: 0.625rem; color: var(--color-brand); }
-  .index-row .no { font-family: var(--font-mono); font-size: 0.59375rem; letter-spacing: 0.1em; color: var(--color-ink-muted); }
+  .index-row .no { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.1em; color: var(--color-ink-muted); }
   .index-row .nm { font-family: var(--font-serif); font-size: clamp(1.3rem, 2.2vw, 1.9rem); line-height: 1.1; }
-  .index-row .loc, .index-row .yr { font-family: var(--font-mono); font-size: 0.59375rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-ink-muted); }
+  .index-row .loc, .index-row .yr { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-ink-muted); }
   @media (max-width: 700px) { .index-row { grid-template-columns: 2.75rem 1fr auto; } .index-row .loc { display: none; } }
 
   /* ---- Navigation (restrained glass) ---- */
@@ -427,6 +435,10 @@
   .section-dark .hairline-grid { border-top-color: var(--color-line-dark); }
   .section-dark .hairline-grid > * { border-bottom-color: var(--color-line-dark); }
 }
+
+/* Tailwind ships its own `container` utility (breakpoint widths, up to 96rem) that outranks the
+   components layer. Unlayered on purpose, so page content lines up with the header at every width. */
+.container { max-width: var(--container-max); }
 
 /* ---- Restrained motion (references/04-motion.md) ----
    Hidden initial state only when JS is running AND the user allows motion. */

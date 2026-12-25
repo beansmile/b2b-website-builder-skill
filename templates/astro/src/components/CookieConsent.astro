@@ -1,0 +1,53 @@
+---
+// Opt-in analytics consent. Reject is as prominent as accept (GDPR). Only rendered with analytics on.
+import { hasAnalytics, privacyPath } from '../lib/site';
+export interface Props {
+  lang?: string;
+  labels?: { text?: string; accept?: string; reject?: string; privacy?: string };
+}
+const { lang = 'en', labels = {} } = Astro.props;
+const zh = lang.toLowerCase().startsWith('zh');
+const t = {
+  text: zh ? '我们希望使用分析 Cookie 了解网站使用情况，仅在您同意后启用。' : 'We would like to use analytics cookies to understand how this site is used. They stay off unless you accept.',
+  accept: zh ? '同意' : 'Accept',
+  reject: zh ? '拒绝' : 'Reject',
+  privacy: zh ? '隐私政策' : 'Privacy policy',
+  ...labels,
+};
+---
+{hasAnalytics && (
+  <section class="consent" data-cookie-consent hidden aria-label={t.privacy}>
+    <p>{t.text} <a href={privacyPath(lang)}>{t.privacy}</a></p>
+    <div>
+      <button type="button" data-consent="denied">{t.reject}</button>
+      <button type="button" data-consent="granted">{t.accept}</button>
+    </div>
+  </section>
+)}
+
+<script>
+  const banner = document.querySelector<HTMLElement>('[data-cookie-consent]');
+  if (banner) {
+    let saved: string | null = null;
+    try { saved = localStorage.getItem('cookie-consent'); } catch { /* storage blocked */ }
+    banner.hidden = saved !== null;
+    banner.querySelectorAll<HTMLButtonElement>('[data-consent]').forEach((button) =>
+      button.addEventListener('click', () => {
+        const value = button.dataset.consent!;
+        try { localStorage.setItem('cookie-consent', value); } catch { /* applies to this page only */ }
+        window.gtag?.('consent', 'update', { analytics_storage: value });
+        banner.hidden = true;
+      }),
+    );
+  }
+</script>
+
+<style>
+  .consent { position: fixed; inset-inline: 1rem; bottom: 1rem; z-index: 60; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; max-width: 46rem; padding: 0.875rem 1.125rem; background: var(--color-surface-elevated); color: var(--color-ink); border: 1px solid var(--color-line-strong); border-radius: var(--radius-md); box-shadow: var(--shadow-raised); }
+  .consent[hidden] { display: none; }
+  .consent p { flex: 1 1 20rem; margin: 0; font-size: var(--text-small); line-height: 1.6; }
+  .consent a { color: inherit; text-decoration: underline; }
+  .consent div { display: flex; gap: 0.75rem; }
+  .consent button { min-height: 2.75rem; padding: 0 1.25rem; border: 1px solid var(--color-ink); border-radius: var(--radius-md); background: transparent; color: var(--color-ink); font: inherit; font-size: var(--text-small); font-weight: 600; cursor: pointer; }
+  .consent button:hover { background: var(--color-ink); color: var(--color-surface); }
+</style>

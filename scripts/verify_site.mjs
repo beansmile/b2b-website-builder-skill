@@ -15,6 +15,13 @@ import { createHash } from 'node:crypto';
 import { chromium } from 'playwright';
 import { AxeBuilder } from '@axe-core/playwright';
 
+/** Widgets such as Turnstile keep connections open forever: require load, treat network idle as best effort. */
+async function gotoSettled(page, target, timeout) {
+  const res = await page.goto(target, { waitUntil: 'load', timeout });
+  await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
+  return res;
+}
+
 // ---------- args ----------
 const argv = process.argv.slice(2);
 const opt = (name, def) => { const i = argv.indexOf(`--${name}`); return i >= 0 ? argv[i + 1] : def; };
@@ -275,7 +282,7 @@ try {
     await ctx.addInitScript(CLS_INIT);
     const page = await ctx.newPage();
     attachRuntimeListeners(page, p, 'desktop');
-    const resp = await page.goto(url, { waitUntil: 'networkidle', timeout: 45000 }).catch((e) => { add('blocker', 'runtime', p, 'Navigation failed', e.message); return null; });
+    const resp = await gotoSettled(page, url, 45000).catch((e) => { add('blocker', 'runtime', p, 'Navigation failed', e.message); return null; });
     if (!resp) { await ctx.close(); continue; }
     if (resp.status() >= 400) {
       for (let k = issues.length - 1; k >= 0; k--) if (issues[k].page === p && issues[k].area === 'runtime') issues.splice(k, 1);
@@ -694,7 +701,7 @@ try {
       const c = await browser.newContext({ ...vp, ignoreHTTPSErrors: true });
       const pg = await c.newPage();
       attachRuntimeListeners(pg, p, vp.name);
-      await pg.goto(url, { waitUntil: 'networkidle', timeout: 45000 }).catch(() => {});
+      await gotoSettled(pg, url, 45000).catch(() => {});
 
       if (vp.name === 'mobile') {
         const mob = await pg.evaluate(() => {
@@ -757,7 +764,7 @@ try {
     // ===== Reduced motion =====
     const rc = await browser.newContext({ ...VIEWPORTS[0], reducedMotion: 'reduce', ignoreHTTPSErrors: true });
     const rp = await rc.newPage();
-    await rp.goto(url, { waitUntil: 'networkidle', timeout: 45000 }).catch(() => {});
+    await gotoSettled(rp, url, 45000).catch(() => {});
     await rp.waitForTimeout(300);
     const rm = await rp.evaluate(() => {
       const running = document.getAnimations().filter((a) => {

@@ -217,7 +217,10 @@ if (article) {
   };
   if (article.datePublished) art.datePublished = article.datePublished;
   if (article.dateModified) art.dateModified = article.dateModified;
-  if (article.author) art.author = { '@type': 'Person', name: article.author };
+  // Company news without a named writer is authored by the organization itself.
+  art.author = article.author
+    ? { '@type': 'Person', name: article.author }
+    : { '@type': 'Organization', name: name || brand || meta?.project || 'Company', url: siteBase.toString() };
   if (article.section) art.articleSection = article.section;
   art.image = new URL(article.image ?? image, siteBase).toString();
   schemas.push(art);

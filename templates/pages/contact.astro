@@ -1,0 +1,50 @@
+---
+/**
+ * REFERENCE IMPLEMENTATION: contact / RFQ page. Contact data comes from company.json only.
+ */
+import PageLayout from '../layouts/PageLayout.astro';
+import RfqForm from '../components/RfqForm.astro';
+import { fact, factDisplay } from '../lib/facts';
+
+const company = factDisplay('identity.brand_name', 'en') ?? factDisplay('identity.legal_name', 'en') ?? '';
+const email = factDisplay('contact.sales_email', 'en');
+const phone = factDisplay('contact.phone', 'en');
+const whatsapp = String(fact('contact.whatsapp')?.value ?? '').replace(/\D/g, '');
+const address = ['street', 'city', 'region', 'postal_code'].map((k) => factDisplay(`contact.address.${k}`, 'en')).filter(Boolean).join(', ');
+const hours = factDisplay('contact.timezone', 'en');
+---
+<PageLayout
+  title={`Request a quote | ${company}`}
+  description={`Send ${company} your drawing, quantity and target market to request a quote.`}
+  breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Contact', path: '/contact/' }]}
+>
+  <section class="section" data-composition="rfq-form" data-surface="light">
+    <div class="container layout">
+      <div>
+        <h1>Request a quote</h1>
+        <p class="lede">Tell us the product, quantity and destination. Attach drawings or a specification if you have them.</p>
+        <dl class="hairline-list details">
+          {email && <div><dt>Email</dt><dd><a href={`mailto:${email}`}>{email}</a></dd></div>}
+          {whatsapp && <div><dt>WhatsApp</dt><dd><a href={`https://wa.me/${whatsapp}`}>+{whatsapp}</a></dd></div>}
+          {phone && <div><dt>Phone</dt><dd><a href={`tel:${phone.replace(/[^\d+]/g, '')}`}>{phone}</a></dd></div>}
+          {address && <div><dt>Factory</dt><dd>{address}</dd></div>}
+          {hours && <div><dt>Hours</dt><dd>{hours}</dd></div>}
+        </dl>
+      </div>
+      <RfqForm />
+    </div>
+  </section>
+</PageLayout>
+
+<style>
+  .layout { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
+  .layout > * { min-width: 0; }
+  h1 { font-size: var(--text-display); }
+  .lede { margin-block: 1.5rem 2.5rem; font-size: var(--text-body-lg); color: var(--color-ink-muted); }
+  .details { margin: 0; }
+  .details > div { padding-block: 0.875rem; }
+  dt { font-size: var(--text-small); color: var(--color-ink-muted); }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  dd a { color: inherit; }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+</style>

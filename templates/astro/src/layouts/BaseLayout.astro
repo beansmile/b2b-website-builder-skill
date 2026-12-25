@@ -1,10 +1,16 @@
 ---
 import '../styles/global.css';
+import Analytics from '../components/Analytics.astro';
+import ContactDock from '../components/ContactDock.astro';
+import CookieConsent from '../components/CookieConsent.astro';
+import { dirOf } from '../lib/site';
 import Seo, { type Props as SeoProps } from '../components/Seo.astro';
 
 interface Props extends Omit<SeoProps, 'lang'> {
   lang?: string;
   skipLabel?: string;
+  /** Quote page for the contact dock; set per locale, e.g. '/de/kontakt/'. */
+  rfqHref?: string;
   /** Extra self-hosted faces to preload above the fold. Inter + Inter Tight are always preloaded. */
   preloadFonts?: Array<'serif' | 'mono'>;
 }
@@ -14,6 +20,7 @@ const {
   description,
   lang = 'en',
   skipLabel,
+  rfqHref,
   image,
   logo,
   noindex,
@@ -30,7 +37,7 @@ const {
 const skipText = skipLabel ?? (lang.toLowerCase().startsWith('zh') ? '跳到主要内容' : 'Skip to main content');
 ---
 <!doctype html>
-<html lang={lang}>
+<html lang={lang} dir={dirOf(lang)}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -46,6 +53,7 @@ const skipText = skipLabel ?? (lang.toLowerCase().startsWith('zh') ? '跳到主�
     )}
     <!-- Mark JS availability before paint so reveal's hidden state never applies without JS. -->
     <script is:inline>document.documentElement.classList.add('js')</script>
+    <Analytics />
     <Seo
       title={title}
       description={description}
@@ -69,6 +77,11 @@ const skipText = skipLabel ?? (lang.toLowerCase().startsWith('zh') ? '跳到主�
       <slot />
     </main>
     <slot name="footer" />
-    <script>import '../scripts/reveal.ts';</script>
+    <ContactDock lang={lang} rfqHref={rfqHref} />
+    <CookieConsent lang={lang} />
+    <script>
+      import '../scripts/reveal.ts';
+      import '../scripts/tracking.ts';
+    </script>
   </body>
 </html>

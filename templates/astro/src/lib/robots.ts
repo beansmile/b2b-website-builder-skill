@@ -16,6 +16,12 @@ export interface RobotsRule {
 export interface RobotsPolicy {
   /** Allow crawlers that collect content for model training. Default false. */
   allowAiTraining?: boolean;
+  /**
+   * Google-Extended controls Gemini training AND grounding (Gemini quoting this site). The two cannot
+   * be separated, so it needs its own client decision. It does not affect Google Search ranking.
+   * Default: follows allowAiTraining, i.e. blocked until the client agrees.
+   */
+  allowGeminiGrounding?: boolean;
   /** Allow AI search/citation crawlers (OAI-SearchBot, PerplexityBot, Claude-SearchBot, Bytespider…). Default true. */
   allowAiSearch?: boolean;
   /** Paths disallowed for every allowed group. Default ['/api/']. */
@@ -36,7 +42,6 @@ const AI_SEARCH_BOTS = [
 ];
 const AI_TRAINING_BOTS = [
   'GPTBot',
-  'Google-Extended',
   'ClaudeBot',
   'anthropic-ai',
   'CCBot',
@@ -70,11 +75,14 @@ export function buildRobotsTxt(opts: { origin?: string; policy?: RobotsPolicy } 
   const allowAiSearch = policy.allowAiSearch ?? DEFAULTS.allowAiSearch;
   const allowAiTraining = policy.allowAiTraining ?? DEFAULTS.allowAiTraining;
 
+  const allowGemini = policy.allowGeminiGrounding ?? allowAiTraining;
+
   const lines: string[] = [];
   lines.push(...group(['*'], true, disallow));
   lines.push(...group(SEARCH_BOTS, true, disallow));
   lines.push(...group(AI_SEARCH_BOTS, allowAiSearch, disallow));
   lines.push(...group(AI_TRAINING_BOTS, allowAiTraining, disallow));
+  lines.push(...group(['Google-Extended'], allowGemini, disallow));
 
   for (const rule of policy.extraRules ?? []) {
     if (!rule?.userAgent) continue;

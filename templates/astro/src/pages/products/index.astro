@@ -1,0 +1,49 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import CatalogDownload from '../../components/CatalogDownload.astro';
+import CtaClose from '../../sections/CtaClose.astro';
+import { rfqCta } from '../../data/navigation';
+import { categoryUrl, getCatalog } from '../../lib/catalog';
+import { factDisplay } from '../../lib/facts';
+
+const catalog = await getCatalog();
+const company = factDisplay('identity.brand_name', 'en') ?? factDisplay('identity.legal_name', 'en') ?? '';
+const names = catalog.map(({ category }) => category.data.title.toLowerCase()).join(', ');
+const intro = `${company} manufactures ${names}. Compare models by specification, then request a quote for the ones that fit.`;
+---
+<PageLayout title={`Products | ${company}`} description={intro.slice(0, 155)} breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Products', path: '/products/' }]}>
+  <section class="section" data-composition="category-index" data-surface="light">
+    <div class="container">
+      <div class="section-head">
+        <h1 class="display">Products</h1>
+        <div class="note"><p>{intro}</p><CatalogDownload /></div>
+      </div>
+      <ul class="cats">
+        {catalog.map(({ category, products }) => (
+          <li>
+            <a href={categoryUrl(category)}>
+              {category.data.image && <img src={category.data.image.src} alt={category.data.image.alt} width={category.data.image.width} height={category.data.image.height} loading="lazy" decoding="async" />}
+              <div>
+                <h2>{category.data.title}</h2>
+                <p>{category.data.summary}</p>
+                <span class="meta">{products.length} {products.length === 1 ? 'model' : 'models'}</span>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <CtaClose headline="Not sure which model fits?" note="Send your drawing, medium and operating conditions with the quantity you need." primaryCta={rfqCta} />
+</PageLayout>
+
+<style>
+  .cats { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--color-line-strong); }
+  .cats li { max-width: none; border-bottom: 1px solid var(--color-line); }
+  .cats a { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(1.5rem, 4vw, 4rem); align-items: center; padding-block: 2rem; color: inherit; text-decoration: none; }
+  .cats a:not(:has(img)) { grid-template-columns: 1fr; }
+  .cats img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+  .cats p { margin: 0.75rem 0 1.25rem; color: var(--color-ink-muted); }
+  .cats a:hover h2 { color: var(--color-brand); }
+  @media (max-width: 760px) { .cats a { grid-template-columns: 1fr; } }
+</style>

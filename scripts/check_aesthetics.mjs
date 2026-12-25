@@ -19,6 +19,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
 
+/** Widgets such as Turnstile keep connections open forever: require load, treat network idle as best effort. */
+async function gotoSettled(page, target, timeout) {
+  const res = await page.goto(target, { waitUntil: 'load', timeout });
+  await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
+  return res;
+}
+
 const args = process.argv.slice(2);
 function arg(name, fallback = undefined) {
   const i = args.indexOf(`--${name}`);
@@ -363,8 +370,10 @@ function collectMetrics() {
   const footer = document.querySelector('footer');
   const headerHeight = header && isVisible(header) ? header.getBoundingClientRect().height : 0;
   const footerHeight = footer && isVisible(footer) ? footer.getBoundingClientRect().height : 0;
+  // Primary links only: a 12px utility strip (email / certifications) is a legitimate export pattern.
+  const primaryNav = header?.querySelector('[data-primary-nav]');
   const navLinks = header
-    ? Array.from(header.querySelectorAll('nav a')).filter((el) => isVisible(el) && (el.textContent || '').trim().length > 0)
+    ? Array.from((primaryNav || header).querySelectorAll(primaryNav ? 'a' : 'nav:not(.nav-utility-list) a')).filter((el) => isVisible(el) && (el.textContent || '').trim().length > 0)
     : [];
   const navLinkMin = navLinks.length
     ? Math.min(...navLinks.map((el) => parseFloat(cs(el).fontSize) || 0))
@@ -376,7 +385,45 @@ function collectMetrics() {
     ? Math.min(...footerLinks.map((el) => parseFloat(cs(el).fontSize) || 0))
     : 0;
 
+  // V7 covered-text: a heading line painted over by an opaque sibling (highlight block, image, card).
+  const coveredText = [];
+  const startY = window.scrollY;
+  const isOpaque = (el) => {
+    if (/^(IMG|VIDEO|CANVAS)$/.test(el.tagName)) return true;
+    const c = cs(el).backgroundColor.match(/[\d.]+/g);
+    return !!c && (c.length < 4 || Number(c[3]) > 0.5);
+  };
+  for (const h of document.querySelectorAll('main h1, main h2, main h3, body > section h1, body > section h2')) {
+    if (!isVisible(h)) continue;
+    h.scrollIntoView({ block: 'center', behavior: 'instant' });
+    const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+    let covered = 0;
+    let total = 0;
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!node.textContent.trim()) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const r of range.getClientRects()) {
+        if (r.width < 8 || r.height < 8) continue;
+        for (const fx of [0.15, 0.5, 0.85]) {
+          for (const fy of [0.35, 0.5, 0.7]) {
+            const hit = document.elementFromPoint(r.left + r.width * fx, r.top + r.height * fy);
+            if (!hit) continue;
+            total += 1;
+            if (hit.closest('header, dialog, [data-contact-dock], [data-cookie-consent]')) continue;
+            for (let el = hit; el && !el.contains(node); el = el.parentElement) {
+              if (isOpaque(el)) { covered += 1; break; }
+            }
+          }
+        }
+      }
+    }
+    if (total && covered / total >= 0.1) coveredText.push((h.textContent || '').trim().slice(0, 60));
+  }
+  window.scrollTo({ top: startY, behavior: 'instant' });
+
   return {
+    coveredText,
     viewportWidth: window.innerWidth,
     family: document.body.dataset.family || '',
     sectionCount: sections.length,
@@ -494,6 +541,10 @@ function evaluatePage(m, mobile, page) {
     advisories.push(`V5 text-wall: ${m.maxConsecutiveTextSections} consecutive sections with no visual anchor (max 2)`);
   }
 
+  for (const [vp, metrics] of [['desktop', m], ['390px', mobile]]) {
+    if (metrics?.coveredText?.length) blockers.push(`V7 covered text (${vp}): ${metrics.coveredText.map((t) => `"${t}"`).join(', ')} is painted over by another element`);
+  }
+
   const radiusLimit = 0.15;
   if (m.radiusFlood > radiusLimit) advisories.push(`A7 radius flood: ${(m.radiusFlood * 100).toFixed(0)}% of elements ≥12px (target <${Math.round(radiusLimit * 100)}% for ${m.family || 'default'})`);
   if (m.harshBorders > 0) advisories.push(`A8 harsh borders: ${m.harshBorders} section border(s) >2.2:1`);
@@ -601,7 +652,7 @@ try {
 
     const desktop = await browser.newContext({ viewport: { width: 1440, height: 960 }, deviceScaleFactor: 1 });
     const dpage = await desktop.newPage();
-    const res = await dpage.goto(target, { waitUntil: 'networkidle', timeout: 30000 });
+    const res = await gotoSettled(dpage, target, 30000);
     if (!res || res.status() >= 400) throw new Error(`Failed to load ${target} (${res ? res.status() : 'no response'})`);
     await settle(dpage);
     await dpage.screenshot({ path: path.join(outDir, `desktop-${slug}.png`), fullPage: true });
@@ -610,7 +661,7 @@ try {
 
     const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
     const mpage = await mobile.newPage();
-    await mpage.goto(target, { waitUntil: 'networkidle', timeout: 30000 });
+    await gotoSettled(mpage, target, 30000);
     await settle(mpage);
     await mpage.screenshot({ path: path.join(outDir, `mobile-${slug}.png`), fullPage: true });
     const mobileMetrics = await mpage.evaluate(collectMetrics);

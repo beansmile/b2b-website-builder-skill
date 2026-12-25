@@ -27,7 +27,7 @@
 
 ## 设计案例
 
-工业装备制造商官网示例（Brutalist 工业语言，完整 HTML 可直接打开）：
+工业装备制造商官网示例（英文，Brutalist 工业语言，完整 HTML 可直接打开）：
 
 <a href="showcase-industries/industrial.html">
   <img src="showcase-industries/industrial-desktop.webp" alt="KESTREL THERMAL 工业装备制造商官网案例" width="100%" />
@@ -61,6 +61,7 @@
 - **一个交互式对比面板**：A/B/C 单屏切换、并排对比、桌面/移动预览、WCAG 对比度实算。
 - **一份设计验收报告**：视觉评分、克隆检测、构图节奏、Header/Footer 尺度、移动端问题。
 - **一份浏览器验收报告**：多端截图、a11y 违规、断图、死链、表单、SEO/GEO 完整性、Lighthouse。
+- **一条完整的询盘链路**：产品目录 → 型号对比 → 带国家与图纸上传的询价表单 → 邮件 / 飞书 / 钉钉 / Slack 通知，附来源页追踪。
 - **一个线上地址**：Cloudflare 部署后跑冒烟测试，输出最终交付摘要。
 
 ---
@@ -174,6 +175,7 @@ node check_facts.mjs ../templates/facts.template.json
 | **设计验收** | 视觉评分、克隆检测、构图节奏、Header/Footer 尺度 |
 | **浏览器验收** | 多端截图、a11y、断图、死链、表单、SEO/GEO、Lighthouse |
 | **部署交付** | Cloudflare 预览 / 正式地址、冒烟测试、交付摘要 |
+| **上线后** | Search Console / Bing 收录、真实询盘测试、来源统计、定期复查 |
 
 每个关键节点都会停下来给你看成果、列清问题，**你点头后才继续**。
 
@@ -270,13 +272,15 @@ b2b-website-builder-skill/
 │   ├── 04b-design-review.md      # 视觉质检与修复闭环
 │   ├── 05-build-astro.md         # Astro + Tailwind 工程规范
 │   ├── 06-browser-verification.md# 真浏览器验收
-│   └── 07-deploy-cloudflare.md   # Cloudflare 部署
+│   ├── 07-deploy-cloudflare.md   # Cloudflare 部署
+│   └── 08-post-launch.md         # 收录、询盘测试与定期复查
 ├── templates/
 │   ├── designs/                  # 3 套制造业视觉语法（非版式合同）
 │   ├── genomes/                  # 对应的机器可读默认基因组
 │   ├── design-genome.template.json
 │   ├── style-tile.template.html  # 纯对比器外壳（无共享页面 CSS）
-│   ├── pages/                    # 制造业整页参考实现
+│   ├── pages/                    # 制造业整页参考实现（英文）
+│   ├── content/                  # 产品 / 分类 / 新闻内容样例
 │   └── astro/                    # Astro 工程与 RFQ Worker 起始模板
 ├── showcase-industries/          # 工业装备制造业案例（演示，不是模板）
 ├── docs/showcase/                # 2 套制造业反面克隆基线
@@ -285,6 +289,7 @@ b2b-website-builder-skill/
     ├── check_assets.mjs
     ├── check_aesthetics.mjs
     ├── check_design_variation.mjs
+    ├── check_export_readiness.mjs
     ├── check_page_architecture.mjs
     ├── generate_design_genome.mjs
     ├── verify_site.mjs

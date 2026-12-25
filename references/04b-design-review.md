@@ -72,6 +72,7 @@ spacing".
 | V1 | `few-pictures`: fewer than 3 real visual/media slots on Home (inline SVG icons excluded) | Catches dry text-and-table pages before delivery (target 4–5) |
 | V2 | `off-centre`: desktop (1440px) container L/R outer margin drift ≥ 32px | Catches broken centering, stray offsets, or asymmetric wrappers (warn ≥ 16px) |
 | V3 | `edge-text`: mobile (390px) text within < 12px of viewport edge | Catches missing mobile container padding or cramped cards (warn < 14px) |
+| V7 | `covered-text`: a heading line painted over by an opaque element (desktop or 390px) | A half-hidden headline reads as a broken page |
 | N1 | Markup skeleton ≥88% similar to a shipped demo/history page | The page is a reskin, not a design |
 | N2 | Composition sequence identical (LCS ≥99%) to a shipped demo/history page | Same section rhythm with new colours |
 | N3 | Visible copy overlap ≥12% with a shipped demo/history page | Demo sentences survived the reskin |
@@ -80,7 +81,7 @@ spacing".
 | N7 | Sibling directions A/B/C share a composition sequence or skeleton | Three palettes on one layout is one direction |
 | C1 | Desktop header <64px (warn <80px) | A 64px bar reads as a small workshop, not a manufacturer |
 | C2 | Desktop footer <240px (warn <320px) | A 34px legal strip is the classic 虎头蛇尾 |
-| C3 | Primary nav link <13px (warn <14px) | Tiny nav links signal a template |
+| C3 | Primary nav link <13px (warn <14px); the utility strip is exempt | Tiny nav links signal a template |
 | C4 | Footer column link <12.5px (warn <14px) | Footer links must carry real weight |
 
 Fix these first. Everything else in the report (including `V4 blank-gap` ≥ 360px empty vertical stretch and `V5 text-wall` > 2 consecutive text-only sections) is advisory.

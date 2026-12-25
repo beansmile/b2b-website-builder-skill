@@ -11,6 +11,8 @@ export interface Props {
   columns: FooterColumn[];
   /** Explicit home link for the footer wordmark (multilingual prefixes). */
   homeHref?: string;
+  /** Defaults to /legal/privacy/ (locale-prefixed off the English root), same as RfqForm. */
+  privacyHref?: string;
   /** Optional closing statement. Keep it short; it is not a second CTA. */
   headline?: string;
   /** Optional one-line note under the closing statement. */
@@ -25,6 +27,7 @@ const {
   lang = 'en',
   columns,
   homeHref,
+  privacyHref = lang.toLowerCase().startsWith('en') ? '/legal/privacy/' : `/${lang.toLowerCase().split('-')[0]}/legal/privacy/`,
   headline,
   note,
   variant = 'grand',
@@ -52,7 +55,7 @@ const exploreLabel = isZh ? '继续浏览' : 'Explore';
   <div class="container footer-inner">
     <div class="footer-mast">
       <div class="footer-mast-copy">
-        <a href={homeHref || (lang.toLowerCase().startsWith('en') ? '/en/' : '/')} class="footer-brandmark">{brandName}</a>
+        <a href={homeHref || '/'} class="footer-brandmark">{brandName}</a>
         {headline ? (
           <p class="footer-headline">{headline}</p>
         ) : (
@@ -108,13 +111,13 @@ const exploreLabel = isZh ? '继续浏览' : 'Explore';
           <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{icp}</a>
         )}
         <a href="/llms.txt">/llms.txt</a>
-        <a href="/privacy/">{isZh ? '隐私政策' : 'Privacy'}</a>
+        <a href={privacyHref}>{isZh ? '隐私政策' : 'Privacy'}</a>
       </span>
     </div>
   </div>
 
   {showWatermark && brandName && (
-    <div class="footer-watermark" aria-hidden="true">{brandName}</div>
+    <div class="footer-watermark" aria-hidden="true" data-text={brandName}></div>
   )}
 </footer>
 
@@ -188,7 +191,7 @@ const exploreLabel = isZh ? '继续浏览' : 'Explore';
     margin-bottom: 0.875rem;
     color: var(--color-ink-on-dark-muted);
     font-family: var(--font-mono);
-    font-size: 0.625rem;
+    font-size: 0.75rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
   }
@@ -240,7 +243,7 @@ const exploreLabel = isZh ? '继续浏览' : 'Explore';
     background: var(--color-surface-dark-alt);
     color: var(--color-ink-on-dark-muted);
     font-family: var(--font-mono);
-    font-size: 0.625rem;
+    font-size: 0.75rem;
     letter-spacing: 0.08em;
   }
 
@@ -291,12 +294,16 @@ const exploreLabel = isZh ? '继续浏览' : 'Explore';
     user-select: none;
   }
 
+  /* Decoration, not content: generated text stays out of the DOM, search snippets and contrast audits. */
+  .footer-watermark::before { content: attr(data-text); }
+
   @media (max-width: 900px) {
     .footer-mast { grid-template-columns: 1fr; align-items: start; }
     .footer-contact { justify-self: start; margin-top: 0.5rem; }
     .footer-headline { max-width: 16ch; }
     .footer-body { flex-direction: column; gap: 2.5rem; }
     .footer-identity { max-width: none; }
+    .footer-identity, .footer-columns { flex: none; }
     .footer-columns { gap: 2rem 2.5rem; }
     .footer-watermark { font-size: clamp(3rem, 18vw, 6rem); }
   }

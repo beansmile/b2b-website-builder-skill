@@ -30,16 +30,23 @@ import GalleryStagger from '../sections/GalleryStagger.astro';
 import CtaClose from '../sections/CtaClose.astro';
 
 const navItems = [
-  { label: 'Capabilities', href: '/capabilities/' },
-  { label: 'Projects', href: '/projects/' },
-  { label: 'Company', href: '/about/' },
+  { label: 'Products', href: '/products/' },
+  { label: 'OEM / ODM', href: '/oem-odm/' },
+  { label: 'Quality', href: '/quality/' },
+  { label: 'About', href: '/about/' },
 ];
 
 const footerColumns = [
+  { heading: 'Products', links: [
+    { label: 'All products', href: '/products/' },
+    { label: 'OEM / ODM', href: '/oem-odm/' },
+  ]},
   { heading: 'Company', links: [
     { label: 'About', href: '/about/' },
-    { label: 'Contact', href: '/contact/' },
-    { label: 'Privacy', href: '/privacy/' },
+    { label: 'Quality & certifications', href: '/quality/' },
+  ]},
+  { heading: 'Contact', links: [
+    { label: 'Request a quote', href: '/contact/' },
   ]},
 ];
 ---
@@ -69,7 +76,7 @@ const footerColumns = [
     headline="Precision at production scale."
     lede="Replace this with one answer-first paragraph: what you make, for whom, and the proof that matters to the buyer."
     primaryCta={{ label: 'Request a quote', href: '/contact/' }}
-    secondaryLink={{ label: 'View projects', href: '/projects/' }}
+    secondaryLink={{ label: 'See products', href: '/products/' }}
     slides={[
       { src: '/images/hero-1.webp', alt: 'Describe the real facility or project shown (1)', label: 'Project name · 2025<br />Capability / material' },
       { src: '/images/hero-2.webp', alt: 'Describe the real facility or project shown (2)', label: 'Project name · 2024<br />Process / finish' },
@@ -135,7 +142,7 @@ const footerColumns = [
     headline="Start with the part, the drawing or the target market."
     note="Replace with the real response-time promise and what the buyer should send."
     primaryCta={{ label: 'Request a quote', href: '/contact/' }}
-    secondaryLink={{ label: 'Download capability deck', href: '/resources/capability-deck/' }}
+    secondaryLink={{ label: 'See products', href: '/products/' }}
   />
 
   <Footer

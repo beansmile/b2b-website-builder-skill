@@ -1,0 +1,135 @@
+---
+import { render } from 'astro:content';
+import FaqSection from '../../../components/FaqSection.astro';
+import RfqForm from '../../../components/RfqForm.astro';
+import PageLayout from '../../../layouts/PageLayout.astro';
+import { categoryUrl, getCatalog, productUrl, type Category, type Product } from '../../../lib/catalog';
+import { factDisplay } from '../../../lib/facts';
+
+export async function getStaticPaths() {
+  return (await getCatalog()).flatMap(({ category, products }) =>
+    products.map((product) => ({
+      params: { category: category.id, slug: product.id.split('/')[1] },
+      props: { category, product, related: products.filter((p) => p.id !== product.id).slice(0, 4) },
+    })),
+  );
+}
+const { category, product, related } = Astro.props as { category: Category; product: Product; related: Product[] };
+const { data } = product;
+const { Content } = await render(product);
+const hasMethod = data.specs.some((s) => s.method);
+const terms = [
+  { label: 'MOQ', value: factDisplay('commercial.moq', 'en') },
+  { label: 'Lead time', value: factDisplay('commercial.lead_time', 'en') },
+  { label: 'Incoterms', value: factDisplay('commercial.incoterms', 'en') },
+]
+  .filter((t) => t.value)
+  // Fact displays often repeat the label ("MOQ 500 pcs"); the row already carries it.
+  .map((t) => ({ ...t, value: t.value!.replace(new RegExp(`^${t.label}\\s*[::]?\\s*`, 'i'), '') }));
+const breadcrumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Products', path: '/products/' },
+  { name: category.data.title, path: categoryUrl(category) },
+  { name: data.title, path: productUrl(product) },
+];
+---
+<PageLayout
+  title={data.seoTitle ?? data.title}
+  description={data.seoDescription}
+  image={data.image?.src}
+  breadcrumbs={breadcrumbs}
+  faq={data.faq}
+  product={{
+    name: data.title,
+    description: data.summary,
+    category: category.data.title,
+    mpn: data.model,
+    material: data.material,
+    image: data.image?.src,
+    specs: data.specs.map((s) => ({ name: s.name, value: s.value, unitText: s.unit })),
+  }}
+>
+  <section class="section" data-composition="product-hero" data-surface="light">
+    <div class:list={['container', data.image && 'hero']}>
+      <div>
+        <h1>{data.title}</h1>
+        <p class="lede measure">{data.summary}</p>
+        <div class="actions">
+          <a href="#rfq" class="btn-primary" data-rfq-cta>Request a quote</a>
+          {data.datasheet && <a href={data.datasheet} class="link-underline" data-catalog-download download>Download datasheet (PDF)</a>}
+        </div>
+        {terms.length > 0 && (
+          <dl class="spec-rail">{terms.map((t) => <div><dt>{t.label}</dt><dd>{t.value}</dd></div>)}</dl>
+        )}
+      </div>
+      {data.image && <img src={data.image.src} alt={data.image.alt} width={data.image.width} height={data.image.height} loading="eager" fetchpriority="high" />}
+    </div>
+  </section>
+
+  <section class="section section-alt" id="specifications" data-composition="spec-table" data-surface="alt">
+    <div class="container split">
+      <h2>Specifications</h2>
+      <div class="spec-table-wrap" tabindex="0" role="region" aria-label={`${data.title} specifications`}>
+        <table class="spec-table">
+          <thead><tr><th scope="col">Parameter</th><th scope="col">Value</th>{hasMethod && <th scope="col">Test method</th>}</tr></thead>
+          <tbody>
+            {data.specs.map((s) => (
+              <tr><td>{s.name}</td><td>{[s.value, s.unit].filter(Boolean).join(' ')}</td>{hasMethod && <td>{s.method ?? '—'}</td>}</tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  {(product.body?.trim() || data.applications.length > 0) && (
+    <section class="section" data-composition="application-notes" data-surface="light">
+      <div class="container split">
+        <div class="prose"><Content /></div>
+        {data.applications.length > 0 && (
+          <div>
+            <h2 class="sub">Applications</h2>
+            <ul class="hairline-list apps">{data.applications.map((a) => <li>{a}</li>)}</ul>
+          </div>
+        )}
+      </div>
+    </section>
+  )}
+
+  <FaqSection heading="Buyer questions" items={data.faq} />
+
+  <section class="section section-alt" id="rfq" data-composition="rfq-form" data-surface="alt">
+    <div class="container split">
+      <div>
+        <h2>Request a quote for {data.model}</h2>
+        <p class="lede">Attach a drawing if you need a non-standard size, material or connection.</p>
+      </div>
+      <RfqForm product={data.model} />
+    </div>
+  </section>
+
+  {related.length > 0 && (
+    <section class="section" data-composition="related-index" data-surface="light">
+      <div class="container split">
+        <h2>Related models</h2>
+        <ul class="hairline-list apps">{related.map((p) => <li><a href={productUrl(p)}>{p.data.title}</a></li>)}</ul>
+      </div>
+    </section>
+  )}
+</PageLayout>
+
+<style>
+  .hero { display: grid; grid-template-columns: 6fr 6fr; gap: var(--grid-gap); align-items: center; }
+  .hero img { width: 100%; height: auto; }
+  h1 { font-size: clamp(2.5rem, 5vw, 4.25rem); }
+  .lede { margin-top: 1.25rem; font-size: var(--text-body-lg); color: var(--color-ink-muted); }
+  .spec-rail { max-width: 40rem; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; margin-top: 2rem; }
+  .split { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
+  .split > * { min-width: 0; }
+  .sub { font-size: 1.25rem; margin-bottom: 1rem; }
+  .apps { margin: 0; padding: 0; list-style: none; }
+  .apps li { max-width: none; padding-block: 0.875rem; }
+  .apps a { color: var(--color-ink); font-weight: 600; }
+  @media (max-width: 860px) { .hero, .split { grid-template-columns: 1fr; } }
+</style>

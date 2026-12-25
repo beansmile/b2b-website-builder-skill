@@ -135,13 +135,18 @@ broken and `verify_site.mjs` will flag it as a blocker.
    ```bash
    npx wrangler kv namespace create RFQ_RATE_LIMIT
    npx wrangler secret put TURNSTILE_SECRET_KEY
-   npx wrangler secret put NOTIFY_WEBHOOK_URL
+   npx wrangler secret put RESEND_API_KEY       # email delivery with drawings attached (recommended)
+   npx wrangler secret put NOTIFY_WEBHOOK_URL   # and/or Feishu / DingTalk / Slack
    ```
-4. Add the Turnstile **site** key to the form markup (public, safe to commit) and the
-   `cf-turnstile-response` hidden field; keep the honeypot `website` field.
-5. Include `src/scripts/rfq.ts` on the contact page so submission is progressive-enhanced;
-   the form must still have a real `action="/api/rfq"` so it works without JS.
-6. Test end to end on the preview URL: submit a real inquiry, confirm the webhook fires, and
+   Email also needs `RFQ_EMAIL_TO` and `RFQ_EMAIL_FROM` in `vars`, with the sender domain verified in the
+   client's Resend account. Chat webhooks cannot carry files: without email, add the private R2 bucket
+   `RFQ_FILES`, or buyers are told to send their drawings by email.
+4. Put the Turnstile **site** key (public, safe to commit) in `src/data/site.json` →
+   `rfq.turnstileSiteKey`. `RfqForm` renders the widget and the hidden token field.
+5. The form needs JavaScript, because Turnstile does. The email address next to it is the fallback, so
+   keep `contact.sales_email` published.
+6. Test end to end on the preview URL: submit a real inquiry with a drawing attached, confirm the
+   message and the file arrive, and
    confirm a second submission from the same IP is rate-limited (5 per 10 minutes).
 
 Gate 4 additions when a Worker is involved: confirm who owns the Turnstile site, who receives

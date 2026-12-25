@@ -19,7 +19,7 @@ writes a file into the project's `.site-brief/` folder; later phases read **only
 those files, never from memory.
 
 ```
-P1 Facts ─[Gate 1]─▶ P2 Sitemap & SEO/GEO ─[Gate 2]─▶ P3 Visual & Motion ─[Gate 3]─▶ P4 Build ─▶ P4.5 Design review ─▶ P5 Verify ─[Gate 4: CF Auth]─▶ P6 Deploy
+P1 Facts ─[Gate 1]─▶ P2 Sitemap & SEO/GEO ─[Gate 2]─▶ P3 Visual & Motion ─[Gate 3]─▶ P4 Build ─▶ P4.5 Design review ─▶ P5 Verify ─[Gate 4: CF Auth]─▶ P6 Deploy ─▶ P7 Post-launch
 ```
 
 ## Scope
@@ -57,10 +57,11 @@ P1 Facts ─[Gate 1]─▶ P2 Sitemap & SEO/GEO ─[Gate 2]─▶ P3 Visual & Mo
 | P1 Company, factory & export facts | [references/01-company-research.md](references/01-company-research.md) | `facts.json`, `research-notes.md` |
 | P2 Sitemap, SEO & GEO | [references/02-sitemap-content.md](references/02-sitemap-content.md) | `sitemap.md`, `content/<page>.md` |
 | P3 Visual direction, UI architecture & motion | [references/03-visual-direction.md](references/03-visual-direction.md), [references/03b-aesthetic-craft.md](references/03b-aesthetic-craft.md), [references/03c-design-variation.md](references/03c-design-variation.md), [references/04-motion.md](references/04-motion.md), `templates/designs/*.md` | `design-genome.json`, `visual-reference-brief.md` (opt.), `DESIGN.md`, `visual-direction.md`, `tokens.css`, `style-tiles/index.html`, `ui-architecture/<page>.md` |
-| P4 Build | [references/05-build-astro.md](references/05-build-astro.md) | the Astro site (`wrangler.jsonc`, `llms.txt`, `llms-full.txt`, JSON-LD) |
+| P4 Build | [references/05-build-astro.md](references/05-build-astro.md) | the Astro site (`wrangler.jsonc`, `llms.txt`, `llms-full.txt`, JSON-LD), `src/data/site.json`, `src/content/*` |
 | P4.5 Design review | [references/04b-design-review.md](references/04b-design-review.md), [references/03c-design-variation.md](references/03c-design-variation.md) | `design-review/report.md`, `design-review/design-variation.md` + screenshots + `record.md` |
 | P5 Browser verification | [references/06-browser-verification.md](references/06-browser-verification.md) | `verification/` report + screenshots |
 | P6 Cloudflare deploy | [references/07-deploy-cloudflare.md](references/07-deploy-cloudflare.md) | live / preview URL + smoke check |
+| P7 Post-launch (production only) | [references/08-post-launch.md](references/08-post-launch.md) | `post-launch.md` (accounts, indexing, inquiry test) |
 
 ## Phase summary
 
@@ -175,6 +176,13 @@ generic card grid just to avoid writing a component. Keep `Header` / `Footer` on
 defaults (≈88px bar with 15px links; footer with masthead + contact block + legal bar) — do not
 shrink them back to a 64px bar or a 34px legal strip.
 
+**Buyer path (required, [docs/export-site-contract.md](docs/export-site-contract.md)).** Copy
+`src/data/site.template.json` to `src/data/site.json`, edit `src/data/navigation.ts` so Products comes
+first and every link exists, and keep the shipped `data-*` markers on any custom component. Products
+and news are Markdown content collections: copy `templates/content/` to `src/content/`, replace every
+sample, and let `src/pages/products/**` generate category, model-comparison and product pages.
+`check_export_readiness.mjs` blocks delivery when a buyer cannot find a product or send a drawing.
+
 English is the default locale at the root unless the client confirms a prefixed multilingual
 build; optional target-market locales are added as translated routes with reciprocal `hreflang`.
 
@@ -193,15 +201,15 @@ node <skill>/scripts/check_page_architecture.mjs --brief .site-brief --url http:
 Open the desktop/mobile screenshots, answer the 14 visual questions in
 `templates/design-review.template.md`, fix every hard blocker (pure black, eyebrow spam, timid type
 scale, card flood, <3 compositions, consecutive repeats, **N1–N7/G1 clone findings, C1–C4 chrome
-scale**, **score < 85**, **V1/V6 media deficits**), then re-run. The page-architecture gate is part
+scale**, **score < 85**, **V1/V6 media deficits**, **V7 covered text**), then re-run. The page-architecture gate is part
 of the same contract: update `ui-architecture/<page>.md` when the built sections change. Two rounds
 maximum. Record the final score and accepted advisories in `.site-brief/design-review/record.md`.
 Only then proceed to P5.
 
 ### P5 Browser verification → Gate 4 (Cloudflare authorization)
 Run the full verification suite (pass `--start "npm run preview"` so the script starts and stops
-the preview server cleanly). It re-runs the aesthetic review + anti-clone gate and merges both
-scores into the report:
+the preview server cleanly; it refuses to run if another process already serves that URL). It also runs
+the export-readiness (buyer path), aesthetic and anti-clone gates and merges them into the report:
 ```bash
 npm run build && bash <skill>/scripts/run_verification.sh --project . --url http://localhost:4321 --start "npm run preview"
 ```
@@ -216,6 +224,11 @@ After Gate 4 approval, verify `npx wrangler whoami`, deploy to Cloudflare Worker
 and run a post-deploy smoke check on the live URL.
 Summarize: deployed URL, pages shipped, languages shipped, verification results (Lighthouse scores,
 a11y violations = 0, blockers = 0, SEO/GEO checks), remaining `pending` facts and hidden sections.
+
+### P7 Post-launch (production deploys only)
+Follow [references/08-post-launch.md](references/08-post-launch.md): Search Console and Bing, a real
+inquiry with an attachment, event tracking, external entity profiles and the review rhythm. Use the
+client's own accounts.
 
 ## Setup (once per machine)
 ```bash

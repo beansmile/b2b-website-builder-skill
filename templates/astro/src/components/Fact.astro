@@ -2,7 +2,8 @@
 // Renders a published fact's display string. Renders nothing if the fact is not publishable.
 import { fact, displayOf } from '../lib/facts';
 interface Props { id: string; lang?: string; as?: string; class?: string }
-const { id, lang, as: Tag = 'span', class: className } = Astro.props;
+const { id, lang, as = 'span', class: className } = Astro.props;
+const Tag = as as 'span';
 const f = fact(id);
 const text = displayOf(f, lang);
 if (!f && import.meta.env.DEV) console.warn(`[Fact] "${id}" is not published — rendering nothing.`);

@@ -1,0 +1,15 @@
+---
+// Catalogue / datasheet path. Ungated links the PDF; gated sends the buyer to the RFQ form.
+// Renders nothing until a real file is configured, so a dead download never ships.
+import { site } from '../lib/site';
+export interface Props { href?: string; label?: string; gated?: boolean; rfqHref?: string; class?: string }
+const {
+  href = site.catalog.href,
+  label = 'Download catalogue (PDF)',
+  gated = site.catalog.gated,
+  rfqHref = site.contactDock.rfqHref,
+  class: className = 'link-underline',
+} = Astro.props;
+const target = gated ? `${rfqHref}?type=catalogue` : href;
+---
+{href && <a href={target} class={className} data-catalog-download download={gated ? undefined : ''}>{label}<span class="arw" aria-hidden="true">↓</span></a>}

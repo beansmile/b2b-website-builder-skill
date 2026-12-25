@@ -20,56 +20,52 @@ import TrustWall from '../sections/TrustWall.astro';
 import CtaClose from '../sections/CtaClose.astro';
 
 const navItems = [
-  { label: 'Capabilities', href: '/capabilities/' },
-  { label: 'Materials', href: '/materials/' },
-  { label: 'Projects', href: '/projects/' },
-  { label: 'Company', href: '/about/' },
+  { label: 'Products', href: '/products/' },
+  { label: 'OEM / ODM', href: '/oem-odm/' },
+  { label: 'Quality', href: '/quality/' },
+  { label: 'About', href: '/about/' },
 ];
 
 const footerColumns = [
-  { heading: 'Capabilities', links: [
-    { label: '5-axis milling', href: '/capabilities/milling/' },
-    { label: 'Precision turning', href: '/capabilities/turning/' },
-    { label: 'Inspection', href: '/capabilities/inspection/' },
+  { heading: 'Products', links: [
+    { label: 'All products', href: '/products/' },
+    { label: 'OEM / ODM', href: '/oem-odm/' },
   ]},
   { heading: 'Company', links: [
     { label: 'About', href: '/about/' },
-    { label: 'Certifications', href: '/certifications/' },
-    { label: 'Careers', href: '/careers/' },
+    { label: 'Quality & certifications', href: '/quality/' },
   ]},
-  { heading: 'Resources', links: [
-    { label: 'Capability deck', href: '/resources/capability-deck/' },
-    { label: 'Quality handbook', href: '/resources/quality/' },
-    { label: 'Contact', href: '/contact/' },
+  { heading: 'Contact', links: [
+    { label: 'Request a quote', href: '/contact/' },
   ]},
 ];
 ---
 <!-- DEMO_COPY: replace all sample copy, metrics, model numbers and certificates with client-verified content. -->
 <BaseLayout
-  title="Northline Precision — 微米级关键零部件"
-  description="五轴加工、精密装配与全流程检测，为航空、医疗与能源设备提供可追溯的关键零部件。"
-  lang="zh-CN"
+  title="Northline Precision | 5-axis machined components"
+  description="Northline Precision machines and inspects traceable components for aerospace, medical and energy equipment manufacturers."
+  lang="en"
   preloadFonts={['mono']}
 >
   <Header
     slot="header"
-    lang="zh-CN"
+    lang="en"
     navItems={navItems}
-    ctaLabel="获取报价"
+    ctaLabel="Request a quote"
     ctaHref="/contact/"
     utilityItems={[
       { label: 'ISO 9001 · IATF 16949' },
-      { label: '±0.005 mm 可追溯检测' },
+      { label: '±0.005 mm traceable inspection' },
       { label: '+86 571 8888 0000', href: 'tel:+8657188880000' },
     ]}
   />
 
   <HeroSpec
     eyebrow="Precision components · Since 1998"
-    headline="微米级公差，零妥协。"
-    lede="五轴加工、精密装配与全流程检测。为航空、医疗与能源设备提供可追溯的关键零部件，从首件到量产保持同一条质量曲线。"
-    primaryCta={{ label: '获取报价', href: '/contact/' }}
-    secondaryLink={{ label: '下载能力手册', href: '/resources/capability-deck/' }}
+    headline="Machined to ±0.005 mm."
+    lede="Northline Precision supplies 5-axis machined components for aerospace, medical and energy equipment, with a CMM report for every lot."
+    primaryCta={{ label: 'Request a quote', href: '/contact/' }}
+    secondaryLink={{ label: 'See products', href: '/products/' }}
     specs={[
       { label: 'Material', value: '17-4 PH / Ti-6Al-4V' },
       { label: 'Tolerance', value: '±0.005 mm' },
@@ -78,41 +74,41 @@ const footerColumns = [
     ]}
   >
     <Fragment slot="headline">
-      <h1 class="display" style="margin-bottom:1.5rem">微米级公差，<br />零妥协。</h1>
+      <h1 class="display" style="margin-bottom:1.5rem">Machined to<br />±0.005 mm.</h1>
     </Fragment>
   </HeroSpec>
 
   <ProofBand
     items={[
       { value: '±0.005', unit: 'mm', label: 'Achievable tolerance' },
-      { value: '5', unit: '轴', label: 'Simultaneous machining' },
-      { value: '12', unit: '天', label: 'Typical lead time' },
+      { value: '5', unit: '-axis', label: 'Simultaneous machining' },
+      { value: '12', unit: ' days', label: 'Typical lead time' },
       { value: '100', unit: '%', label: 'CMM inspection' },
     ]}
   />
 
   <CapabilityBento
     eyebrow="Capabilities"
-    heading="五条产线，一个质量体系。"
-    note="从单件打样到年度框架订单，工序不外包，检测数据随批次交付。"
+    heading="Machining, inspection and assembly in one plant."
+    note="From single prototypes to annual orders. Inspection data ships with each lot."
     items={[
       {
         index: '01 / MILLING',
-        title: '五轴联动加工',
-        description: '复杂曲面一次装夹完成，减少累积误差与二次定位。',
+        title: '5-axis milling',
+        description: 'Complex surfaces finished in one setup, which avoids re-clamping error.',
         span: 7,
         drawingHtml: `<svg viewBox="0 0 150 92" fill="none" aria-hidden="true"><rect x="10" y="10" width="118" height="70" rx="2" stroke="currentColor" stroke-width="1" opacity=".28"/><rect x="24" y="23" width="90" height="46" rx="1" stroke="currentColor" stroke-width="1" opacity=".55"/><path d="M32 31h74v30H32zM40 39h58v14H40z" stroke="currentColor" stroke-width="1" opacity=".35"/><path d="M24 69 L114 23" stroke="currentColor" stroke-width="1" stroke-dasharray="2 5" opacity=".45"/><path d="M108 30 C 126 36, 126 56, 104 62" stroke="currentColor" stroke-width="1.4" stroke-dasharray="3 4" opacity=".9"/><circle cx="108" cy="30" r="3.2" fill="currentColor"/></svg>`,
       },
-      { index: '02 / TURNING', title: '精密车削', description: '细长轴与薄壁件的变形控制，圆度稳定在 3μm 以内。', span: 5 },
-      { index: '03 / INSPECTION', title: '全检与追溯', description: '三坐标、粗糙度仪与影像测量，逐件生成可追溯报告。', span: 5 },
-      { index: '04 / ASSEMBLY', title: '洁净装配', description: '恒温车间内的精密装配与泄漏测试，面向医疗与能源场景。', span: 7 },
+      { index: '02 / TURNING', title: 'Precision turning', description: 'Slender shafts and thin walls held to 3 μm roundness.', span: 5 },
+      { index: '03 / INSPECTION', title: 'Inspection', description: 'CMM, profilometer and vision measurement with a report per part.', span: 5 },
+      { index: '04 / ASSEMBLY', title: 'Clean assembly', description: 'Temperature-controlled assembly and leak testing.', span: 7 },
     ]}
   />
 
   <SpecTable
     tone="alt"
-    heading="先对齐参数，再谈价格。"
-    note="常用材料与工艺窗口如下。特殊合金与薄壁结构可单独评审。"
+    heading="Materials and tolerances."
+    note="Common alloys are listed here. Send a drawing for special alloys or thin-wall parts."
     caption="Sample data · replace with verified capability limits"
     columns={[
       { label: 'Alloy' },
@@ -130,26 +126,26 @@ const footerColumns = [
   />
 
   <ProcessRail
-    heading="从图纸到交付，只有一条路径。"
-    note="每个阶段都有明确的可交付物，报价前先完成 DFM 评审。"
+    heading="From drawing to delivery."
+    note="Each stage ends with a document you can check."
     steps={[
-      { title: 'DFM 评审', description: '可制造性分析、公差链复核与替代材料建议。', meta: '2–3 days' },
-      { title: '首件确认', description: '首件全尺寸 CMM 报告与表面处理样件确认。', meta: '5–7 days' },
-      { title: '批量生产', description: 'SPC 过程监控，关键尺寸按批次抽检。', meta: '10–15 days' },
-      { title: '交付与追溯', description: '批次级材质证明、检测报告与包装规范。', meta: 'DDP / FOB' },
+      { title: 'DFM review', description: 'Manufacturability, tolerance stack-up and material alternatives.', meta: '2–3 days' },
+      { title: 'First article', description: 'Full-dimension CMM report and surface-finish sample.', meta: '5–7 days' },
+      { title: 'Series production', description: 'SPC monitoring with critical dimensions sampled per lot.', meta: '10–15 days' },
+      { title: 'Delivery', description: 'Material certificate, inspection report and export packing.', meta: 'DDP / FOB' },
     ]}
   />
 
   <DarkStatement
-    headline="公差不是数字，是承诺。"
-    link={{ label: '阅读质量手册', href: '/resources/quality/' }}
+    headline="Every lot ships with its CMM report."
+    link={{ label: 'See quality control', href: '/quality/' }}
     note="ISO 9001 · AS9100D · IATF 16949"
   />
 
   <TrustWall
     eyebrow="Certifications"
-    heading="先有体系，再谈能力。"
-    note="证书编号与有效期以客户提供的原件为准。"
+    heading="Certificates on file."
+    note="Show the certificate number and validity from the original document."
     items={[
       { name: 'ISO 9001', style: 'mono' },
       { name: 'AS9100D', style: 'mono' },
@@ -163,17 +159,17 @@ const footerColumns = [
   />
 
   <CtaClose
-    headline="把图纸发过来，48 小时内给出可制造性判断。"
-    note="仅接受有明确规格与数量的询价；我们会先回复 DFM 问题，再报价。"
-    primaryCta={{ label: '提交询价', href: '/contact/' }}
-    secondaryLink={{ label: '查看能力手册', href: '/resources/capability-deck/' }}
+    headline="Send a drawing for a DFM review."
+    note="Include material, quantity and surface finish."
+    primaryCta={{ label: 'Request a quote', href: '/contact/' }}
+    secondaryLink={{ label: 'See products', href: '/products/' }}
   />
 
   <Footer
     slot="footer"
-    lang="zh-CN"
+    lang="en"
     columns={footerColumns}
-    headline="公差不解释，只被测量。"
-    note="从首件检验到批量交付，检测数据随批次提供。"
+    headline="Precision components from Ningbo."
+    note="Inspection data supplied from first article to series delivery."
   />
 </BaseLayout>

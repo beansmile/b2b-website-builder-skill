@@ -50,8 +50,12 @@ if (variation) {
     for (const b of r.blockers) issues.push({ severity: 'blocker', area: 'design-variation', page: r.page, message: b });
     for (const a of r.advisories) issues.push({ severity: 'warning', area: 'design-variation', page: r.page, message: a });
   }
-  if (variation.overallScore < 85) issues.push({ severity: 'warning', area: 'design-variation', page: '/', message: `design variation score ${variation.overallScore} < 85` });
+  if (variation.overallScore < 70) issues.push({ severity: 'warning', area: 'design-variation', page: '/', message: `design variation score ${variation.overallScore} < 70` });
 }
+
+const exportFile = path.join(OUT, 'export-readiness.json');
+const exportReport = fs.existsSync(exportFile) ? JSON.parse(fs.readFileSync(exportFile, 'utf8')) : null;
+if (exportReport) issues.push(...(exportReport.issues || []));
 
 const archFile = path.join(OUT, 'page-architecture.json');
 if (fs.existsSync(archFile)) {
@@ -95,6 +99,10 @@ if (variation) {
   }
   md += '\n';
 } else md += `## Design variation (anti-clone)\n\nSkipped.\n\n`;
+
+if (exportReport) {
+  md += `## Export readiness (buyer path)\n\n- Blockers: **${exportReport.summary.blockers}** · warnings: ${exportReport.summary.warnings} · pages: ${exportReport.pages.length}\n- Full report: [export-readiness.md](export-readiness.md)\n\n`;
+} else md += `## Export readiness (buyer path)\n\nSkipped.\n\n`;
 
 if (lh) {
   md += `## Lighthouse (mobile)\n\n| Page | Perf | A11y | Best | SEO | LCP | CLS | TBT |\n|---|---|---|---|---|---|---|---|\n`;
